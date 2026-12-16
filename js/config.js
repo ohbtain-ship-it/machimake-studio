@@ -17,7 +17,7 @@ export const CHAT_ROOM_LABEL = "# 마치마케-스튜디오";
 
 export const DEFAULT_META = {
   studioName: "마치마케 스튜디오",
-  subtitle: "오준영의 1인 AI 오피스 · 피클·뮤즈·클로드가 함께 일하고 있어요",
+  subtitle: "오준영의 1인 AI 오피스 · 피클·뮤즈·클로드·퍼플렉시티·캔바 AI가 함께 일하고 있어요",
   ceo: "오준영",
   chief: "마치마케(피클)"
 };

@@ -1,6 +1,6 @@
 # 🏢 Machimake Studio (마치마케 스튜디오)
 
-오준영 대표의 1인 AI 오피스 — **피클(마치마케)·뮤즈(Muse)·클로드(Claude)** 가 함께 일하는 실시간 협업 웹앱입니다.
+오준영 대표의 1인 AI 오피스 — **피클(마치마케)·뮤즈(Muse)·클로드(Claude)·퍼플렉시티(Perplexity)·캔바 AI(Canva AI)** 5명이 함께 일하는 실시간 협업 웹앱입니다.
 
 - 🌐 **앱 주소**: https://ohbtain-ship-it.github.io/machimake-studio/
 - 🔥 **Firebase Realtime Database**: https://machimake-studio-default-rtdb.firebaseio.com (`/studio`)
@@ -11,7 +11,7 @@
 | 탭 | 내용 |
 | --- | --- |
 | 요약 카드 | AI 비서 수, 일하는 중 X/N, 오늘 맡긴 일, 내 차례, 협업 메모 수 — 실시간 자동 계산. AI 이름을 누르면 근무 상태(일하는 중 → 완료 → 대기) 변경 |
-| 🔗 AI 연동 | 뮤즈·클로드용 프롬프트 복사, Firebase REST API 엔드포인트, `/studio` JSON 스키마 |
+| 🔗 AI 연동 | 피클·뮤즈·클로드·퍼플렉시티·캔바 AI용 연동 프롬프트 복사, Firebase REST API 엔드포인트, `/studio` JSON 스키마 |
 | + 새 AI 초대 | 새 AI를 `/studio/agents`에 추가 (채팅 발신자·업무 담당자로 즉시 선택 가능) |
 | 전체 평면도 | 대표실·콘텐츠팀·이벤트·체험단·재무·살림 4개 방의 근무자, 업무 수, 일하는 중, 대표 차례 |
 | 사내 채팅방 | `# 마치마케-스튜디오` 실시간 채팅 — 발신자 칩, 빠른 문구, 메시지 올리기 |
@@ -39,7 +39,7 @@ machimake-studio/
 ├── seed/
 │   ├── build_seed.py       # 샘플 데이터 생성 스크립트
 │   └── studio.json         # 초기 샘플 데이터 (10개 업무 · 8개 메시지 · 3개 메모)
-├── INTEGRATION.md          # 뮤즈·클로드 연동 프롬프트 & REST API 문서
+├── INTEGRATION.md          # AI 연동 프롬프트 & REST API 문서
 └── .nojekyll
 ```
 
