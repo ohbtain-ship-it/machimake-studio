@@ -46,7 +46,7 @@ export const STUDIO_ROOMS = {
     name: "디자인팀",
     icon: "🎨",
     emoji: "🖼️",
-    tagline: "대본→7장 PNG 자동생성 · 캔바 보조",
+    tagline: "대본→5장 카드뉴스 자동생성 · 캔바 보조",
     color: "#8b3dff",
     tab: "design"
   },
