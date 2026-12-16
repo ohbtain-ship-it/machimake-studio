@@ -495,9 +495,16 @@ h3 { margin: 0; letter-spacing: -0.02em; }
 .task-card h3 { font-size: 15px; font-weight: 800; line-height: 1.4; }
 .task-summary { margin: 5px 0 0; font-size: 13px; color: var(--ink-soft); }
 .task-content {
-  margin: 10px 0 0; padding: 11px 13px; border-radius: 12px; background: var(--lav-50);
-  border: 1px solid var(--line); font-size: 12.5px; color: var(--ink-soft);
-  white-space: pre-wrap; max-height: 180px; overflow-y: auto;
+  margin: 10px 0 0; padding: 13px 15px; border-radius: 14px; background: var(--lav-50);
+  border: 1px solid var(--line); font-size: 13px; color: var(--ink-soft);
+  white-space: pre-wrap; line-height: 1.75;
+  max-height: 75vh; overflow-y: auto;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+}
+/* '초안·내용 보기' — 긴 초안(카드뉴스 등)을 답답하지 않게 읽는 세로 확장 뷰 */
+.task-details .task-content {
+  min-height: min(420px, 62vh);
+  max-height: 75vh;
 }
 .task-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 10px; font-size: 11.5px; color: var(--muted); }
 .assignee-inline { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; color: var(--ink-soft); }
@@ -525,9 +532,13 @@ h3 { margin: 0; letter-spacing: -0.02em; }
 
 .task-draft { margin-top: 12px; border-top: 1px dashed var(--line-strong); padding-top: 12px; }
 .draft-editor {
-  width: 100%; min-height: 180px; resize: vertical;
+  display: block; width: 100%;
+  min-height: min(360px, 55vh); max-height: 75vh;
+  field-sizing: content; /* 지원 브라우저에서는 초안 길이만큼 자동으로 늘어나요 */
+  resize: vertical;
   border: 1px solid var(--line-strong); border-radius: 14px; padding: 12px 14px;
-  background: #fdfbff; font-size: 13px; line-height: 1.65; outline: none;
+  background: #fdfbff; font-size: 13px; line-height: 1.75; outline: none;
+  overflow-y: auto;
 }
 .draft-editor:focus { border-color: var(--lav-400); box-shadow: 0 0 0 3px rgba(183, 156, 255, 0.15); }
 .draft-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
@@ -682,6 +693,9 @@ h3 { margin: 0; letter-spacing: -0.02em; }
   .form-grid { grid-template-columns: minmax(0, 1fr); }
   .form-grid .span-2 { grid-column: auto; }
   .task-card { padding: 13px 14px; }
+  .task-content { font-size: 12.5px; padding: 12px 13px; }
+  .task-details .task-content { min-height: min(380px, 58vh); max-height: 72vh; }
+  .draft-editor { min-height: min(320px, 52vh); max-height: 72vh; }
   .msg { max-width: 94%; }
   .chat-messages { padding: 14px; height: 48vh; }
   .chat-input-row .btn { padding-inline: 15px; }
