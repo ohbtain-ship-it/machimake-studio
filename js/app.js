@@ -1519,6 +1519,7 @@ function buildNewTaskModal() {
   const deptOptions = optionsHtml(ROOM_ORDER.map((r) => [r, STUDIO_ROOMS[r].name]), defaultDept);
   const defaultCat = DESIGN_CATEGORIES[0] && defaultDept === "design" ? DESIGN_CATEGORIES[0] : "블로그 초안";
   const catOptions = optionsHtml(ALL_CATEGORIES.map((c) => [c, c]), defaultCat);
+  const defaultAgent = defaultDept === "design" ? "canva" : defaultDept === "finance" ? "claude" : defaultDept === "ceo" ? "pickle" : "muse";
   const statusOptions = optionsHtml(TASK_STATUS_CYCLE.map((k) => [k, TASK_STATUS[k].label]), "todo");
   const body = `
     <form data-form="new-task" class="form-grid" autocomplete="off">
@@ -1536,7 +1537,7 @@ function buildNewTaskModal() {
       </div>
       <div class="field">
         <label for="ntAssignee">담당 AI</label>
-        <select id="ntAssignee" name="assigneeId" required>${agentOptionsHtml()}</select>
+        <select id="ntAssignee" name="assigneeId" required>${agentOptionsHtml(defaultAgent)}</select>
       </div>
       <div class="field">
         <label for="ntStatus">상태</label>
