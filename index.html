@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>마치마케 스튜디오 · Machimake Studio</title>
+  <meta name="description" content="오준영의 1인 AI 오피스 — 피클·뮤즈·클로드가 함께 일하는 실시간 협업 스튜디오" />
+  <meta name="theme-color" content="#f3ecff" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='28' fill='%23b79cff'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='sans-serif'>M</text></svg>" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="bg-blobs" aria-hidden="true">
+    <span class="blob blob-1"></span>
+    <span class="blob blob-2"></span>
+    <span class="blob blob-3"></span>
+  </div>
+
+  <div class="app">
+    <!-- ============ HERO HEADER ============ -->
+    <header class="hero">
+      <div class="hero-inner">
+        <div class="hero-top">
+          <div class="brand">
+            <div class="logo-badge" aria-hidden="true">
+              <span>M</span>
+            </div>
+            <div class="brand-text">
+              <div class="brand-en">MACHIMAKE STUDIO</div>
+              <h1 id="studioName">마치마케 스튜디오</h1>
+            </div>
+          </div>
+          <div class="hero-pills">
+            <span class="pill work-pill">
+              <span class="pill-dot"></span>
+              <span id="workPill">근무 중 · 대표 오준영 + 비서 마치마케</span>
+            </span>
+            <span class="pill sync-pill" id="syncIndicator" title="Firebase 실시간 연결 상태">
+              <span class="sync-dot"></span>
+              <span class="sync-label">연결 중…</span>
+            </span>
+          </div>
+        </div>
+        <p class="subtitle" id="subtitle">오준영의 1인 AI 오피스 · 피클·뮤즈·클로드가 함께 일하고 있어요</p>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- ============ AI SUMMARY CARD ============ -->
+      <section class="card summary-card" id="summaryCard" aria-label="스튜디오 요약">
+        <div class="summary-head">
+          <div class="summary-title-wrap">
+            <span class="summary-sparkle" aria-hidden="true">✨</span>
+            <div>
+              <h2 id="agentHeadline">AI 비서 3명이 사무실에 있어요</h2>
+              <p class="muted small" id="summarySub">실시간으로 업무와 대화를 주고받고 있어요</p>
+            </div>
+          </div>
+          <div class="summary-actions">
+            <button type="button" class="btn btn-ghost" data-action="open-modal" data-modal="integration">🔗 AI 연동</button>
+            <button type="button" class="btn btn-primary" data-action="open-modal" data-modal="invite-agent">+ 새 AI 초대</button>
+          </div>
+        </div>
+
+        <div class="stats-grid" id="statsGrid" aria-live="polite"></div>
+
+        <div class="agents-area">
+          <div class="agents-label">오늘의 AI 근무 현황 <span class="muted">— 이름을 눌러 상태 변경</span></div>
+          <div class="agents-strip" id="agentPills"></div>
+        </div>
+      </section>
+
+      <!-- ============ NAV TABS ============ -->
+      <nav class="tabs-wrap" aria-label="스튜디오 메뉴">
+        <div class="tabs" id="tabs" role="tablist"></div>
+      </nav>
+
+      <!-- ============ ACTIVE VIEW ============ -->
+      <section id="view" class="view" aria-live="polite"></section>
+    </main>
+
+    <footer class="footer">
+      <span>🏢 Machimake Studio</span>
+      <span class="footer-dot">·</span>
+      <span>대표 오준영의 1인 AI 오피스</span>
+      <span class="footer-dot">·</span>
+      <span>Firebase Realtime DB 실시간 동기화</span>
+    </footer>
+  </div>
+
+  <!-- ============ MODAL ROOT ============ -->
+  <div id="modalRoot" class="modal-root" hidden></div>
+
+  <!-- ============ TOAST ============ -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

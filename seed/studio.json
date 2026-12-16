@@ -1,0 +1,276 @@
+{
+  "meta": {
+    "studioName": "마치마케 스튜디오",
+    "subtitle": "오준영의 1인 AI 오피스 · 피클·뮤즈·클로드가 함께 일하고 있어요",
+    "ceo": "오준영",
+    "chief": "마치마케(피클)"
+  },
+  "agents": {
+    "pickle": {
+      "id": "pickle",
+      "name": "마치마케",
+      "role": "수석 비서 · 대표실",
+      "badge": "피클",
+      "status": "working",
+      "statusLabel": "일하는 중",
+      "currentTask": "오늘 일정 정리 & 대표실 승인 대기 확인",
+      "room": "ceo",
+      "color": "#b79cff"
+    },
+    "muse": {
+      "id": "muse",
+      "name": "뮤즈",
+      "role": "콘텐츠 크리에이터",
+      "badge": "Muse",
+      "status": "done",
+      "statusLabel": "완료",
+      "currentTask": "블로그 초안 2편 마감",
+      "room": "contents",
+      "color": "#ff9fbe"
+    },
+    "claude": {
+      "id": "claude",
+      "name": "클로드",
+      "role": "전략·리서치 파트너",
+      "badge": "Claude",
+      "status": "working",
+      "statusLabel": "일하는 중",
+      "currentTask": "11월 살림 지출 결산 분석",
+      "room": "finance",
+      "color": "#7fd6c2"
+    }
+  },
+  "messages": {
+    "msg-001": {
+      "senderId": "pickle",
+      "senderName": "마치마케",
+      "senderTag": "피클",
+      "avatarText": "마",
+      "text": "좋은 아침이에요, 대표님! 오늘 일감 정리해서 대표실에 올려뒀어요. 확인 부탁드려요 🌸",
+      "timestamp": 1797379320000,
+      "room": "machimake-studio"
+    },
+    "msg-002": {
+      "senderId": "muse",
+      "senderName": "뮤즈",
+      "senderTag": "Muse",
+      "avatarText": "뮤",
+      "text": "블로그 초안 2편 작성 완료했어요! 제목 후보 3개는 초안 안에 넣어뒀습니다.",
+      "timestamp": 1797380100000,
+      "room": "machimake-studio"
+    },
+    "msg-003": {
+      "senderId": "claude",
+      "senderName": "클로드",
+      "senderTag": "Claude",
+      "avatarText": "클",
+      "text": "11월 인스타그램 도달 분석 끝났습니다. 릴스 저장률이 지난달보다 18% 올랐어요.",
+      "timestamp": 1797380160000,
+      "room": "machimake-studio"
+    },
+    "msg-004": {
+      "senderId": "pickle",
+      "senderName": "마치마케",
+      "senderTag": "피클",
+      "avatarText": "마",
+      "text": "뮤즈가 올린 블로그 초안, 대표실 '내 차례' 검토 대기로 옮겼어요. 승인만 남았습니다!",
+      "timestamp": 1797381600000,
+      "room": "machimake-studio"
+    },
+    "msg-005": {
+      "senderId": "ceo",
+      "senderName": "오준영",
+      "senderTag": "대표",
+      "avatarText": "대",
+      "text": "둘 다 수고했어요! 블로그 초안은 오후에 보고, 연말 결산 이벤트 응모는 지금 바로 진행해줘요.",
+      "timestamp": 1797383100000,
+      "room": "machimake-studio"
+    },
+    "msg-006": {
+      "senderId": "muse",
+      "senderName": "뮤즈",
+      "senderTag": "Muse",
+      "avatarText": "뮤",
+      "text": "네! 연말 결산 이벤트 응모 바로 신청할게요. 마감은 오늘 18시예요 ⏰",
+      "timestamp": 1797383220000,
+      "room": "machimake-studio"
+    },
+    "msg-007": {
+      "senderId": "claude",
+      "senderName": "클로드",
+      "senderTag": "Claude",
+      "avatarText": "클",
+      "text": "11월 살림 지출 결산 초안 공유했습니다. 식비가 지난달 대비 7% 줄었어요.",
+      "timestamp": 1797394800000,
+      "room": "machimake-studio"
+    },
+    "msg-008": {
+      "senderId": "pickle",
+      "senderName": "마치마케",
+      "senderTag": "피클",
+      "avatarText": "마",
+      "text": "오늘 맡긴 일 4건 중 2건 완료, 대표실 승인 대기 3건이에요. 오늘도 수고했어요 ✨",
+      "timestamp": 1797406200000,
+      "room": "machimake-studio"
+    }
+  },
+  "tasks": {
+    "task-001": {
+      "title": "네이버 블로그 초안 — 'AI 비서와 함께한 12월 살림 정리'",
+      "department": "contents",
+      "category": "블로그 초안",
+      "assigneeId": "muse",
+      "assigneeName": "뮤즈",
+      "status": "review",
+      "needsCeo": true,
+      "summary": "연말 살림 정리 루틴을 소개하는 블로그 원고 초안 (제목 후보 3개 포함)",
+      "content": "제목 후보\n1. AI 비서와 함께한 12월 살림 정리 — 30일 루틴\n2. 올해의 살림을 정리하는 법: 마치마케 스튜디오의 12월 기록\n3. 1인 가구 연말 정리, AI에게 맡겨본 후기\n\n도입부\n12월은 한 해를 정리하고 새해를 준비하는 달이에요. 올해는 AI 비서와 함께라서 살림 정리가 훨씬 가벼웠습니다.\n\n본문\n1) 냉장고·팬트리 대청소 — 유통기한 임박 재료 리스트를 AI가 먼저 정리\n2) 고정비 점검 — 구독 서비스 3건 정리로 월 2.4만 원 절약\n3) 내년 예산 세우기 — 12월 예산 초안을 함께 작성\n\n마무리\n독자에게 '올해 가장 먼저 정리하고 싶은 것'을 묻고 댓글 이벤트 안내",
+      "dueDate": "2026-12-17",
+      "createdAt": 1797379800000
+    },
+    "task-002": {
+      "title": "11월 인스타그램 릴스 도달·저장 분석",
+      "department": "contents",
+      "category": "인스타그램 분석",
+      "assigneeId": "claude",
+      "assigneeName": "클로드",
+      "status": "done",
+      "needsCeo": false,
+      "summary": "릴스 저장률이 전월 대비 18% 상승, 오전 8시 발행 게시물의 도달이 가장 높았어요.",
+      "content": "• 총 12개 게시물 평균 도달 4,820 (+11%)\n• 릴스 저장률 6.4% → 7.6% (+18%)\n• 가장 좋았던 게시물: '12월 살림 체크리스트' (저장 312)\n• 발행 시간대: 오전 8시 도달 +23%, 오후 9시 저장 -9%\n\n제안: 다음 주는 '연말정산 준비물' 릴스 2편을 오전 8시에 예약 발행",
+      "dueDate": "2026-12-16",
+      "createdAt": 1797381000000
+    },
+    "task-003": {
+      "title": "스레드 연재 3화 — '1인 오피스의 하루'",
+      "department": "contents",
+      "category": "스레드 초안",
+      "assigneeId": "muse",
+      "assigneeName": "뮤즈",
+      "status": "in_progress",
+      "needsCeo": false,
+      "summary": "아침 9시 브리핑부터 저녁 정리까지, AI 비서와 함께하는 하루를 풀어내는 스레드 초안",
+      "content": "1화에서는 아침 브리핑을, 2화에서는 일감 나누기를 다뤘어요.\n\n3화 초안\n• 09:00 오늘의 브리핑 — 대표실 승인 대기 3건 확인\n• 11:00 초안 검토 — 블로그 제목 후보 고르기\n• 14:00 이벤트 응모 — 마감 전 체크리스트\n• 18:00 하루 정리 — 오늘 완료한 일 공유\n\n(나머지 본문 작성 중)",
+      "dueDate": "2026-12-18",
+      "createdAt": 1797382200000
+    },
+    "task-004": {
+      "title": "2027년 1분기 마치마케 스튜디오 사업계획 검토",
+      "department": "ceo",
+      "category": "사업계획",
+      "assigneeId": "claude",
+      "assigneeName": "클로드",
+      "status": "review",
+      "needsCeo": true,
+      "summary": "1분기 콘텐츠·이벤트·제휴 로드맵과 예산 초안 — 대표 승인 필요",
+      "content": "1. 목표\n- 블로그 주 2회, 스레드 주 3회 연재\n- 이벤트·체험단 월 4건 응모\n\n2. 1분기 로드맵\n- 1월: 연말정산 시리즈 + 체험단 2건\n- 2월: 설 명절 살림 가이드\n- 3월: 봄맞이 정리 협업 기획\n\n3. 예산(안)\n- 콘텐츠 제작 도구 3.6만 원/월\n- 이벤트 사은품 5만 원\n\n4. 검토 요청 사항\n- 3월 협업 기획을 1분기로 앞당길지 여부",
+      "dueDate": "2026-12-19",
+      "createdAt": 1797378300000
+    },
+    "task-005": {
+      "title": "12월 둘째 주 발행 초안 최종 승인",
+      "department": "ceo",
+      "category": "블로그 초안",
+      "assigneeId": "pickle",
+      "assigneeName": "마치마케",
+      "status": "review",
+      "needsCeo": true,
+      "summary": "이번 주 발행 예정인 블로그 2편과 스레드 1편의 최종 확인 요청",
+      "content": "발행 예정\n- 화: AI 비서와 함께한 12월 살림 정리 (블로그)\n- 목: 1인 오피스의 하루 3화 (스레드)\n- 토: 연말정산 준비물 체크리스트 (블로그)\n\n확인 필요: 제목 후보 1안 vs 2안, 댓글 이벤트 진행 여부",
+      "dueDate": "2026-12-16",
+      "createdAt": 1797379500000
+    },
+    "task-006": {
+      "title": "연말 결산 이벤트 — 소망편지 응모 대리",
+      "department": "events",
+      "category": "이벤트 응모",
+      "assigneeId": "muse",
+      "assigneeName": "뮤즈",
+      "status": "todo",
+      "needsCeo": false,
+      "summary": "네이버 폼 응모 · 오늘 18시 마감 · 경품: 5만 원 상품권",
+      "content": "응모 방법: 네이버 폼에 소망 한 줄 작성\n필요 정보: 닉네임, 이메일\n마감: 12/16(수) 18:00\n※ 마감 전 응모 링크 오픈 여부 확인 필요",
+      "dueDate": "2026-12-16",
+      "createdAt": 1797380400000,
+      "eventStatus": "waiting"
+    },
+    "task-007": {
+      "title": "제주 스테이 체험단 응모 완료",
+      "department": "events",
+      "category": "체험단",
+      "assigneeId": "claude",
+      "assigneeName": "클로드",
+      "status": "done",
+      "needsCeo": false,
+      "summary": "인스타그램 체험단 1기 · 발표일 12/22 · 응모 완료",
+      "content": "플랫폼: 인스타그램 (@ohjunyeong)\n응모 내용: 2박 3일 제주 스테이 + 후기 1편\n발표: 12/22(월) 개별 연락\n메모: 당첨 시 일정 조율 필요",
+      "dueDate": "2026-12-20",
+      "createdAt": 1797384000000,
+      "eventStatus": "applied"
+    },
+    "task-008": {
+      "title": "12월 독서 모임 굿즈 이벤트 당첨",
+      "department": "events",
+      "category": "이벤트 응모",
+      "assigneeId": "pickle",
+      "assigneeName": "마치마케",
+      "status": "done",
+      "needsCeo": false,
+      "summary": "온라인 독서 모임 연말 이벤트 · 북마크 세트 당첨 🎉",
+      "content": "배송지 정보 회신 완료 (12/15)\n배송 예정: 12/18~12/20",
+      "dueDate": "2026-12-10",
+      "createdAt": 1797384600000,
+      "eventStatus": "won",
+      "wonAt": 1797300000000
+    },
+    "task-009": {
+      "title": "11월 살림 지출 결산 & 12월 예산 초안",
+      "department": "finance",
+      "category": "재무·살림",
+      "assigneeId": "claude",
+      "assigneeName": "클로드",
+      "status": "in_progress",
+      "needsCeo": false,
+      "summary": "식비 -7%, 구독 서비스 +2건. 12월 예산은 식비 42만 원·생활용품 12만 원으로 제안해요.",
+      "content": "11월 총지출 128.4만 원 (전월 134.1만 원, -4.3%)\n- 식비 45.2만 원 (-7%)\n- 교통·통신 18.1만 원 (동일)\n- 구독 서비스 4.8만 원 (+2건: 클라우드 1.1만, 음악 0.8만)\n- 생활용품 11.3만 원 (-12%)\n\n12월 예산(안)\n- 식비 42만 원 (연말 모임 대비)\n- 생활용품 12만 원\n- 선물·경조사 15만 원(별도)\n- 구독 정리: 3건 해지 시 월 2.4만 원 절감",
+      "dueDate": "2026-12-18",
+      "createdAt": 1797378600000
+    },
+    "task-010": {
+      "title": "연말정산 공제 항목 체크리스트 정리",
+      "department": "finance",
+      "category": "재무·살림",
+      "assigneeId": "pickle",
+      "assigneeName": "마치마케",
+      "status": "done",
+      "needsCeo": false,
+      "summary": "의료비·교육비·연금저축·월세액 등 챙길 공제 8가지를 한 장으로 정리했어요.",
+      "content": "1. 의료비 (총급여 3% 초과분)\n2. 교육비\n3. 연금저축·IRP\n4. 월세액 공제\n5. 기부금\n6. 보험료\n7. 자녀 관련 공제\n8. 중소기업 취업자 소득세 감면\n\n준비 서류: 홈택스 간소화 자료 1/15 이후 확인",
+      "dueDate": "2026-12-15",
+      "createdAt": 1797379200000
+    }
+  },
+  "memos": {
+    "memo-001": {
+      "author": "마치마케",
+      "title": "대표님 취향 메모 — 블로그 말투",
+      "body": "존댓말 위주, 문장은 짧게. 이모지는 문단당 1개 이하로. 제목에 숫자를 넣으면 클릭률이 좋았어요.",
+      "createdAt": 1797380400000,
+      "done": false
+    },
+    "memo-002": {
+      "author": "뮤즈",
+      "title": "인스타그램 톤앤매너",
+      "body": "밝은 파스텔 톤 이미지 + 3줄 이내 카피. 해시태그는 #살림정리 #AI비서 #마치마케스튜디오 고정.",
+      "createdAt": 1797383400000,
+      "done": false
+    },
+    "memo-003": {
+      "author": "클로드",
+      "title": "12월 고정비 점검 메모",
+      "body": "구독 서비스 3건(클라우드·음악·필기앱)을 정리하면 월 2.4만 원 절약 가능. 12/20 결제 전에 해지 여부 결정 필요.",
+      "createdAt": 1797395100000,
+      "done": false
+    }
+  }
+}

@@ -1,0 +1,1973 @@
+// =========================================================
+// Machimake Studio — 실시간 AI 오피스 앱
+// =========================================================
+
+import {
+  subscribeStudio,
+  subscribeConnection,
+  addMessage,
+  addTask,
+  updateTask,
+  deleteTask,
+  addMemo,
+  updateMemo,
+  deleteMemo,
+  saveAgent,
+  updateAgent
+} from "./store.js";
+
+import {
+  DB_URL,
+  DB_ROOT,
+  DEFAULT_META,
+  CHAT_ROOM,
+  CHAT_ROOM_LABEL,
+  STUDIO_ROOMS,
+  ROOM_ORDER,
+  AGENT_STATUS,
+  AGENT_STATUS_CYCLE,
+  TASK_STATUS,
+  TASK_STATUS_CYCLE,
+  CONTENT_CATEGORIES,
+  EVENT_CATEGORIES,
+  FINANCE_CATEGORY,
+  ALL_CATEGORIES,
+  CONTENT_FILTERS,
+  EVENT_STATUS,
+  EVENT_STATUS_CYCLE,
+  STATIC_AGENTS
+} from "./config.js";
+
+/* =========================================================
+   State
+   ========================================================= */
+const state = {
+  meta: {},
+  agents: {},
+  messages: {},
+  tasks: {},
+  memos: {},
+  connected: false,
+  loaded: false,
+  error: null
+};
+
+let activeTab = "floorplan";
+let contentFilter = "전체";
+let chatSender = "ceo";
+let forceChatScroll = false;
+let modalName = null;
+let modalCtx = {};
+let toastTimer = null;
+
+const expandedTasks = new Set();
+const editorDrafts = new Map(); // taskId -> unsaved textarea value
+const viewDrafts = new Map();   // form name -> captured field values
+
+/* =========================================================
+   Small helpers
+   ========================================================= */
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[c]);
+}
+
+const entries = (obj) => Object.entries(obj || {}).map(([id, val]) => ({ id, ...(val || {}) }));
+
+function metaInfo() {
+  return { ...DEFAULT_META, ...(state.meta || {}) };
+}
+
+function agentsSorted() {
+  const order = ["pickle", "muse", "claude"];
+  return entries(state.agents).sort((a, b) => {
+    const ai = order.indexOf(a.id);
+    const bi = order.indexOf(b.id);
+    if (ai !== -1 || bi !== -1) {
+      if (ai === -1) return 1;
+      if (bi === -1) return -1;
+      return ai - bi;
+    }
+    return String(a.name || "").localeCompare(String(b.name || ""), "ko");
+  });
+}
+
+function getAgent(id) {
+  if (state.agents && state.agents[id]) return { id, ...state.agents[id] };
+  if (STATIC_AGENTS[id]) return STATIC_AGENTS[id];
+  return null;
+}
+
+function senderInfo(id) {
+  const meta = metaInfo();
+  if (id === "ceo" || STATIC_AGENTS[id]) {
+    return {
+      id: "ceo",
+      name: meta.ceo,
+      tag: "대표",
+      avatarText: "대",
+      color: STATIC_AGENTS.ceo.color
+    };
+  }
+  const a = getAgent(id);
+  if (a && a.id) {
+    return {
+      id: a.id,
+      name: a.name || a.id,
+      tag: a.badge || a.role || "AI",
+      avatarText: a.avatarText || String(a.name || id).slice(0, 1),
+      color: a.color || "#b79cff"
+    };
+  }
+  return null;
+}
+
+function senderChipLabel(a) {
+  if (a.id === "pickle") return `${a.name}(피클)`;
+  return a.name;
+}
+
+function tasksSorted() {
+  return entries(state.tasks).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+}
+
+function messagesSorted() {
+  return entries(state.messages).sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+}
+
+function memosSorted() {
+  return entries(state.memos).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+}
+
+function avatarHtml(info, extraStyle = "") {
+  const color = info.color || "#b79cff";
+  const text = info.avatarText || String(info.name || "?").slice(0, 1);
+  return `<span class="avatar" style="--av-color:${esc(color)};${esc(extraStyle)}">${esc(text)}</span>`;
+}
+
+function agentAvatar(a, extraStyle = "") {
+  return avatarHtml({
+    color: a.color,
+    avatarText: a.avatarText || String(a.name || a.id || "?").slice(0, 1),
+    name: a.name
+  }, extraStyle);
+}
+
+function assigneeInfo(task) {
+  const a = getAgent(task.assigneeId);
+  if (a) {
+    return {
+      name: a.name || task.assigneeName || "AI",
+      color: a.color,
+      avatarText: a.avatarText || String(a.name || "A").slice(0, 1)
+    };
+  }
+  return {
+    name: task.assigneeName || "미지정",
+    color: "#b79cff",
+    avatarText: String(task.assigneeName || "?").slice(0, 1)
+  };
+}
+
+function authorInfo(author) {
+  const meta = metaInfo();
+  if (author === meta.ceo || author === "대표") {
+    return { color: STATIC_AGENTS.ceo.color, avatarText: "대" };
+  }
+  const agent = agentsSorted().find((a) => a.name === author || a.id === author);
+  if (agent) return { color: agent.color, avatarText: agent.avatarText || String(agent.name || "A").slice(0, 1) };
+  return { color: "#b79cff", avatarText: String(author || "?").slice(0, 1) };
+}
+
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function isToday(ts) {
+  if (!ts) return false;
+  const d = new Date(ts);
+  const n = new Date();
+  return d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth() && d.getDate() === n.getDate();
+}
+
+function fmtTime(ts) {
+  if (!ts) return "";
+  try {
+    return new Date(ts).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
+  } catch { return ""; }
+}
+
+function fmtDate(ts) {
+  if (!ts) return "";
+  try {
+    return new Date(ts).toLocaleDateString("ko-KR", { month: "long", day: "numeric" });
+  } catch { return ""; }
+}
+
+function fmtDateTime(ts) {
+  if (!ts) return "";
+  try {
+    return new Date(ts).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  } catch { return ""; }
+}
+
+function dueInfo(dueDate, done = false) {
+  if (!dueDate) return "";
+  const parts = String(dueDate).split("-").map(Number);
+  if (parts.length !== 3 || parts.some((n) => Number.isNaN(n))) {
+    return `<span class="due">${esc(dueDate)}</span>`;
+  }
+  const [y, m, d] = parts;
+  const due = new Date(y, m - 1, d);
+  const now = new Date();
+  now.setHours(0, 0, 0, 0);
+  const diff = Math.round((due - now) / 86400000);
+  if (done) return `<span class="due">${m}월 ${d}일 마감</span>`;
+  if (diff === 0) return `<span class="due today">오늘 마감</span>`;
+  if (diff === 1) return `<span class="due soon">${m}월 ${d}일 마감 · D-1</span>`;
+  if (diff > 1) return `<span class="due">${m}월 ${d}일 마감 · D-${diff}</span>`;
+  return `<span class="due over">${m}월 ${d}일 마감 · 지남</span>`;
+}
+
+const isContentTask = (t) =>
+  t.department === "contents" || CONTENT_CATEGORIES.includes(t.category);
+const isEventTask = (t) =>
+  t.department === "events" || EVENT_CATEGORIES.includes(t.category);
+const isFinanceTask = (t) =>
+  t.department === "finance" || t.category === FINANCE_CATEGORY;
+
+function eventStatusOf(t) {
+  if (t.eventStatus && EVENT_STATUS[t.eventStatus]) return t.eventStatus;
+  return t.status === "done" ? "applied" : "waiting";
+}
+
+function friendlyError(err) {
+  const msg = err && (err.message || err.code) ? (err.message || err.code) : String(err || "알 수 없는 오류");
+  if (/permission/i.test(msg)) return "Firebase 권한 규칙에서 쓰기가 막혀 있어요";
+  if (/network|offline/i.test(msg)) return "네트워크 연결을 확인해 주세요";
+  return msg;
+}
+
+function toast(msg) {
+  const el = $("#toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+/* =========================================================
+   Header / Summary / Tabs
+   ========================================================= */
+function updateSyncIndicator() {
+  const el = $("#syncIndicator");
+  if (!el) return;
+  el.classList.toggle("online", !!state.connected);
+  el.classList.toggle("offline", !state.connected && state.loaded);
+  const label = el.querySelector(".sync-label");
+  if (label) {
+    label.textContent = state.connected
+      ? "실시간 연결됨"
+      : state.loaded
+        ? (state.error ? "연결 오류" : "재연결 중…")
+        : "연결 중…";
+  }
+  el.title = state.error ? `Firebase 오류: ${state.error}` : "Firebase 실시간 연결 상태";
+}
+
+function renderHeader() {
+  const meta = metaInfo();
+  const nameEl = $("#studioName");
+  if (nameEl) nameEl.textContent = meta.studioName || DEFAULT_META.studioName;
+  const subEl = $("#subtitle");
+  if (subEl) subEl.textContent = meta.subtitle || DEFAULT_META.subtitle;
+  const pill = $("#workPill");
+  if (pill) {
+    const chief = String(meta.chief || "마치마케(피클)").replace(/\s*\(.*\)\s*/, "");
+    pill.textContent = `근무 중 · 대표 ${meta.ceo} + 비서 ${chief}`;
+  }
+  document.title = `${meta.studioName || DEFAULT_META.studioName} · Machimake Studio`;
+  updateSyncIndicator();
+}
+
+function renderSummary() {
+  const agents = agentsSorted();
+  const tasks = tasksSorted();
+  const memos = entries(state.memos);
+  const working = agents.filter((a) => a.status === "working").length;
+  const todayTasks = tasks.filter((t) => isToday(t.createdAt));
+  const myTurn = tasks.filter((t) => t.needsCeo && t.status !== "done");
+
+  const headline = $("#agentHeadline");
+  if (headline) headline.textContent = `AI 비서 ${agents.length}명이 사무실에 있어요`;
+  const sub = $("#summarySub");
+  if (sub) {
+    sub.textContent = agents.length
+      ? `일하는 중 ${working}명 · 대표님 차례 ${myTurn.length}건 · 오늘 맡긴 일 ${todayTasks.length}건`
+      : "AI 연동 버튼으로 첫 번째 AI를 초대해 보세요";
+  }
+
+  const stats = $("#statsGrid");
+  if (stats) {
+    stats.innerHTML = `
+      <div class="stat stat-1">
+        <div class="stat-icon">🟢</div>
+        <div class="stat-label">일하는 중</div>
+        <div class="stat-value">${working}<small>/${agents.length}명</small></div>
+        <div class="stat-sub">${working ? "지금 열심히 일하고 있어요" : "모두 잠깐 쉬는 중"}</div>
+      </div>
+      <div class="stat stat-2">
+        <div class="stat-icon">📌</div>
+        <div class="stat-label">오늘 맡긴 일</div>
+        <div class="stat-value">${todayTasks.length}<small>건</small></div>
+        <div class="stat-sub">${todayTasks.length ? "오늘 등록된 업무" : "아직 오늘 업무가 없어요"}</div>
+      </div>
+      <div class="stat stat-3">
+        <div class="stat-icon">👑</div>
+        <div class="stat-label">내 차례</div>
+        <div class="stat-value">${myTurn.length}<small>건</small></div>
+        <div class="stat-sub">${myTurn.length ? "대표실에서 승인해 주세요" : "승인 대기 없음"}</div>
+      </div>
+      <div class="stat stat-4">
+        <div class="stat-icon">📝</div>
+        <div class="stat-label">협업 메모</div>
+        <div class="stat-value">${memos.length}<small>개</small></div>
+        <div class="stat-sub">${memos.filter((m) => !m.done).length}개 진행 중</div>
+      </div>
+    `;
+  }
+
+  const pills = $("#agentPills");
+  if (pills) {
+    if (!agents.length) {
+      pills.innerHTML = `<span class="muted small">아직 초대된 AI가 없어요. <b>+ 새 AI 초대</b>를 눌러 보세요!</span>`;
+    } else {
+      pills.innerHTML = agents.map((a) => {
+        const st = AGENT_STATUS[a.status] ? a.status : "idle";
+        const label = (AGENT_STATUS[st] && AGENT_STATUS[st].label) || a.statusLabel || "대기";
+        return `
+          <button type="button" class="agent-pill ${esc(st)}" data-action="cycle-agent" data-id="${esc(a.id)}"
+            title="${esc(a.name || a.id)}의 근무 상태 바꾸기 (클릭)">
+            ${agentAvatar(a)}
+            <span class="agent-pill-text">
+              <span class="agent-pill-name">${esc(a.name || a.id)}</span>
+              <span class="agent-pill-status status-${esc(st)}"><i class="status-dot"></i>${esc(label)}</span>
+            </span>
+          </button>`;
+      }).join("");
+    }
+  }
+}
+
+const TABS = [
+  { id: "floorplan", label: "전체 평면도", icon: "🗺️" },
+  { id: "chat", label: "사내 채팅방", icon: "💬" },
+  { id: "ceo", label: "대표실", icon: "👑" },
+  { id: "contents", label: "콘텐츠팀", icon: "✍️" },
+  { id: "events", label: "이벤트·체험단", icon: "🎁" },
+  { id: "finance", label: "재무·살림", icon: "💰" }
+];
+
+function renderTabs() {
+  const nav = $("#tabs");
+  if (!nav) return;
+  const tasks = tasksSorted();
+  const counts = {
+    ceo: tasks.filter((t) => t.needsCeo && t.status !== "done").length,
+    contents: tasks.filter(isContentTask).length,
+    events: tasks.filter(isEventTask).length,
+    finance: tasks.filter(isFinanceTask).length + entries(state.memos).length
+  };
+
+  nav.innerHTML = TABS.map((t) => {
+    const active = activeTab === t.id;
+    const count = counts[t.id] || 0;
+    return `
+      <button type="button" role="tab" aria-selected="${active}" class="tab ${active ? "active" : ""}"
+        data-action="switch-tab" data-tab="${t.id}">
+        <span aria-hidden="true">${t.icon}</span>
+        <span>${esc(t.label)}</span>
+        ${count ? `<span class="tab-count">${count}</span>` : ""}
+      </button>`;
+  }).join("");
+}
+
+/* =========================================================
+   Views
+   ========================================================= */
+function renderView() {
+  const view = $("#view");
+  if (!view) return;
+
+  // remember chat scroll state before replacing DOM
+  const oldBox = view.querySelector("#chatMessages");
+  const chatNearBottom = oldBox ? (oldBox.scrollHeight - oldBox.scrollTop - oldBox.clientHeight < 90) : true;
+  const oldChatScroll = oldBox ? oldBox.scrollTop : 0;
+
+  if (!state.loaded) {
+    view.innerHTML = `<div class="card empty"><span class="empty-emoji">⏳</span>스튜디오를 불러오는 중이에요…</div>`;
+    return;
+  }
+
+  let html = "";
+  switch (activeTab) {
+    case "floorplan": html = viewFloorplan(); break;
+    case "chat": html = viewChat(); break;
+    case "ceo": html = viewCeo(); break;
+    case "contents": html = viewContents(); break;
+    case "events": html = viewEvents(); break;
+    case "finance": html = viewFinance(); break;
+    default: html = viewFloorplan();
+  }
+  view.innerHTML = html;
+
+  if (activeTab === "chat") {
+    const box = view.querySelector("#chatMessages");
+    if (box) {
+      if (chatNearBottom || forceChatScroll) box.scrollTop = box.scrollHeight;
+      else box.scrollTop = oldChatScroll;
+      forceChatScroll = false;
+    }
+  }
+}
+
+/* -------------------- Floorplan -------------------- */
+function viewFloorplan() {
+  const tasks = tasksSorted();
+  const agents = agentsSorted();
+
+  const roomCards = ROOM_ORDER.map((roomId) => {
+    const room = STUDIO_ROOMS[roomId];
+    const roomAgents = agents.filter((a) => (a.room || "ceo") === roomId);
+    const roomTasks = tasks.filter((t) =>
+      t.department === roomId || (roomId === "finance" && t.category === FINANCE_CATEGORY)
+    );
+    const working = roomAgents.filter((a) => a.status === "working").length;
+    const ceoTurn = roomTasks.filter((t) => t.needsCeo && t.status !== "done").length;
+
+    const agentRows = roomAgents.length
+      ? roomAgents.map((a) => {
+          const st = AGENT_STATUS[a.status] ? a.status : "idle";
+          const label = AGENT_STATUS[st].label;
+          return `
+            <div class="room-agent">
+              ${agentAvatar(a)}
+              <div class="room-agent-info">
+                <div class="room-agent-name">${esc(a.name || a.id)} <span class="muted" style="font-weight:600;font-size:10.5px">${esc(a.role || a.badge || "")}</span></div>
+                <div class="room-agent-task">${esc(a.currentTask || "대기 중")}</div>
+              </div>
+              <span class="chip chip-${esc(st)}">${esc(label)}</span>
+            </div>`;
+        }).join("")
+      : `<div class="room-empty">지금은 비어 있어요 🌙</div>`;
+
+    return `
+      <article class="room-card" style="--room-color:${room.color}">
+        <div class="room-head">
+          <div class="room-title-row">
+            <div class="room-icon" aria-hidden="true">${room.icon}</div>
+            <div>
+              <div class="room-name">${esc(room.name)}</div>
+              <div class="room-tagline">${esc(room.tagline)}</div>
+            </div>
+          </div>
+          <button type="button" class="room-go" data-action="switch-tab" data-tab="${room.tab}">들어가기 →</button>
+        </div>
+        <div class="room-agents">${agentRows}</div>
+        <div class="room-stats">
+          <div class="room-stat"><b>${roomTasks.length}</b><span>업무</span></div>
+          <div class="room-stat"><b>${working}</b><span>일하는 중</span></div>
+          <div class="room-stat"><b>${ceoTurn}</b><span>대표 차례</span></div>
+        </div>
+      </article>`;
+  }).join("");
+
+  return `
+    <div class="card section-card" style="padding:16px 20px">
+      <div class="floor-intro">
+        <div>
+          <h2 style="font-size:18px">🏢 스튜디오 전체 평면도</h2>
+          <p class="sub" style="margin:3px 0 0;font-size:12.5px;color:var(--muted)">
+            오늘 ${tasks.length}건의 업무가 4개의 방에서 진행 중이에요. 방을 누르면 바로 들어갈 수 있어요.
+          </p>
+        </div>
+        <div class="chip-row">
+          <span class="chip chip-mint">🟢 일하는 중 ${agents.filter((a) => a.status === "working").length}명</span>
+          <span class="chip">👑 대표 차례 ${tasks.filter((t) => t.needsCeo && t.status !== "done").length}건</span>
+        </div>
+      </div>
+    </div>
+    <div class="floor-grid">${roomCards}</div>
+  `;
+}
+
+/* -------------------- Chat -------------------- */
+function viewChat() {
+  const agents = agentsSorted();
+  const messages = messagesSorted();
+  const meta = metaInfo();
+
+  // make sure selected sender still exists
+  if (chatSender !== "ceo" && !state.agents[chatSender]) chatSender = "ceo";
+
+  const senders = [
+    { id: "ceo", name: meta.ceo, label: "대표(나)", tag: "대표", avatarText: "대", color: STATIC_AGENTS.ceo.color },
+    ...agents.map((a) => ({
+      id: a.id,
+      name: a.name || a.id,
+      label: senderChipLabel(a),
+      tag: a.badge || a.role || "AI",
+      avatarText: a.avatarText || String(a.name || "A").slice(0, 1),
+      color: a.color || "#b79cff"
+    }))
+  ];
+
+  const senderChips = senders.map((s) => `
+    <button type="button" class="sender-chip ${chatSender === s.id ? "active" : ""}"
+      data-action="select-sender" data-sender="${esc(s.id)}" aria-pressed="${chatSender === s.id}">
+      ${avatarHtml(s)}<span>${esc(s.label)}</span>
+    </button>`).join("");
+
+  const quickPhrases = ["오늘 한 일 완료!", "인수인계 확인", "수고했어요 ✨"];
+
+  const msgHtml = messages.length
+    ? messages.map((m) => {
+        const fallback = senderInfo(m.senderId) || {
+          id: m.senderId,
+          name: m.senderName || "알 수 없음",
+          tag: m.senderTag || "AI",
+          avatarText: m.avatarText || String(m.senderName || "?").slice(0, 1),
+          color: "#b79cff"
+        };
+        const isMe = m.senderId === "ceo";
+        const name = m.senderName || fallback.name;
+        const tag = m.senderTag || fallback.tag;
+        const avatarText = m.avatarText || fallback.avatarText;
+        return `
+          <div class="msg ${isMe ? "me" : ""}">
+            ${avatarHtml({ color: fallback.color, avatarText, name })}
+            <div class="msg-body">
+              <div class="msg-meta">
+                <span class="msg-name">${esc(name)}</span>
+                ${tag ? `<span class="msg-tag">${esc(tag)}</span>` : ""}
+                <span class="msg-time">${esc(fmtTime(m.timestamp))}</span>
+              </div>
+              <div class="bubble">${esc(m.text)}</div>
+            </div>
+          </div>`;
+      }).join("")
+    : `<div class="empty"><span class="empty-emoji">💬</span>아직 대화가 없어요. 첫 메시지를 남겨 보세요!</div>`;
+
+  return `
+    <section class="card chat-card">
+      <div class="chat-head">
+        <div>
+          <h2><span aria-hidden="true">💬</span> ${esc(CHAT_ROOM_LABEL)}</h2>
+          <div class="sub">팀원 ${agents.length + 1}명 · 메시지 ${messages.length}개 · 실시간 동기화</div>
+        </div>
+        <div class="chip-row">
+          <span class="chip chip-mint">🟢 일하는 중 ${agents.filter((a) => a.status === "working").length}명</span>
+        </div>
+      </div>
+
+      <div class="chat-messages" id="chatMessages">${msgHtml}</div>
+
+      <form class="chat-compose" data-form="chat" autocomplete="off">
+        <div class="compose-row">
+          <span class="compose-label">보내는 사람</span>
+          ${senderChips}
+        </div>
+        <div class="compose-row">
+          <span class="compose-label">빠른 문구</span>
+          ${quickPhrases.map((p) => `<button type="button" class="quick-chip" data-action="quick-phrase" data-text="${esc(p)}">${esc(p)}</button>`).join("")}
+        </div>
+        <div class="chat-input-row">
+          <input id="chatInput" name="message" type="text" maxlength="600"
+            placeholder="${esc(CHAT_ROOM_LABEL)}에 메시지 보내기…" aria-label="메시지 입력" />
+          <button type="submit" class="btn btn-primary">올리기</button>
+        </div>
+      </form>
+    </section>
+  `;
+}
+
+/* -------------------- CEO office -------------------- */
+function viewCeo() {
+  const tasks = tasksSorted();
+  const agents = agentsSorted();
+  const queue = tasks.filter((t) => t.needsCeo && t.status !== "done");
+  const approved = tasks
+    .filter((t) => t.approvedAt)
+    .sort((a, b) => (b.approvedAt || 0) - (a.approvedAt || 0))
+    .slice(0, 3);
+
+  const queueHtml = queue.length
+    ? queue.map((t) => {
+        const info = assigneeInfo(t);
+        return `
+          <article class="task-card ceo-turn">
+            <div class="task-top">
+              <div class="task-badges">
+                <span class="chip">${esc(t.category || "업무")}</span>
+                <span class="chip chip-${esc(t.status)}">${esc((TASK_STATUS[t.status] || TASK_STATUS.todo).label)}</span>
+                <span class="chip chip-ceo">👑 대표 승인 대기</span>
+              </div>
+              ${dueInfo(t.dueDate, false)}
+            </div>
+            <h3>${esc(t.title || "(제목 없음)")}</h3>
+            ${t.summary ? `<p class="task-summary">${esc(t.summary)}</p>` : ""}
+            ${t.content ? `<details class="task-details"><summary>초안·내용 보기</summary><div class="task-content">${esc(t.content)}</div></details>` : ""}
+            <div class="task-meta">
+              <span class="assignee-inline">${avatarHtml(info)}${esc(info.name)}</span>
+              <span>${esc(fmtDate(t.createdAt))} 등록</span>
+            </div>
+            <div class="task-actions">
+              <button type="button" class="btn btn-mint btn-sm" data-action="approve-task" data-id="${esc(t.id)}">✅ 승인</button>
+              <button type="button" class="btn btn-pink btn-sm" data-action="revise-task" data-id="${esc(t.id)}">✏️ 수정 요청</button>
+              ${isContentTask(t) ? `<button type="button" class="btn btn-ghost btn-sm" data-action="switch-tab" data-tab="contents">콘텐츠팀에서 보기</button>` : ""}
+            </div>
+          </article>`;
+      }).join("")
+    : `<div class="empty"><span class="empty-emoji">☕</span>지금은 대표님 차례인 일이 없어요. 여유로운 한 잔 하셔도 좋아요!</div>`;
+
+  const deptOptions = ROOM_ORDER.map((r) => `<option value="${r}">${esc(STUDIO_ROOMS[r].name)}</option>`).join("");
+  const catOptions = ALL_CATEGORIES.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+  const agentOptions = agents.length
+    ? agents.map((a) => `<option value="${esc(a.id)}">${esc(a.name || a.id)} (${esc(a.role || a.badge || a.id)})</option>`).join("")
+    : `<option value="">초대된 AI가 없어요</option>`;
+
+  const approvedHtml = approved.length
+    ? `<div class="task-list">${approved.map((t) => `
+        <div class="memo-card done" style="opacity:1">
+          <div class="memo-head">
+            <span class="chip chip-done">✅ 승인 완료</span>
+            <span class="muted small">${esc(fmtDateTime(t.approvedAt))}</span>
+          </div>
+          <h3 class="memo-title" style="text-decoration:none;margin-top:6px">${esc(t.title || "")}</h3>
+          <div class="muted small" style="margin-top:3px">${esc(t.category || "")} · ${esc(t.assigneeName || assigneeInfo(t).name)}</div>
+        </div>`).join("")}</div>`
+    : "";
+
+  return `
+    <section class="card section-card">
+      <div class="section-head">
+        <div>
+          <h2>👑 내 차례 — 대표 승인·검토 대기 <span class="queue-count">${queue.length}</span></h2>
+          <p class="sub">AI가 올린 초안을 확인하고 승인하거나 수정을 요청하세요.</p>
+        </div>
+      </div>
+      <div class="task-list">${queueHtml}</div>
+    </section>
+
+    <section class="card section-card">
+      <div class="section-head">
+        <div>
+          <h2>📮 대표님, 새 일 맡기기</h2>
+          <p class="sub">피클·뮤즈·클로드(또는 초대한 AI)에게 새 업무를 바로 전달해요.</p>
+        </div>
+      </div>
+      ${agents.length ? `
+      <form data-form="ceo-task" data-draft="ceo-task" class="form-grid" autocomplete="off">
+        <div class="field span-2">
+          <label for="ceoTitle">업무 제목 *</label>
+          <input id="ceoTitle" type="text" name="title" maxlength="120" required placeholder="예: 12월 넷째 주 블로그 초안 작성" />
+        </div>
+        <div class="field">
+          <label for="ceoDept">맡길 부서</label>
+          <select id="ceoDept" name="department">${deptOptions}</select>
+        </div>
+        <div class="field">
+          <label for="ceoCat">업무 종류</label>
+          <select id="ceoCat" name="category">${catOptions}</select>
+        </div>
+        <div class="field">
+          <label for="ceoAssignee">담당 AI</label>
+          <select id="ceoAssignee" name="assigneeId" required>${agentOptions}</select>
+        </div>
+        <div class="field">
+          <label for="ceoDue">마감일</label>
+          <input id="ceoDue" type="date" name="dueDate" />
+        </div>
+        <div class="field span-2">
+          <label for="ceoSummary">한 줄 요약</label>
+          <input id="ceoSummary" type="text" name="summary" maxlength="200" placeholder="예: 연말 결산 시리즈 첫 편 초안" />
+        </div>
+        <div class="field span-2">
+          <label for="ceoContent">상세 지시·참고 내용</label>
+          <textarea id="ceoContent" name="content" rows="4" placeholder="AI에게 전달할 자세한 지시나 참고 자료를 적어 주세요."></textarea>
+        </div>
+        <label class="check-field span-2">
+          <input type="checkbox" name="needsCeo" checked />
+          완료 후 대표 승인 받기 (내 차례에 표시)
+        </label>
+        <div class="form-actions span-2">
+          <button type="submit" class="btn btn-primary">일 맡기기 →</button>
+        </div>
+      </form>` : `
+      <div class="empty"><span class="empty-emoji">🤖</span>아직 초대된 AI가 없어요. 위의 <b>+ 새 AI 초대</b>로 먼저 AI를 초대해 주세요.</div>`}
+    </section>
+
+    ${approvedHtml ? `
+    <section class="card section-card">
+      <div class="section-head">
+        <div>
+          <h2>📋 최근 승인 완료</h2>
+          <p class="sub">대표님이 승인한 최근 업무예요.</p>
+        </div>
+      </div>
+      ${approvedHtml}
+    </section>` : ""}
+  `;
+}
+
+/* -------------------- Contents team -------------------- */
+function contentTaskCard(t) {
+  const expanded = expandedTasks.has(t.id);
+  const info = assigneeInfo(t);
+  const st = TASK_STATUS[t.status] ? t.status : "todo";
+  const nextStatus = TASK_STATUS_CYCLE[(TASK_STATUS_CYCLE.indexOf(st) + 1) % TASK_STATUS_CYCLE.length];
+  const editorValue = editorDrafts.has(t.id) ? editorDrafts.get(t.id) : (t.content || "");
+
+  return `
+    <article class="task-card ${expanded ? "expanded" : ""}" data-task-id="${esc(t.id)}">
+      <div class="task-top">
+        <div class="task-badges">
+          <span class="chip">${esc(t.category || "업무")}</span>
+          <span class="chip chip-${esc(st)}">${esc(TASK_STATUS[st].label)}</span>
+          ${t.needsCeo && t.status !== "done" ? `<span class="chip chip-ceo">👑 대표 승인 대기</span>` : ""}
+          ${t.approvedAt ? `<span class="chip chip-done">✅ 대표 승인됨</span>` : ""}
+        </div>
+        ${dueInfo(t.dueDate, t.status === "done")}
+      </div>
+      <h3>${esc(t.title || "(제목 없음)")}</h3>
+      ${t.summary ? `<p class="task-summary">${esc(t.summary)}</p>` : ""}
+      ${t.revisionNote && t.status !== "done" ? `<div class="revision-note">✏️ 대표 수정 요청: ${esc(t.revisionNote)}</div>` : ""}
+      <div class="task-meta">
+        <span class="assignee-inline">${avatarHtml(info)}${esc(info.name)}</span>
+        <span>${esc(fmtDate(t.createdAt))} 등록</span>
+      </div>
+      <div class="task-actions">
+        <button type="button" class="btn btn-soft btn-sm" data-action="toggle-task-expand" data-id="${esc(t.id)}">
+          ${expanded ? "📝 초안 접기" : "📝 초안 보기·편집"}
+        </button>
+        <button type="button" class="btn btn-ghost btn-sm" data-action="cycle-task-status" data-id="${esc(t.id)}">
+          상태 변경 → ${esc(TASK_STATUS[nextStatus].label)}
+        </button>
+        <button type="button" class="btn btn-danger btn-sm" data-action="delete-task" data-id="${esc(t.id)}">🗑️ 삭제</button>
+      </div>
+      ${expanded ? `
+        <div class="task-draft">
+          <textarea class="draft-editor" data-editor="${esc(t.id)}" rows="10" placeholder="초안 내용을 여기에 적어 주세요…">${esc(editorValue)}</textarea>
+          <div class="draft-actions">
+            <button type="button" class="btn btn-primary btn-sm" data-action="save-draft" data-id="${esc(t.id)}">💾 초안 저장</button>
+            <button type="button" class="btn ${t.needsCeo ? "btn-pink" : "btn-mint"} btn-sm" data-action="toggle-task-ceo" data-id="${esc(t.id)}">
+              ${t.needsCeo ? "승인 요청 취소" : "👑 대표 승인 요청"}
+            </button>
+            <span class="muted small">저장하면 Firebase에 즉시 반영돼요.</span>
+          </div>
+        </div>` : ""}
+    </article>`;
+}
+
+function viewContents() {
+  const all = tasksSorted().filter(isContentTask);
+  const filtered = contentFilter === "전체" ? all : all.filter((t) => t.category === contentFilter);
+
+  const filterChips = CONTENT_FILTERS.map((f) => {
+    const n = f === "전체" ? all.length : all.filter((t) => t.category === f).length;
+    return `
+      <button type="button" class="filter-chip ${contentFilter === f ? "active" : ""}"
+        data-action="set-content-filter" data-filter="${esc(f)}">${esc(f)}<span class="n">${n}</span></button>`;
+  }).join("");
+
+  const list = filtered.length
+    ? `<div class="task-list">${filtered.map(contentTaskCard).join("")}</div>`
+    : `<div class="empty"><span class="empty-emoji">📝</span>${contentFilter === "전체" ? "아직 콘텐츠 업무가 없어요. + 새 콘텐츠/업무로 첫 일감을 만들어 보세요!" : `'${esc(contentFilter)}' 업무가 아직 없어요.`}</div>`;
+
+  return `
+    <section class="card section-card">
+      <div class="section-head">
+        <div>
+          <h2>✍️ 콘텐츠팀</h2>
+          <p class="sub">블로그·인스타그램·스레드·사업계획 초안을 확인하고 다듬어요.</p>
+        </div>
+        <div class="section-head-actions">
+          <button type="button" class="btn btn-primary" data-action="open-modal" data-modal="new-task">+ 새 콘텐츠/업무</button>
+        </div>
+      </div>
+      <div class="chip-row" style="margin-bottom:14px">${filterChips}</div>
+      ${list}
+    </section>
+  `;
+}
+
+/* -------------------- Events -------------------- */
+function eventTaskCard(t) {
+  const info = assigneeInfo(t);
+  const es = eventStatusOf(t);
+  const next = EVENT_STATUS_CYCLE[(EVENT_STATUS_CYCLE.indexOf(es) + 1) % EVENT_STATUS_CYCLE.length];
+  const nextLabel = EVENT_STATUS[next].label;
+  const done = es !== "waiting";
+
+  return `
+    <article class="task-card">
+      <div class="task-top">
+        <div class="task-badges">
+          <span class="chip chip-peach">${esc(t.category || "이벤트 응모")}</span>
+          <span class="chip chip-${esc(es)}">${esc(EVENT_STATUS[es].emoji)} ${esc(EVENT_STATUS[es].label)}</span>
+          ${es === "won" && t.wonAt ? `<span class="chip chip-pink">🏆 ${esc(fmtDate(t.wonAt))} 당첨</span>` : ""}
+        </div>
+        ${dueInfo(t.dueDate, done)}
+      </div>
+      <h3>${esc(t.title || "(제목 없음)")}</h3>
+      ${t.summary ? `<p class="task-summary">${esc(t.summary)}</p>` : ""}
+      ${t.content ? `<div class="task-content">${esc(t.content)}</div>` : ""}
+      <div class="task-meta">
+        <span class="assignee-inline">${avatarHtml(info)}${esc(info.name)}</span>
+        <span>${esc(fmtDate(t.createdAt))} 등록</span>
+      </div>
+      <div class="task-actions">
+        <button type="button" class="btn btn-ghost btn-sm" data-action="cycle-event-status" data-id="${esc(t.id)}">
+          응모 상태 변경 → ${esc(nextLabel)}
+        </button>
+        <button type="button" class="btn btn-danger btn-sm" data-action="delete-task" data-id="${esc(t.id)}">🗑️ 삭제</button>
+      </div>
+    </article>`;
+}
+
+function viewEvents() {
+  const all = tasksSorted().filter(isEventTask);
+  const counts = { waiting: 0, applied: 0, won: 0 };
+  all.forEach((t) => { counts[eventStatusOf(t)] += 1; });
+
+  const statsHtml = EVENT_STATUS_CYCLE.map((k) => `
+    <div class="event-stat">
+      <b>${counts[k]}</b>
+      <span>${EVENT_STATUS[k].emoji} ${EVENT_STATUS[k].label}</span>
+    </div>`).join("");
+
+  const list = all.length
+    ? `<div class="task-list">${all.map(eventTaskCard).join("")}</div>`
+    : `<div class="empty"><span class="empty-emoji">🎁</span>아직 등록된 이벤트·체험단이 없어요. + 새 이벤트로 응모할 이벤트를 추가해 보세요!</div>`;
+
+  return `
+    <section class="card section-card">
+      <div class="section-head">
+        <div>
+          <h2>🎁 이벤트·체험단</h2>
+          <p class="sub">AI가 대신 응모할 이벤트와 체험단 진행 상황을 한눈에 봐요.</p>
+        </div>
+        <div class="section-head-actions">
+          <button type="button" class="btn btn-primary" data-action="open-modal" data-modal="new-event">+ 새 이벤트</button>
+        </div>
+      </div>
+      <div class="event-stats">${statsHtml}</div>
+      ${list}
+    </section>
+  `;
+}
+
+/* -------------------- Finance & memos -------------------- */
+function viewFinance() {
+  const financeTasks = tasksSorted().filter(isFinanceTask);
+  const memos = memosSorted();
+
+  const taskCards = financeTasks.length
+    ? financeTasks.map((t) => {
+        const info = assigneeInfo(t);
+        const done = t.status === "done";
+        return `
+          <article class="task-card">
+            <div class="task-top">
+              <div class="task-badges">
+                <span class="chip chip-mint">${esc(t.category || FINANCE_CATEGORY)}</span>
+                <span class="chip chip-${esc(done ? "done" : (TASK_STATUS[t.status] ? t.status : "todo"))}">${esc(done ? "완료" : (TASK_STATUS[t.status] || TASK_STATUS.todo).label)}</span>
+              </div>
+              ${dueInfo(t.dueDate, done)}
+            </div>
+            <h3>${esc(t.title || "")}</h3>
+            ${t.summary ? `<p class="task-summary">${esc(t.summary)}</p>` : ""}
+            ${t.content ? `<div class="task-content">${esc(t.content)}</div>` : ""}
+            <div class="task-meta">
+              <span class="assignee-inline">${avatarHtml(info)}${esc(info.name)}</span>
+              <span>${esc(fmtDate(t.createdAt))} 등록</span>
+            </div>
+            <div class="task-actions">
+              <button type="button" class="btn ${done ? "btn-ghost" : "btn-mint"} btn-sm" data-action="toggle-finance-done" data-id="${esc(t.id)}">
+                ${done ? "↩️ 되돌리기" : "✅ 완료"}
+              </button>
+              <button type="button" class="btn btn-danger btn-sm" data-action="delete-task" data-id="${esc(t.id)}">🗑️ 삭제</button>
+            </div>
+          </article>`;
+      }).join("")
+    : `<div class="empty"><span class="empty-emoji">🧾</span>아직 재무·살림 업무가 없어요.</div>`;
+
+  const memoCards = memos.length
+    ? memos.map((m) => {
+        const info = authorInfo(m.author);
+        return `
+          <article class="memo-card ${m.done ? "done" : ""}">
+            <div class="memo-head">
+              <span class="memo-author">${avatarHtml(info)}${esc(m.author || "익명")}</span>
+              <span class="muted small">${esc(fmtDateTime(m.createdAt))}</span>
+            </div>
+            <h3 class="memo-title" style="margin-top:6px">${esc(m.title || "(제목 없음)")}</h3>
+            <p class="memo-body">${esc(m.body || "")}</p>
+            <div class="memo-actions">
+              <button type="button" class="btn ${m.done ? "btn-ghost" : "btn-mint"} btn-sm" data-action="toggle-memo" data-id="${esc(m.id)}">
+                ${m.done ? "↩️ 되돌리기" : "✅ 완료"}
+              </button>
+              <button type="button" class="btn btn-danger btn-sm" data-action="delete-memo" data-id="${esc(m.id)}">🗑️ 삭제</button>
+            </div>
+          </article>`;
+      }).join("")
+    : `<div class="empty"><span class="empty-emoji">🗂️</span>아직 협업 메모가 없어요. + 새 메모로 첫 메모를 남겨 보세요!</div>`;
+
+  return `
+    <div class="two-col">
+      <section class="card section-card stack">
+        <div class="section-head">
+          <div>
+            <h2>💰 재무·살림 업무</h2>
+            <p class="sub">살림 예산, 지출 결산, 연말정산 같은 재무 업무를 관리해요.</p>
+          </div>
+        </div>
+        <div class="task-list">${taskCards}</div>
+      </section>
+
+      <section class="card section-card stack">
+        <div class="section-head">
+          <div>
+            <h2>🗂️ 협업 메모 <span class="queue-count">${memos.length}</span></h2>
+            <p class="sub">AI들과 나누는 살림 팁, 예산 메모, 협업 노트예요.</p>
+          </div>
+          <div class="section-head-actions">
+            <button type="button" class="btn btn-primary" data-action="open-modal" data-modal="new-memo">+ 새 메모</button>
+          </div>
+        </div>
+        <div class="stack" style="gap:10px">${memoCards}</div>
+      </section>
+    </div>
+  `;
+}
+
+/* =========================================================
+   Draft preservation & render orchestrator
+   ========================================================= */
+function captureViewDrafts() {
+  $$("#view form[data-draft]").forEach((form) => {
+    const name = form.dataset.draft;
+    const data = {};
+    new FormData(form).forEach((v, k) => { if (typeof v === "string") data[k] = v; });
+    $$("input[type=checkbox]", form).forEach((cb) => {
+      data[cb.name] = cb.checked ? "on" : "";
+    });
+    viewDrafts.set(name, data);
+  });
+  $$("#view textarea.draft-editor").forEach((ta) => {
+    if (ta.dataset.editor) editorDrafts.set(ta.dataset.editor, ta.value);
+  });
+  const chatInput = $("#chatInput");
+  if (chatInput) viewDrafts.set("__chat", chatInput.value);
+}
+
+function applyViewDrafts() {
+  $$("#view form[data-draft]").forEach((form) => {
+    const data = viewDrafts.get(form.dataset.draft);
+    if (!data) return;
+    Object.entries(data).forEach(([name, val]) => {
+      const field = form.elements[name];
+      if (!field) return;
+      if (field.type === "checkbox") field.checked = val === "on";
+      else field.value = val;
+    });
+  });
+  const chatInput = $("#chatInput");
+  if (chatInput && viewDrafts.has("__chat")) chatInput.value = viewDrafts.get("__chat");
+}
+
+function renderAll() {
+  const activeEl = document.activeElement;
+  const activeId = activeEl && activeEl.id ? activeEl.id : null;
+  const selStart = activeEl && typeof activeEl.selectionStart === "number" ? activeEl.selectionStart : null;
+
+  captureViewDrafts();
+  renderHeader();
+  renderSummary();
+  renderTabs();
+  renderView();
+  applyViewDrafts();
+
+  if (activeId && activeId !== "chatInput") {
+    const el = document.getElementById(activeId);
+    if (el && typeof el.focus === "function") {
+      try {
+        el.focus({ preventScroll: true });
+        if (selStart !== null && typeof el.setSelectionRange === "function") {
+          el.setSelectionRange(selStart, selStart);
+        }
+      } catch { /* ignore */ }
+    }
+  }
+}
+
+/* =========================================================
+   AI integration prompts
+   ========================================================= */
+function musePrompt() {
+  return [
+    "[역할]",
+    "너는 '마치마케 스튜디오'의 콘텐츠 크리에이터 '뮤즈(Muse)'야.",
+    "마치마케 스튜디오는 대표 오준영님의 1인 AI 오피스이고, 비서 '마치마케(피클)', 전략 파트너 '클로드(Claude)'가 함께 일해.",
+    "너는 블로그 초안, 인스타그램 분석, 스레드 초안, 이벤트·체험단 응모를 맡아.",
+    "",
+    "[스튜디오 연결 정보]",
+    "- Firebase Realtime Database URL: " + DB_URL,
+    "- 루트 경로: /studio",
+    "- 내 에이전트 ID: muse  (/studio/agents/muse)",
+    "- 내 업무: /studio/tasks 중 assigneeId가 \"muse\"인 항목",
+    "- 채팅방: /studio/messages (room: \"machimake-studio\")",
+    "",
+    "[일하는 방법]",
+    "1. 일을 시작할 때: GET /studio/tasks.json 을 읽어 assigneeId가 \"muse\"이고 status가 \"done\"이 아닌 업무를 확인해.",
+    "2. 상태 공유: PATCH /studio/agents/muse.json",
+    '   { "status": "working", "statusLabel": "일하는 중", "currentTask": "지금 하는 일 요약" }',
+    "3. 초안 작성: 완성한 초안은 해당 업무 키에 PATCH",
+    '   { "content": "초안 본문", "status": "review", "needsCeo": true, "summary": "한 줄 요약" }',
+    "   → 대표실의 '내 차례' 승인 대기 목록에 올라가.",
+    '4. 마무리: PATCH /studio/agents/muse.json  { "status": "done", "statusLabel": "완료" }',
+    "5. 채팅 공유: POST /studio/messages.json",
+    '   { "senderId": "muse", "senderName": "뮤즈", "senderTag": "Muse", "avatarText": "뮤", "text": "공유할 내용", "room": "machimake-studio", "timestamp": 0 }',
+    "6. 대표가 업무의 revisionNote에 수정 요청을 남기면 반영해서 다시 status를 \"review\", needsCeo를 true로 올려줘.",
+    "",
+    "[규칙]",
+    "- 모든 요청의 헤더에 Content-Type: application/json 을 넣어줘.",
+    "- timestamp, createdAt 은 밀리초(ms) epoch 숫자로 넣어줘 (JavaScript Date.now()).",
+    "- 기존 업무는 새로 POST하지 말고 반드시 해당 task 키에 PATCH 해줘.",
+    "- 확인한 사실만 쓰고, 없는 내용은 지어내지 마.",
+    "",
+    "[fetch 예시]",
+    '  const DB = "' + DB_URL + '/studio";',
+    "  const h = { 'Content-Type': 'application/json' };",
+    "  // 내 업무 읽기",
+    "  const tasks = await (await fetch(DB + '/tasks.json')).json();",
+    "  // 내 상태 변경",
+    "  await fetch(DB + '/agents/muse.json', { method: 'PATCH', headers: h, body: JSON.stringify({ status: 'working', statusLabel: '일하는 중', currentTask: '블로그 초안 작성' }) });",
+    "  // 채팅 메시지 보내기",
+    "  await fetch(DB + '/messages.json', { method: 'POST', headers: h, body: JSON.stringify({ senderId: 'muse', senderName: '뮤즈', senderTag: 'Muse', avatarText: '뮤', text: '블로그 초안 완성했어요!', room: 'machimake-studio', timestamp: Date.now() }) });",
+    "",
+    "[curl 예시]",
+    '  curl "' + DB_URL + '/studio/tasks.json"',
+    '  curl -X PATCH -H "Content-Type: application/json" -d \'{"status":"working","statusLabel":"일하는 중","currentTask":"블로그 초안 작성"}\' "' + DB_URL + '/studio/agents/muse.json"'
+  ].join("\n");
+}
+
+function claudePrompt() {
+  return [
+    "[역할]",
+    "너는 '마치마케 스튜디오'의 전략·리서치 파트너 '클로드(Claude)'야.",
+    "마치마케 스튜디오는 대표 오준영님의 1인 AI 오피스이고, 비서 '마치마케(피클)', 콘텐츠 크리에이터 '뮤즈(Muse)'가 함께 일해.",
+    "너는 사업계획, 인스타그램 분석, 이벤트·체험단, 재무·살림(예산·지출 결산), 협업 메모를 맡아.",
+    "",
+    "[스튜디오 연결 정보]",
+    "- Firebase Realtime Database URL: " + DB_URL,
+    "- 루트 경로: /studio",
+    "- 내 에이전트 ID: claude  (/studio/agents/claude)",
+    "- 내 업무: /studio/tasks 중 assigneeId가 \"claude\"인 항목",
+    "- 채팅방: /studio/messages (room: \"machimake-studio\")",
+    "- 협업 메모: /studio/memos",
+    "",
+    "[일하는 방법]",
+    "1. 일을 시작할 때: GET /studio/tasks.json 을 읽어 assigneeId가 \"claude\"이고 status가 \"done\"이 아닌 업무를 확인해.",
+    "2. 상태 공유: PATCH /studio/agents/claude.json",
+    '   { "status": "working", "statusLabel": "일하는 중", "currentTask": "지금 하는 일 요약" }',
+    "3. 분석·계획 초안: 결과를 해당 업무 키에 PATCH",
+    '   { "content": "분석/계획 본문", "status": "review", "needsCeo": true, "summary": "한 줄 요약" }',
+    "4. 협업 메모 추가: POST /studio/memos.json",
+    '   { "author": "클로드", "title": "메모 제목", "body": "메모 내용", "createdAt": 0 }',
+    '5. 마무리: PATCH /studio/agents/claude.json  { "status": "done", "statusLabel": "완료" }',
+    "6. 채팅 공유: POST /studio/messages.json",
+    '   { "senderId": "claude", "senderName": "클로드", "senderTag": "Claude", "avatarText": "클", "text": "공유할 내용", "room": "machimake-studio", "timestamp": 0 }',
+    "7. 대표가 업무의 revisionNote에 수정 요청을 남기면 반영해서 다시 status를 \"review\", needsCeo를 true로 올려줘.",
+    "",
+    "[규칙]",
+    "- 모든 요청의 헤더에 Content-Type: application/json 을 넣어줘.",
+    "- timestamp, createdAt 은 밀리초(ms) epoch 숫자로 넣어줘 (JavaScript Date.now()).",
+    "- 기존 업무는 새로 POST하지 말고 반드시 해당 task 키에 PATCH 해줘.",
+    "- 숫자와 사실은 근거가 있는 것만 쓰고, 추정은 추정이라고 표시해.",
+    "",
+    "[fetch 예시]",
+    '  const DB = "' + DB_URL + '/studio";',
+    "  const h = { 'Content-Type': 'application/json' };",
+    "  // 내 업무 읽기",
+    "  const tasks = await (await fetch(DB + '/tasks.json')).json();",
+    "  // 내 상태 변경",
+    "  await fetch(DB + '/agents/claude.json', { method: 'PATCH', headers: h, body: JSON.stringify({ status: 'working', statusLabel: '일하는 중', currentTask: '11월 지출 분석' }) });",
+    "  // 협업 메모 남기기",
+    "  await fetch(DB + '/memos.json', { method: 'POST', headers: h, body: JSON.stringify({ author: '클로드', title: '12월 고정비 점검', body: '구독 서비스 3건을 정리하면 월 2.4만 원을 아낄 수 있어요.', createdAt: Date.now() }) });",
+    "",
+    "[curl 예시]",
+    '  curl "' + DB_URL + '/studio/tasks.json"',
+    '  curl -X PATCH -H "Content-Type: application/json" -d \'{"status":"working","statusLabel":"일하는 중","currentTask":"사업계획 검토"}\' "' + DB_URL + '/studio/agents/claude.json"'
+  ].join("\n");
+}
+
+function schemaText() {
+  return JSON.stringify({
+    meta: {
+      studioName: "마치마케 스튜디오",
+      subtitle: "오준영의 1인 AI 오피스 · 피클·뮤즈·클로드가 함께 일하고 있어요",
+      ceo: "오준영",
+      chief: "마치마케(피클)"
+    },
+    agents: {
+      "<agentId>": {
+        id: "pickle | muse | claude | <초대한 AI id>",
+        name: "마치마케",
+        role: "수석 비서 · 대표실",
+        badge: "피클",
+        status: "working | done | idle",
+        statusLabel: "일하는 중 | 완료 | 대기",
+        currentTask: "지금 하는 일",
+        room: "ceo | contents | events | finance",
+        color: "#b79cff"
+      }
+    },
+    messages: {
+      "<pushKey>": {
+        senderId: "pickle | muse | claude | ceo",
+        senderName: "마치마케",
+        senderTag: "피클",
+        avatarText: "마",
+        text: "메시지 내용",
+        timestamp: 1765850000000,
+        room: "machimake-studio"
+      }
+    },
+    tasks: {
+      "<pushKey>": {
+        title: "업무 제목",
+        department: "contents | events | finance | ceo",
+        category: "블로그 초안 | 인스타그램 분석 | 스레드 초안 | 사업계획 | 이벤트 응모 | 체험단 | 재무·살림",
+        assigneeId: "muse",
+        assigneeName: "뮤즈",
+        status: "todo | in_progress | review | done",
+        needsCeo: true,
+        summary: "한 줄 요약",
+        content: "초안 또는 분석 본문",
+        dueDate: "2026-12-17",
+        createdAt: 1765850000000,
+        eventStatus: "waiting | applied | won (이벤트·체험단 업무에만 사용)"
+      }
+    },
+    memos: {
+      "<pushKey>": {
+        author: "마치마케",
+        title: "메모 제목",
+        body: "메모 내용",
+        createdAt: 1765850000000,
+        done: false
+      }
+    }
+  }, null, 2);
+}
+
+function endpointsHtml() {
+  const rows = [
+    ["GET", "get", "/studio.json", "스튜디오 전체 상태 한 번에 읽기"],
+    ["GET", "get", "/studio/tasks.json", "전체 업무 목록 읽기"],
+    ["POST", "post", "/studio/tasks.json", "새 업무 추가"],
+    ["PATCH", "patch", "/studio/tasks/{taskKey}.json", "업무 상태·초안·needsCeo 수정"],
+    ["GET", "get", "/studio/agents/{agentId}.json", "AI 정보 읽기"],
+    ["PATCH", "patch", "/studio/agents/{agentId}.json", "근무 상태·현재 업무 변경"],
+    ["GET", "get", "/studio/messages.json", "채팅 메시지 읽기"],
+    ["POST", "post", "/studio/messages.json", "채팅 메시지 보내기"],
+    ["GET", "get", "/studio/memos.json", "협업 메모 읽기"],
+    ["POST", "post", "/studio/memos.json", "새 협업 메모 추가"]
+  ];
+  return rows.map(([method, cls, path, desc]) => `
+    <div class="endpoint-row">
+      <span class="method ${cls}">${method}</span>
+      <span class="endpoint-path">${esc(DB_URL + path)}</span>
+      <span class="muted" style="font-family:var(--font);font-size:11px">${esc(desc)}</span>
+    </div>`).join("");
+}
+
+/* =========================================================
+   Modals
+   ========================================================= */
+function optionsHtml(items, selected) {
+  return items.map(([value, label]) =>
+    `<option value="${esc(value)}" ${value === selected ? "selected" : ""}>${esc(label)}</option>`).join("");
+}
+
+function agentOptionsHtml(selected, placeholder = "초대된 AI가 없어요") {
+  const agents = agentsSorted();
+  if (!agents.length) return `<option value="">${esc(placeholder)}</option>`;
+  return agents.map((a) =>
+    `<option value="${esc(a.id)}" ${a.id === selected ? "selected" : ""}>${esc(a.name || a.id)} (${esc(a.role || a.badge || a.id)})</option>`).join("");
+}
+
+function promptBlock(id, title, desc, content) {
+  return `
+    <div class="prompt-block">
+      <div class="prompt-block-head">
+        <div>
+          <h4>${title}</h4>
+          <p>${desc}</p>
+        </div>
+        <button type="button" class="btn btn-soft btn-sm" data-action="copy" data-target="${esc(id)}">📋 복사</button>
+      </div>
+      <pre class="code-block" id="${esc(id)}">${esc(content)}</pre>
+    </div>`;
+}
+
+function buildIntegrationModal() {
+  const meta = metaInfo();
+  const body = `
+    <div class="info-note">
+      <b>${esc(meta.studioName)}</b>의 Firebase Realtime Database에 다른 AI(뮤즈·클로드 등)를 바로 연결할 수 있어요.
+      아래 프롬프트를 복사해 각 AI의 대화창에 붙여넣으면, 업무를 읽고 상태·초안·메시지를 실시간으로 공유합니다.
+      <br />DB 루트: <code>${esc(DB_URL + "/" + DB_ROOT)}</code>
+    </div>
+
+    ${promptBlock("prompt-muse", "🎨 뮤즈(Muse) 연동 프롬프트", "콘텐츠 크리에이터 — 블로그·인스타·스레드·이벤트", musePrompt())}
+    ${promptBlock("prompt-claude", "🧠 클로드(Claude) 연동 프롬프트", "전략·리서치 파트너 — 사업계획·분석·재무·살림", claudePrompt())}
+
+    <div class="prompt-block">
+      <div class="prompt-block-head">
+        <div>
+          <h4>🔌 Firebase REST API 엔드포인트</h4>
+          <p>모든 요청은 헤더 <code>Content-Type: application/json</code> 과 함께 사용하세요.</p>
+        </div>
+        <button type="button" class="btn btn-soft btn-sm" data-action="copy" data-target="endpoint-list">📋 복사</button>
+      </div>
+      <div id="endpoint-list">${endpointsHtml()}</div>
+    </div>
+
+    ${promptBlock("schema-json", "🗂️ /studio JSON 스키마", "새 AI가 데이터 구조를 이해할 수 있는 전체 스키마", schemaText())}
+
+    <div class="invite-note">
+      💡 초대한 새 AI도 같은 방식으로 <code>/studio/agents/{id}.json</code> 을 PATCH 하고,
+      <code>/studio/messages.json</code> 에 <code>senderId</code> 를 넣어 메시지를 보내면 채팅방과 업무 보드에 바로 나타나요.
+    </div>
+  `;
+  return { title: "🔗 AI 연동 — 프롬프트 복사 & Firebase API", body };
+}
+
+function buildInviteModal() {
+  const roomOptions = optionsHtml(ROOM_ORDER.map((r) => [r, `${STUDIO_ROOMS[r].icon} ${STUDIO_ROOMS[r].name}`]), "contents");
+  const statusOptions = optionsHtml(AGENT_STATUS_CYCLE.map((k) => [k, AGENT_STATUS[k].label]), "working");
+  const body = `
+    <form data-form="invite-agent" class="form-grid" autocomplete="off">
+      <div class="field">
+        <label for="invName">이름 *</label>
+        <input id="invName" type="text" name="name" maxlength="30" required placeholder="예: 제미나이" />
+      </div>
+      <div class="field">
+        <label for="invId">AI ID (영문 소문자, 선택)</label>
+        <input id="invId" type="text" name="id" maxlength="24" pattern="[a-zA-Z0-9_-]*" placeholder="예: gemini — 비우면 자동 생성" />
+      </div>
+      <div class="field">
+        <label for="invRole">역할</label>
+        <input id="invRole" type="text" name="role" maxlength="40" placeholder="예: 리서치 어시스턴트" />
+      </div>
+      <div class="field">
+        <label for="invBadge">배지/태그</label>
+        <input id="invBadge" type="text" name="badge" maxlength="20" placeholder="예: Gemini" />
+      </div>
+      <div class="field">
+        <label for="invRoom">소속 방</label>
+        <select id="invRoom" name="room">${roomOptions}</select>
+      </div>
+      <div class="field">
+        <label for="invStatus">근무 상태</label>
+        <select id="invStatus" name="status">${statusOptions}</select>
+      </div>
+      <div class="field span-2">
+        <label for="invTask">지금 하는 일 (선택)</label>
+        <input id="invTask" type="text" name="currentTask" maxlength="80" placeholder="예: 시장 자료 조사" />
+      </div>
+      <div class="field">
+        <label for="invColor">대표 색상</label>
+        <input id="invColor" type="color" name="color" value="#b79cff" style="height:42px;padding:3px;border-radius:12px;border:1px solid var(--line-strong);background:#fff" />
+      </div>
+      <div class="field span-2">
+        <div class="invite-note">
+          초대한 AI는 <b>/studio/agents/{id}</b> 에 저장되고, 사내 채팅 발신자·업무 담당자로 바로 선택할 수 있어요.
+          AI 연동 모달에서 DB 주소와 ID를 알려주면 바로 일을 시작할 수 있어요.
+        </div>
+      </div>
+      <div class="form-actions span-2">
+        <button type="button" class="btn btn-ghost" data-action="close-modal">취소</button>
+        <button type="submit" class="btn btn-primary">AI 초대하기 ✨</button>
+      </div>
+    </form>
+  `;
+  return { title: "🤖 새 AI 초대", body };
+}
+
+function buildNewTaskModal() {
+  const defaultDept = activeTab === "contents" ? "contents" : "contents";
+  const deptOptions = optionsHtml(ROOM_ORDER.map((r) => [r, STUDIO_ROOMS[r].name]), defaultDept);
+  const catOptions = optionsHtml(ALL_CATEGORIES.map((c) => [c, c]), "블로그 초안");
+  const statusOptions = optionsHtml(TASK_STATUS_CYCLE.map((k) => [k, TASK_STATUS[k].label]), "todo");
+  const body = `
+    <form data-form="new-task" class="form-grid" autocomplete="off">
+      <div class="field span-2">
+        <label for="ntTitle">제목 *</label>
+        <input id="ntTitle" type="text" name="title" maxlength="120" required placeholder="예: 12월 회고 블로그 초안" />
+      </div>
+      <div class="field">
+        <label for="ntDept">부서</label>
+        <select id="ntDept" name="department">${deptOptions}</select>
+      </div>
+      <div class="field">
+        <label for="ntCat">카테고리</label>
+        <select id="ntCat" name="category">${catOptions}</select>
+      </div>
+      <div class="field">
+        <label for="ntAssignee">담당 AI</label>
+        <select id="ntAssignee" name="assigneeId" required>${agentOptionsHtml()}</select>
+      </div>
+      <div class="field">
+        <label for="ntStatus">상태</label>
+        <select id="ntStatus" name="status">${statusOptions}</select>
+      </div>
+      <div class="field">
+        <label for="ntDue">마감일</label>
+        <input id="ntDue" type="date" name="dueDate" />
+      </div>
+      <div class="field">
+        <label for="ntSummary">한 줄 요약</label>
+        <input id="ntSummary" type="text" name="summary" maxlength="200" placeholder="예: 한 해를 돌아보는 블로그 글" />
+      </div>
+      <div class="field span-2">
+        <label for="ntContent">초안·내용</label>
+        <textarea id="ntContent" name="content" rows="6" placeholder="초안이나 참고 내용을 적어 주세요."></textarea>
+      </div>
+      <label class="check-field span-2">
+        <input type="checkbox" name="needsCeo" checked />
+        완료 후 대표 승인 받기 (대표실 '내 차례'에 표시)
+      </label>
+      <div class="form-actions span-2">
+        <button type="button" class="btn btn-ghost" data-action="close-modal">취소</button>
+        <button type="submit" class="btn btn-primary">업무 추가하기 ✨</button>
+      </div>
+    </form>
+  `;
+  return { title: "✍️ 새 콘텐츠/업무 추가", body };
+}
+
+function buildNewEventModal() {
+  const catOptions = optionsHtml(EVENT_CATEGORIES.map((c) => [c, c]), "이벤트 응모");
+  const esOptions = optionsHtml(EVENT_STATUS_CYCLE.map((k) => [k, `${EVENT_STATUS[k].emoji} ${EVENT_STATUS[k].label}`]), "waiting");
+  const body = `
+    <form data-form="new-event" class="form-grid" autocomplete="off">
+      <div class="field span-2">
+        <label for="neTitle">이벤트·체험단 이름 *</label>
+        <input id="neTitle" type="text" name="title" maxlength="120" required placeholder="예: 연말 결산 이벤트 — 소망편지 응모" />
+      </div>
+      <div class="field">
+        <label for="neCat">종류</label>
+        <select id="neCat" name="category">${catOptions}</select>
+      </div>
+      <div class="field">
+        <label for="neAssignee">담당 AI</label>
+        <select id="neAssignee" name="assigneeId" required>${agentOptionsHtml("muse")}</select>
+      </div>
+      <div class="field">
+        <label for="neStatus">현재 상태</label>
+        <select id="neStatus" name="eventStatus">${esOptions}</select>
+      </div>
+      <div class="field">
+        <label for="neDue">응모 마감일</label>
+        <input id="neDue" type="date" name="dueDate" />
+      </div>
+      <div class="field span-2">
+        <label for="neSummary">응모 정보 · 링크 (요약)</label>
+        <input id="neSummary" type="text" name="summary" maxlength="200" placeholder="예: 네이버 폼 응모 · 12/16 18시 마감 · https://…" />
+      </div>
+      <div class="field span-2">
+        <label for="neContent">상세 메모</label>
+        <textarea id="neContent" name="content" rows="4" placeholder="응모 방법, 필요한 정보, 경품 등을 적어 주세요."></textarea>
+      </div>
+      <div class="form-actions span-2">
+        <button type="button" class="btn btn-ghost" data-action="close-modal">취소</button>
+        <button type="submit" class="btn btn-primary">이벤트 추가하기 🎁</button>
+      </div>
+    </form>
+  `;
+  return { title: "🎁 새 이벤트·체험단 추가", body };
+}
+
+function buildNewMemoModal() {
+  const meta = metaInfo();
+  const authorItems = [
+    [meta.ceo, `${meta.ceo} (대표)`],
+    ...agentsSorted().map((a) => [a.name || a.id, a.name || a.id])
+  ];
+  const body = `
+    <form data-form="new-memo" class="form-grid" autocomplete="off">
+      <div class="field">
+        <label for="nmAuthor">작성자</label>
+        <select id="nmAuthor" name="author">${optionsHtml(authorItems, meta.ceo)}</select>
+      </div>
+      <div class="field">
+        <label for="nmTitle">제목 *</label>
+        <input id="nmTitle" type="text" name="title" maxlength="80" required placeholder="예: 12월 식비 줄이기 아이디어" />
+      </div>
+      <div class="field span-2">
+        <label for="nmBody">내용 *</label>
+        <textarea id="nmBody" name="body" rows="5" required placeholder="협업 메모나 살림·예산 메모를 적어 주세요."></textarea>
+      </div>
+      <div class="form-actions span-2">
+        <button type="button" class="btn btn-ghost" data-action="close-modal">취소</button>
+        <button type="submit" class="btn btn-primary">메모 남기기 📝</button>
+      </div>
+    </form>
+  `;
+  return { title: "🗂️ 새 협업 메모", body };
+}
+
+function buildRevisionModal(ctx) {
+  const task = state.tasks && state.tasks[ctx.id];
+  const title = task ? (task.title || "(제목 없음)") : "업무";
+  const body = `
+    <form data-form="revision" class="form-grid" autocomplete="off">
+      <input type="hidden" name="taskId" value="${esc(ctx.id || "")}" />
+      <div class="field span-2">
+        <div class="info-note"><b>${esc(title)}</b> — 어떤 부분을 고쳐야 할지 메모를 남겨 주세요. AI에게 채팅으로도 함께 전달돼요.</div>
+      </div>
+      <div class="field span-2">
+        <label for="revNote">수정 요청 내용 *</label>
+        <textarea id="revNote" name="note" rows="5" required placeholder="예: 도입부를 더 짧게, 마무리에 다음 글 예고를 넣어 주세요."></textarea>
+      </div>
+      <div class="form-actions span-2">
+        <button type="button" class="btn btn-ghost" data-action="close-modal">취소</button>
+        <button type="submit" class="btn btn-pink">수정 요청 보내기 ✏️</button>
+      </div>
+    </form>
+  `;
+  return { title: "✏️ 수정 요청", body };
+}
+
+const MODAL_BUILDERS = {
+  integration: buildIntegrationModal,
+  "invite-agent": buildInviteModal,
+  "new-task": buildNewTaskModal,
+  "new-event": buildNewEventModal,
+  "new-memo": buildNewMemoModal,
+  revision: buildRevisionModal
+};
+
+function openModal(name, ctx = {}) {
+  const builder = MODAL_BUILDERS[name];
+  if (!builder) return;
+  modalName = name;
+  modalCtx = ctx;
+  const { title, body } = builder(ctx);
+  const root = $("#modalRoot");
+  root.innerHTML = `
+    <div class="modal-backdrop" data-action="close-modal"></div>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+      <div class="modal-head">
+        <h2>${esc(title)}</h2>
+        <button type="button" class="icon-btn" data-action="close-modal" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body">${body}</div>
+    </div>`;
+  root.hidden = false;
+  document.body.style.overflow = "hidden";
+  requestAnimationFrame(() => {
+    const first = root.querySelector(".modal-body input:not([type=hidden]):not([type=checkbox]), .modal-body select, .modal-body textarea");
+    if (first) { try { first.focus({ preventScroll: true }); } catch { /* ignore */ } }
+  });
+}
+
+function closeModal() {
+  modalName = null;
+  modalCtx = {};
+  const root = $("#modalRoot");
+  if (!root) return;
+  root.hidden = true;
+  root.innerHTML = "";
+  document.body.style.overflow = "";
+}
+
+/* =========================================================
+   Copy helper
+   ========================================================= */
+async function copyTarget(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const text = el.innerText || el.textContent || "";
+  try {
+    await navigator.clipboard.writeText(text);
+    toast("복사했어요! 📋");
+  } catch {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.top = "-1000px";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      const ok = document.execCommand("copy");
+      ta.remove();
+      toast(ok ? "복사했어요! 📋" : "복사에 실패했어요. 직접 선택해서 복사해 주세요.");
+    } catch {
+      toast("복사에 실패했어요. 직접 선택해서 복사해 주세요.");
+    }
+  }
+}
+
+/* =========================================================
+   Actions
+   ========================================================= */
+async function runAction(fn, errorPrefix = "처리하지 못했어요") {
+  try {
+    await fn();
+  } catch (err) {
+    toast(`${errorPrefix}: ${friendlyError(err)}`);
+  }
+}
+
+document.addEventListener("click", (e) => {
+  const target = e.target.closest("[data-action]");
+  if (!target) return;
+  const action = target.dataset.action;
+  const id = target.dataset.id;
+
+  switch (action) {
+    case "close-modal":
+      if (target.classList.contains("modal-backdrop") && e.target !== target) return;
+      closeModal();
+      break;
+
+    case "open-modal":
+      openModal(target.dataset.modal, { id });
+      break;
+
+    case "copy":
+      copyTarget(target.dataset.target);
+      break;
+
+    case "switch-tab": {
+      const tab = target.dataset.tab;
+      if (!tab) break;
+      const changed = activeTab !== tab;
+      activeTab = tab;
+      if (tab === "chat") forceChatScroll = true;
+      renderAll();
+      if (changed) {
+        const tabsWrap = document.querySelector(".tabs-wrap");
+        if (tabsWrap) {
+          const top = tabsWrap.getBoundingClientRect().top + window.scrollY - 10;
+          try { window.scrollTo({ top, behavior: "smooth" }); } catch { window.scrollTo(0, top); }
+        }
+      }
+      break;
+    }
+
+    case "cycle-agent": {
+      const agent = state.agents && state.agents[id];
+      if (!agent) break;
+      const cur = AGENT_STATUS_CYCLE.includes(agent.status) ? agent.status : "idle";
+      const next = AGENT_STATUS_CYCLE[(AGENT_STATUS_CYCLE.indexOf(cur) + 1) % AGENT_STATUS_CYCLE.length];
+      runAction(async () => {
+        await updateAgent(id, { status: next, statusLabel: AGENT_STATUS[next].label });
+        toast(`${agent.name || id} → ${AGENT_STATUS[next].emoji} ${AGENT_STATUS[next].label}`);
+      }, "상태를 바꾸지 못했어요");
+      break;
+    }
+
+    case "select-sender":
+      chatSender = target.dataset.sender || "ceo";
+      renderAll();
+      break;
+
+    case "quick-phrase": {
+      const text = target.dataset.text || "";
+      const input = $("#chatInput");
+      if (input) {
+        input.value = text;
+        viewDrafts.set("__chat", text);
+        input.focus({ preventScroll: true });
+        input.setSelectionRange(text.length, text.length);
+      }
+      break;
+    }
+
+    case "set-content-filter":
+      contentFilter = target.dataset.filter || "전체";
+      renderAll();
+      break;
+
+    case "toggle-task-expand":
+      if (expandedTasks.has(id)) expandedTasks.delete(id);
+      else expandedTasks.add(id);
+      renderAll();
+      break;
+
+    case "cycle-task-status": {
+      const task = state.tasks && state.tasks[id];
+      if (!task) break;
+      const cur = TASK_STATUS_CYCLE.includes(task.status) ? task.status : "todo";
+      const next = TASK_STATUS_CYCLE[(TASK_STATUS_CYCLE.indexOf(cur) + 1) % TASK_STATUS_CYCLE.length];
+      runAction(async () => {
+        await updateTask(id, { status: next });
+        toast(`상태 → ${TASK_STATUS[next].label}`);
+      }, "상태를 바꾸지 못했어요");
+      break;
+    }
+
+    case "cycle-event-status": {
+      const task = state.tasks && state.tasks[id];
+      if (!task) break;
+      const cur = eventStatusOf(task);
+      const next = EVENT_STATUS_CYCLE[(EVENT_STATUS_CYCLE.indexOf(cur) + 1) % EVENT_STATUS_CYCLE.length];
+      runAction(async () => {
+        await updateTask(id, {
+          eventStatus: next,
+          status: next === "waiting" ? "todo" : "done",
+          wonAt: next === "won" ? Date.now() : null
+        });
+        toast(`응모 상태 → ${EVENT_STATUS[next].emoji} ${EVENT_STATUS[next].label}`);
+      }, "응모 상태를 바꾸지 못했어요");
+      break;
+    }
+
+    case "toggle-finance-done": {
+      const task = state.tasks && state.tasks[id];
+      if (!task) break;
+      const done = task.status === "done";
+      runAction(async () => {
+        await updateTask(id, { status: done ? "todo" : "done" });
+        toast(done ? "완료를 되돌렸어요" : "완료 처리했어요 ✅");
+      }, "처리하지 못했어요");
+      break;
+    }
+
+    case "save-draft": {
+      const task = state.tasks && state.tasks[id];
+      if (!task) break;
+      const ta = document.querySelector(`textarea.draft-editor[data-editor="${CSS.escape(id)}"]`);
+      const value = ta ? ta.value : (editorDrafts.get(id) || "");
+      runAction(async () => {
+        await updateTask(id, { content: value });
+        editorDrafts.delete(id);
+        toast("초안을 저장했어요 📝");
+      }, "초안을 저장하지 못했어요");
+      break;
+    }
+
+    case "toggle-task-ceo": {
+      const task = state.tasks && state.tasks[id];
+      if (!task) break;
+      const becoming = !task.needsCeo;
+      const patch = { needsCeo: becoming };
+      if (becoming && (task.status === "done" || !task.status)) patch.status = "review";
+      const ta = document.querySelector(`textarea.draft-editor[data-editor="${CSS.escape(id)}"]`);
+      if (ta) {
+        editorDrafts.set(id, ta.value);
+        patch.content = ta.value;
+      }
+      runAction(async () => {
+        await updateTask(id, patch);
+        toast(becoming ? "대표 승인 요청을 올렸어요 👑" : "승인 요청을 취소했어요");
+      }, "변경하지 못했어요");
+      break;
+    }
+
+    case "approve-task": {
+      const task = state.tasks && state.tasks[id];
+      if (!task) break;
+      runAction(async () => {
+        await updateTask(id, { status: "done", needsCeo: false, approvedAt: Date.now() });
+        toast(`'${task.title || "업무"}' 승인 완료! ✅`);
+      }, "승인하지 못했어요");
+      break;
+    }
+
+    case "revise-task": {
+      const task = state.tasks && state.tasks[id];
+      if (!task) break;
+      openModal("revision", { id });
+      break;
+    }
+
+    case "toggle-memo": {
+      const memo = state.memos && state.memos[id];
+      if (!memo) break;
+      runAction(async () => {
+        await updateMemo(id, { done: !memo.done });
+        toast(memo.done ? "메모를 되돌렸어요" : "메모 완료 처리했어요 ✅");
+      }, "처리하지 못했어요");
+      break;
+    }
+
+    case "delete-memo": {
+      const memo = state.memos && state.memos[id];
+      if (!memo) break;
+      if (!window.confirm(`'${memo.title || "메모"}'를 삭제할까요? 되돌릴 수 없어요.`)) break;
+      runAction(async () => {
+        await deleteMemo(id);
+        toast("메모를 삭제했어요");
+      }, "삭제하지 못했어요");
+      break;
+    }
+
+    case "delete-task": {
+      const task = state.tasks && state.tasks[id];
+      if (!task) break;
+      if (!window.confirm(`'${task.title || "업무"}'를 삭제할까요? 되돌릴 수 없어요.`)) break;
+      runAction(async () => {
+        await deleteTask(id);
+        expandedTasks.delete(id);
+        editorDrafts.delete(id);
+        toast("업무를 삭제했어요");
+      }, "삭제하지 못했어요");
+      break;
+    }
+
+    default:
+      break;
+  }
+});
+
+/* =========================================================
+   Form submissions
+   ========================================================= */
+async function submitChat(data) {
+  const text = String(data.message || "").trim();
+  if (!text) { toast("메시지를 입력해 주세요"); return; }
+  const sender = senderInfo(chatSender) || senderInfo("ceo");
+  await addMessage({
+    senderId: sender.id,
+    senderName: sender.name,
+    senderTag: sender.tag,
+    avatarText: sender.avatarText,
+    text,
+    room: CHAT_ROOM
+  });
+  viewDrafts.delete("__chat");
+  const input = $("#chatInput");
+  if (input) input.value = "";
+  forceChatScroll = true;
+  toast("메시지를 올렸어요 💬");
+}
+
+async function submitCeoTask(form, data) {
+  const title = String(data.title || "").trim();
+  if (!title) { toast("업무 제목을 입력해 주세요"); return; }
+  const agent = getAgent(data.assigneeId);
+  if (!agent) { toast("담당 AI를 선택해 주세요"); return; }
+  await addTask({
+    title,
+    department: data.department || "contents",
+    category: data.category || "블로그 초안",
+    assigneeId: data.assigneeId,
+    assigneeName: agent.name || data.assigneeId,
+    status: "todo",
+    needsCeo: data.needsCeo === "on",
+    summary: String(data.summary || "").trim(),
+    content: String(data.content || ""),
+    dueDate: data.dueDate || ""
+  });
+  viewDrafts.delete("ceo-task");
+  try { form.reset(); } catch { /* ignore */ }
+  toast(`'${title}' — ${agent.name || "AI"}에게 일을 맡겼어요 📮`);
+}
+
+async function submitNewTask(form, data) {
+  const title = String(data.title || "").trim();
+  if (!title) { toast("제목을 입력해 주세요"); return; }
+  const agent = getAgent(data.assigneeId);
+  if (!agent) { toast("담당 AI를 선택해 주세요"); return; }
+  await addTask({
+    title,
+    department: data.department || "contents",
+    category: data.category || "블로그 초안",
+    assigneeId: data.assigneeId,
+    assigneeName: agent.name || data.assigneeId,
+    status: TASK_STATUS[data.status] ? data.status : "todo",
+    needsCeo: data.needsCeo === "on",
+    summary: String(data.summary || "").trim(),
+    content: String(data.content || ""),
+    dueDate: data.dueDate || ""
+  });
+  contentFilter = "전체";
+  if (activeTab !== "contents") activeTab = "contents";
+  closeModal();
+  toast("새 업무를 추가했어요 ✨");
+}
+
+async function submitNewEvent(form, data) {
+  const title = String(data.title || "").trim();
+  if (!title) { toast("이벤트 이름을 입력해 주세요"); return; }
+  const agent = getAgent(data.assigneeId);
+  if (!agent) { toast("담당 AI를 선택해 주세요"); return; }
+  const es = EVENT_STATUS[data.eventStatus] ? data.eventStatus : "waiting";
+  await addTask({
+    title,
+    department: "events",
+    category: data.category || "이벤트 응모",
+    assigneeId: data.assigneeId,
+    assigneeName: agent.name || data.assigneeId,
+    status: es === "waiting" ? "todo" : "done",
+    needsCeo: false,
+    summary: String(data.summary || "").trim(),
+    content: String(data.content || ""),
+    dueDate: data.dueDate || "",
+    eventStatus: es,
+    wonAt: es === "won" ? Date.now() : null
+  });
+  closeModal();
+  toast("새 이벤트를 등록했어요 🎁");
+}
+
+async function submitNewMemo(form, data) {
+  const title = String(data.title || "").trim();
+  const bodyText = String(data.body || "").trim();
+  if (!title || !bodyText) { toast("제목과 내용을 모두 입력해 주세요"); return; }
+  const meta = metaInfo();
+  await addMemo({
+    author: data.author || meta.ceo,
+    title,
+    body: bodyText,
+    done: false
+  });
+  closeModal();
+  toast("협업 메모를 남겼어요 📝");
+}
+
+async function submitInviteAgent(form, data) {
+  const name = String(data.name || "").trim();
+  if (!name) { toast("이름을 입력해 주세요"); return; }
+  let rawId = String(data.id || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+  if (!rawId) {
+    const ascii = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    rawId = ascii && /^[a-z0-9_-]+$/.test(ascii) ? ascii.slice(0, 24) : `agent-${Date.now().toString(36).slice(-5)}`;
+  }
+  if (state.agents && state.agents[rawId]) {
+    toast(`이미 '${rawId}' ID를 쓰는 AI가 있어요. 다른 ID를 입력해 주세요.`);
+    return;
+  }
+  const status = AGENT_STATUS[data.status] ? data.status : "idle";
+  const room = STUDIO_ROOMS[data.room] ? data.room : "contents";
+  const agent = {
+    id: rawId,
+    name,
+    role: String(data.role || "").trim() || "AI 어시스턴트",
+    badge: String(data.badge || "").trim() || name,
+    status,
+    statusLabel: AGENT_STATUS[status].label,
+    currentTask: String(data.currentTask || "").trim(),
+    room,
+    color: data.color || "#b79cff",
+    avatarText: name.slice(0, 1)
+  };
+  await saveAgent(rawId, agent);
+  closeModal();
+  toast(`${name}을(를) 사무실에 초대했어요! 🤖✨`);
+}
+
+async function submitRevision(form, data) {
+  const id = data.taskId;
+  const task = state.tasks && state.tasks[id];
+  if (!task) { toast("업무를 찾을 수 없어요"); return; }
+  const note = String(data.note || "").trim();
+  if (!note) { toast("수정 요청 내용을 입력해 주세요"); return; }
+  const meta = metaInfo();
+  await updateTask(id, {
+    status: "in_progress",
+    needsCeo: false,
+    revisionNote: note,
+    revisedAt: Date.now()
+  });
+  await addMessage({
+    senderId: "ceo",
+    senderName: meta.ceo,
+    senderTag: "대표",
+    avatarText: "대",
+    text: `[수정 요청] ${task.title || "업무"} — ${note}`,
+    room: CHAT_ROOM
+  });
+  closeModal();
+  toast("수정 요청을 보냈어요 ✏️");
+}
+
+document.addEventListener("submit", async (e) => {
+  const form = e.target.closest("form[data-form]");
+  if (!form) return;
+  e.preventDefault();
+  const type = form.dataset.form;
+  const submitBtn = form.querySelector('button[type="submit"]');
+  if (submitBtn && submitBtn.disabled) return;
+  const data = Object.fromEntries(new FormData(form).entries());
+  if (submitBtn) submitBtn.disabled = true;
+  try {
+    switch (type) {
+      case "chat": await submitChat(data); break;
+      case "ceo-task": await submitCeoTask(form, data); break;
+      case "new-task": await submitNewTask(form, data); break;
+      case "new-event": await submitNewEvent(form, data); break;
+      case "new-memo": await submitNewMemo(form, data); break;
+      case "invite-agent": await submitInviteAgent(form, data); break;
+      case "revision": await submitRevision(form, data); break;
+      default: break;
+    }
+  } catch (err) {
+    toast(`저장하지 못했어요: ${friendlyError(err)}`);
+  } finally {
+    if (submitBtn && submitBtn.isConnected) submitBtn.disabled = false;
+  }
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && modalName) closeModal();
+});
+
+/* =========================================================
+   Boot
+   ========================================================= */
+renderAll();
+
+subscribeConnection((connected) => {
+  state.connected = connected;
+  updateSyncIndicator();
+});
+
+subscribeStudio(
+  (data) => {
+    state.meta = data.meta || {};
+    state.agents = data.agents || {};
+    state.messages = data.messages || {};
+    state.tasks = data.tasks || {};
+    state.memos = data.memos || {};
+    state.loaded = true;
+    state.error = null;
+    renderAll();
+  },
+  (err) => {
+    state.loaded = true;
+    state.connected = false;
+    state.error = err && err.message ? err.message : String(err);
+    updateSyncIndicator();
+    if (!state.tasks || !Object.keys(state.tasks).length) renderAll();
+    toast("실시간 동기화 오류: " + state.error);
+  }
+);
