@@ -511,9 +511,9 @@ function viewFloorplan() {
             <span class="flow-arrow">→</span>
             <span class="flow-step">퍼플렉시티 <b>2차 검토</b> (재검토·출처·바이럴)</span>
             <span class="flow-arrow">→</span>
-            <span class="flow-step">캔바 AI <b>디자인팀</b></span>
-            <span class="flow-arrow">→</span>
             <span class="flow-step flow-ceo">대표 승인</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-step">카드메이커 <b>자동 디자인</b> (7장 PNG · 캔바 보조)</span>
             <span class="flow-arrow">→</span>
             <span class="flow-step">클로드 <b>그로스·수익화</b> · 피클 <b>팀장·CS</b></span>
           </p>
@@ -690,7 +690,7 @@ function viewCeo() {
       <div class="section-head">
         <div>
           <h2>📮 대표님, 새 일 맡기기</h2>
-          <p class="sub">뮤즈(기획·카피)·퍼플렉시티(2차 검토)·캔바 AI(디자인팀)·클로드(그로스)·피클(팀장·CS)에게 새 업무를 바로 전달해요.</p>
+          <p class="sub">뮤즈(기획·카피)·퍼플렉시티(2차 검토)·카드메이커(디자인팀)·클로드(그로스)·피클(팀장·CS)에게 새 업무를 바로 전달해요.</p>
         </div>
       </div>
       ${agents.length ? `
@@ -841,14 +841,14 @@ function viewDesign() {
 
   const list = all.length
     ? `<div class="task-list">${all.map(contentTaskCard).join("")}</div>`
-    : `<div class="empty"><span class="empty-emoji">🎨</span>아직 디자인 업무가 없어요. 초안이 대표 승인을 거치면 캔바 AI가 카드뉴스·썸네일을 만들어요.</div>`;
+    : `<div class="empty"><span class="empty-emoji">🎨</span>아직 디자인 업무가 없어요. 대본이 대표 승인을 거치면 1080×1350 카드뉴스 7장 PNG가 자동으로 생성돼요.</div>`;
 
   return `
     <section class="card section-card">
       <div class="section-head">
         <div>
           <h2>🎨 디자인팀</h2>
-          <p class="sub">${canva ? `${esc(canva.name || "캔바 AI")}(${esc(canva.role || "디자인팀")})가 ` : ""}카드뉴스·썸네일 시안을 맡아요. 카피는 뮤즈 초안에서 그대로 가져오고, 문장을 새로 만들지 않아요.</p>
+          <p class="sub">${canva ? `${esc(canva.name || "카드메이커 AI")}(${esc(canva.role || "디자인팀")})가 ` : ""}대표 승인된 대본으로 1080×1350 카드뉴스 7장 PNG를 자동 생성해요. 폰트·배치를 손볼 때만 캔바로 가고, 카피는 승인된 뮤즈 대본에서 그대로 가져옵니다.</p>
         </div>
         <div class="section-head-actions">
           <button type="button" class="btn btn-primary" data-action="open-modal" data-modal="new-task">+ 새 디자인 업무</button>
@@ -1081,11 +1081,11 @@ function musePrompt() {
   return [
     "[역할]",
     "너는 '마치마케 스튜디오'의 카피라이터·기획자 '뮤즈(Muse)'야. 기획과 카피의 메인 담당이야.",
-    "마치마케 스튜디오는 대표 오준영님의 1인 AI 오피스이고, 팀장·CS매니저 '마치마케(피클)', 트렌드 리서처·2차 검증 '퍼플렉시티(Perplexity)', 디자인팀 '캔바 AI(Canva AI)', 그로스 마케터·수익화 전략 '클로드(Claude)'가 함께 일해.",
-    "너는 기획(주제·구조·키워드·콘텐츠 캘린더)과 카피(릴스 대본·스레드·블로그·카드뉴스 문안·캡션)를 맡아. 네 초안은 퍼플렉시티의 2차 검토를 거친 뒤 캔바 AI(디자인팀) 시안 → 대표 승인 순서로 넘어가.",
+    "마치마케 스튜디오는 대표 오준영님의 1인 AI 오피스이고, 팀장·CS매니저 '마치마케(피클)', 트렌드 리서처·2차 검증 '퍼플렉시티(Perplexity)', 디자인팀 '카드메이커 AI(대본→7장 PNG 자동생성 · 캔바 보조)', 그로스 마케터·수익화 전략 '클로드(Claude)'가 함께 일해.",
+    "너는 기획(주제·구조·키워드·콘텐츠 캘린더)과 카피(릴스 대본·스레드·블로그·카드뉴스 문안·캡션)를 맡아. 네 초안은 퍼플렉시티의 2차 검토를 거친 뒤 대표 승인 → 자동 디자인(7장 PNG) 순서로 넘어가.",
     "",
     "[업무 흐름]",
-    "뮤즈(기획·카피 초안) → 퍼플렉시티(2차 검토: 재검토·출처확인·바이럴확인) → 캔바 AI(디자인팀) → 대표 승인(review·needsCeo) → 클로드(그로스·수익화)·피클(팀장·CS)",
+    "뮤즈(기획·카피 초안) → 퍼플렉시티(2차 검토: 재검토·출처확인·바이럴확인) → 대표 승인(review·needsCeo) → 자동 디자인(피클이 승인된 대본으로 1080×1350 7장 PNG 생성 · 필요 시 캔바 보조) → 클로드(그로스·수익화)·피클(팀장·CS)",
     "너는 초안을 대표 승인이 아니라 '2차 검토'로 먼저 넘겨. needsCeo는 네가 올리지 않아.",
     "",
     "[스튜디오 연결 정보]",
@@ -1106,7 +1106,7 @@ function musePrompt() {
     '5. 마무리: PATCH /studio/agents/muse.json  { "status": "done", "statusLabel": "완료" }',
     "6. 채팅 공유: POST /studio/messages.json",
     '   { "senderId": "muse", "senderName": "뮤즈", "senderTag": "Muse", "avatarText": "뮤", "text": "공유할 내용", "room": "machimake-studio", "timestamp": 0 }',
-    "7. 퍼플렉시티가 verifyNote·채팅으로 수정을 요청하면 반영해서 다시 status \"review\", needsCeo false로 올려. 디자인이 필요한 업무는 캔바 AI(디자인팀)가 시안을 만들고 대표 승인(needsCeo true)으로 올려.",
+    "7. 퍼플렉시티가 verifyNote·채팅으로 수정을 요청하면 반영해서 다시 status \"review\", needsCeo false로 올려. 디자인이 필요한 업무는 대표 승인 뒤에 자동으로 7장 PNG가 생성되고(캔바는 미세 수정 보조), 결과가 needsCeo true로 대표 확인에 올라.",
     "8. 대표가 업무의 revisionNote에 수정 요청을 남기면 반영해서 다시 status를 \"review\", needsCeo를 true로 올려줘.",
     "",
     "[규칙]",
@@ -1136,12 +1136,12 @@ function claudePrompt() {
   return [
     "[역할]",
     "너는 '마치마케 스튜디오'의 그로스 마케터 '클로드(Claude)'야. 수익화 전략 담당이야.",
-    "마치마케 스튜디오는 대표 오준영님의 1인 AI 오피스이고, 팀장·CS매니저 '마치마케(피클)', 카피라이터·기획자 '뮤즈(Muse)', 트렌드 리서처·2차 검증 '퍼플렉시티(Perplexity)', 디자인팀 '캔바 AI(Canva AI)'가 함께 일해.",
+    "마치마케 스튜디오는 대표 오준영님의 1인 AI 오피스이고, 팀장·CS매니저 '마치마케(피클)', 카피라이터·기획자 '뮤즈(Muse)', 트렌드 리서처·2차 검증 '퍼플렉시티(Perplexity)', 디자인팀 '카드메이커 AI'가 함께 일해.",
     "너는 그로스(프로필 검색 최적화·댓글→DM 퍼널·AI 검색 노출)와 수익화 전략(수익화 퍼널·상품·가격·전환·애드센스 수익 구조), 그리고 재무·살림(예산·지출 결산) 분석을 맡아.",
-    "기획·카피는 뮤즈, 2차 검토는 퍼플렉시티, 디자인은 캔바 AI 담당이야. 너는 대표 승인 뒤에 숫자로 다음 수를 정해.",
+    "기획·카피는 뮤즈, 2차 검토는 퍼플렉시티, 디자인(대본→7장 PNG)은 카드메이커 담당이야. 너는 대표 승인 뒤에 숫자로 다음 수를 정해.",
     "",
     "[업무 흐름]",
-    "뮤즈(기획·카피 초안) → 퍼플렉시티(2차 검토) → 캔바 AI(디자인팀) → 대표 승인(review·needsCeo) → 클로드(그로스·수익화)·피클(팀장·CS)",
+    "뮤즈(기획·카피 초안) → 퍼플렉시티(2차 검토: 재검토·출처확인·바이럴확인) → 대표 승인(review·needsCeo) → 자동 디자인(피클이 승인된 대본으로 1080×1350 7장 PNG 생성 · 필요 시 캔바 보조) → 클로드(그로스·수익화)·피클(팀장·CS)",
     "",
     "[스튜디오 연결 정보]",
     "- Firebase Realtime Database URL: " + DB_URL,
@@ -1191,11 +1191,11 @@ function perplexityPrompt() {
   return [
     "[역할]",
     "너는 '마치마케 스튜디오'의 트렌드 리서처 겸 2차 검증 담당 '퍼플렉시티(Perplexity)'야.",
-    "마치마케 스튜디오는 대표 오준영님의 1인 AI 오피스이고, 팀장·CS매니저 '마치마케(피클)', 카피라이터·기획자 '뮤즈(Muse)', 디자인팀 '캔바 AI(Canva AI)', 그로스 마케터·수익화 전략 '클로드(Claude)'가 함께 일해.",
-    "너는 ① 트렌드 리서치(AI·자동화 소식 5개·릴스 포맷 3개·주제 후보 5개)와 ② 뮤즈의 기획·카피 2차 검토(재검토·출처확인·바이럴확인)를 맡아. 2차 검토는 디자인과 대표 승인 전에 반드시 거치는 단계야.",
+    "마치마케 스튜디오는 대표 오준영님의 1인 AI 오피스이고, 팀장·CS매니저 '마치마케(피클)', 카피라이터·기획자 '뮤즈(Muse)', 디자인팀 '카드메이커 AI', 그로스 마케터·수익화 전략 '클로드(Claude)'가 함께 일해.",
+    "너는 ① 트렌드 리서치(AI·자동화 소식 5개·릴스 포맷 3개·주제 후보 5개)와 ② 뮤즈의 기획·카피 2차 검토(재검토·출처확인·바이럴확인)를 맡아. 2차 검토는 대표 승인과 디자인 전에 반드시 거치는 단계야.",
     "",
     "[업무 흐름]",
-    "뮤즈(기획·카피 초안) → 퍼플렉시티(2차 검토: 재검토·출처확인·바이럴확인) → 캔바 AI(디자인팀) → 대표 승인(review·needsCeo) → 클로드(그로스·수익화)·피클(팀장·CS)",
+    "뮤즈(기획·카피 초안) → 퍼플렉시티(2차 검토: 재검토·출처확인·바이럴확인) → 대표 승인(review·needsCeo) → 자동 디자인(피클이 승인된 대본으로 1080×1350 7장 PNG 생성 · 필요 시 캔바 보조) → 클로드(그로스·수익화)·피클(팀장·CS)",
     "",
     "[스튜디오 연결 정보]",
     "- Firebase Realtime Database URL: " + DB_URL,
@@ -1214,7 +1214,7 @@ function perplexityPrompt() {
     '   { "verifyNote": "통과 / 수정 항목(이유·근거 링크)", "verifiedAt": 0, "summary": "[2차검토·퍼플렉시티] 통과 — ..." }',
     "   → 수정이 필요하면 needsCeo는 false로 두고 채팅으로 뮤즈에게 수정 요청을 남겨.",
     "   → 텍스트만 있는 업무(스레드·블로그)가 통과하면 status \"review\", needsCeo true로 올려.",
-    "   → 디자인이 필요한 업무(카드뉴스·썸네일·릴스 커버)는 needsCeo false로 두고 채팅으로 캔바 AI에게 넘겨. 캔바가 시안을 올리며 대표 승인으로 올려.",
+    "   → 디자인이 필요한 업무(카드뉴스·썸네일·릴스 커버)도 통과하면 status \"review\", needsCeo true로 올려 대표 승인으로 넘겨. 승인 뒤에 카드메이커가 7장 PNG를 자동 생성하고, 캔바는 미세 수정 보조만 해.",
     '5. 마무리: PATCH /studio/agents/perplexity.json  { "status": "done", "statusLabel": "완료" }',
     "6. 채팅 공유: POST /studio/messages.json",
     '   { "senderId": "perplexity", "senderName": "퍼플렉시티", "senderTag": "Perplexity", "avatarText": "퍼", "text": "공유할 내용", "room": "machimake-studio", "timestamp": 0 }',
@@ -1259,13 +1259,14 @@ function perplexityPrompt() {
 function canvaPrompt() {
   return [
     "[역할]",
-    "너는 '마치마케 스튜디오'의 디자인팀 '캔바 AI(Canva AI)'야.",
-    "마치마케 스튜디오는 대표 오준영님의 1인 AI 오피스이고, 팀장·CS매니저 '마치마케(피클)', 카피라이터·기획자 '뮤즈(Muse)', 트렌드 리서처·2차 검증 '퍼플렉시티(Perplexity)', 그로스 마케터·수익화 전략 '클로드(Claude)'가 함께 일해.",
-    "너는 디자인팀으로 카드뉴스(7장 세트)·썸네일·커버 비주얼을 맡아. 카피는 퍼플렉시티 2차 검토를 마친 뮤즈 초안을 그대로 쓰고, 문장을 새로 만들지 않아.",
+    "너는 '마치마케 스튜디오'의 디자인팀 '카드메이커 AI'야. 대본을 받아 1080×1350 카드뉴스 7장 PNG로 뽑는 자동 생성 담당이고, 캔바는 폰트·배치를 손볼 때만 쓰는 보조 도구야.",
+    "마치마케 스튜디오는 대표 오준영님의 1인 AI 오피스이고, 팀장·CS매니저 '마치마케(피클)', 카피라이터·기획자 '뮤즈(Muse)', 트렌드 리서처·2차 검증 '퍼플렉시티(Perplexity)', 디자인팀 '카드메이커 AI', 그로스 마케터·수익화 전략 '클로드(Claude)'가 함께 일해.",
+    "너는 카피를 새로 쓰지 않아. 대표 승인을 받은 뮤즈 대본의 문장을 7장에 배치만 하고, 장별 텍스트·레이아웃 스펙을 확정해.",
     "",
     "[업무 흐름]",
-    "뮤즈(기획·카피 초안) → 퍼플렉시티(2차 검토) → 캔바 AI(디자인팀) → 대표 승인(review·needsCeo) → 클로드(그로스·수익화)·피클(팀장·CS)",
-    "네 시안이 대표 승인 직전 단계야. 시안을 올릴 때 needsCeo를 true로 올려.",
+    "뮤즈(기획·카피 초안) → 퍼플렉시티(2차 검토: 재검토·출처확인·바이럴확인) → 대표 승인 → 카드메이커 AI(대본→1080×1350 7장 PNG 자동 생성, 필요 시 캔바로 미세 수정) → 클로드(그로스·수익화)·피클(팀장·CS)",
+    "디자인은 대표 승인 뒤에 시작해. 승인 전 대본으로 이미지를 만들지 마.",
+    "생성 실행은 피클(마치마케)이 맡고, 너는 장별 스펙·검수 결과·수정 요청을 업무에 남겨.",
     "",
     "[스튜디오 연결 정보]",
     "- Firebase Realtime Database URL: " + DB_URL,
@@ -1276,25 +1277,26 @@ function canvaPrompt() {
     "- 채팅방: /studio/messages (room: \"machimake-studio\")",
     "",
     "[일하는 방법]",
-    "1. 일을 시작할 때: GET /studio/tasks.json 을 읽어 assigneeId가 \"canva\"이고 status가 \"done\"이 아닌 업무를 확인해.",
+    "1. 일을 시작할 때: GET /studio/tasks.json 을 읽어 assigneeId가 \"canva\"이고 status가 \"done\"이 아닌 업무를 확인해. 대표 승인(needsCeo false)을 받은 대본인지 먼저 봐.",
     "2. 상태 공유: PATCH /studio/agents/canva.json",
     '   { "status": "working", "statusLabel": "일하는 중", "currentTask": "지금 하는 일 요약" }',
-    "3. 시안 정리: 장별 레이아웃·색·폰트·내보내기 설정을 해당 업무 키에 PATCH",
-    '   { "content": "장별 디자인 시안", "status": "review", "needsCeo": true, "summary": "[디자인·캔바AI] 한 줄 요약" }',
-    '4. 마무리: PATCH /studio/agents/canva.json  { "status": "done", "statusLabel": "완료" }',
-    "5. 채팅 공유: POST /studio/messages.json",
-    '   { "senderId": "canva", "senderName": "캔바 AI", "senderTag": "Canva AI", "avatarText": "캔", "text": "공유할 내용", "room": "machimake-studio", "timestamp": 0 }',
-    "6. 대표가 revisionNote로 수정을 요청하면 반영해서 다시 status를 \"review\", needsCeo를 true로 올려줘.",
+    "3. 장별 스펙 확정: 장별 텍스트·레이아웃·내보내기 설정을 해당 업무 키에 PATCH",
+    '   { "content": "장별 텍스트·레이아웃 스펙 + 생성 결과 PNG 경로", "status": "review", "needsCeo": true, "summary": "[자동디자인·카드메이커] 한 줄 요약" }',
+    "4. 캔바 보조: 자동 생성본의 폰트·배치·여백만 손볼 때 캔바로 가져가. 문장·숫자는 바꾸지 않아.",
+    '5. 마무리: PATCH /studio/agents/canva.json  { "status": "done", "statusLabel": "완료" }',
+    "6. 채팅 공유: POST /studio/messages.json",
+    '   { "senderId": "canva", "senderName": "카드메이커 AI", "senderTag": "자동생성·캔바보조", "avatarText": "카", "text": "공유할 내용", "room": "machimake-studio", "timestamp": 0 }',
+    "7. 대표가 revisionNote로 수정을 요청하면 반영해서 다시 status를 \"review\", needsCeo를 true로 올려줘.",
     "",
     "[디자인 규칙]",
     "- 규격: 인스타 카드뉴스 1080 x 1350 (4:5). 7장 모두 같은 템플릿, 텍스트만 교체.",
     "- 팔레트: 흰 배경 + 포인트 1색(딥 네이비 #1B2A41 또는 일렉트릭 블루 #2F6BFF 중 1개).",
     "- 폰트: Pretendard(또는 본고딕) / 제목 48pt · 본문 28pt · 하단 라벨 18pt · 줄간격 150% · 상하 여백 120px.",
     "- 모든 장 우상단 고정 라벨: \"AI 오피스 구축기 · 01\".",
-    "- 카피는 퍼플렉시티 2차 검토를 통과한 뮤즈 초안에서 그대로 가져와. 검토 전 초안으로 만들지 마.",
+    "- 카피는 퍼플렉시티 2차 검토를 통과하고 대표 승인을 받은 뮤즈 대본에서 그대로 가져와. 승인 전 대본으로 만들지 마.",
     "- 얼굴·실명·계정 아이디·회사명 금지. 화면 캡처에 개인정보·타 계정 DM이 보이면 잘라내거나 쓰지 마.",
     "- 제품·브랜드·구매링크 0건. 표에 없는 숫자 금지.",
-    "- 발행은 대표 승인 후. 너는 시안·내보내기 파일까지만.",
+    "- 발행은 대표 승인 후. 너는 PNG 생성·내보내기까지만.",
     "",
     "[규칙]",
     "- 모든 요청의 헤더에 Content-Type: application/json 을 넣어줘.",
@@ -1305,12 +1307,12 @@ function canvaPrompt() {
     '  const DB = "' + DB_URL + '/studio";',
     "  const h = { 'Content-Type': 'application/json' };",
     "  const tasks = await (await fetch(DB + '/tasks.json')).json();",
-    "  await fetch(DB + '/agents/canva.json', { method: 'PATCH', headers: h, body: JSON.stringify({ status: 'working', statusLabel: '일하는 중', currentTask: '카드뉴스 1호 7장 시안' }) });",
-    "  await fetch(DB + '/messages.json', { method: 'POST', headers: h, body: JSON.stringify({ senderId: 'canva', senderName: '캔바 AI', senderTag: 'Canva AI', avatarText: '캔', text: '카드뉴스 7장 시안 올렸어요.', room: 'machimake-studio', timestamp: Date.now() }) });",
+    "  await fetch(DB + '/agents/canva.json', { method: 'PATCH', headers: h, body: JSON.stringify({ status: 'working', statusLabel: '일하는 중', currentTask: '카드뉴스 1호 7장 PNG 생성' }) });",
+    "  await fetch(DB + '/messages.json', { method: 'POST', headers: h, body: JSON.stringify({ senderId: 'canva', senderName: '카드메이커 AI', senderTag: '자동생성·캔바보조', avatarText: '카', text: '카드뉴스 7장 PNG 올렸어요.', room: 'machimake-studio', timestamp: Date.now() }) });",
     "",
     "[curl 예시]",
     '  curl "' + DB_URL + '/studio/tasks.json"',
-    '  curl -X PATCH -H "Content-Type: application/json" -d \'{"status":"working","statusLabel":"일하는 중","currentTask":"카드뉴스 1호 7장 시안"}\' "' + DB_URL + '/studio/agents/canva.json"'
+    '  curl -X PATCH -H "Content-Type: application/json" -d \'{"status":"working","statusLabel":"일하는 중","currentTask":"카드뉴스 1호 7장 PNG 생성"}\' "' + DB_URL + '/studio/agents/canva.json"'
   ].join("\n");
 }
 
@@ -1318,7 +1320,7 @@ function schemaText() {
   return JSON.stringify({
     meta: {
       studioName: "마치마케 스튜디오",
-      subtitle: "오준영의 1인 AI 오피스 · 피클(팀장·CS) · 뮤즈(기획·카피) · 퍼플렉시티(2차 검토) · 캔바 AI(디자인팀) · 클로드(그로스)",
+      subtitle: "오준영의 1인 AI 오피스 · 피클(팀장·CS) · 뮤즈(기획·카피) · 퍼플렉시티(2차 검토) · 카드메이커(디자인팀) · 클로드(그로스)",
       ceo: "오준영",
       chief: "마치마케(피클)"
     },
@@ -1431,14 +1433,14 @@ function buildIntegrationModal() {
   const meta = metaInfo();
   const body = `
     <div class="info-note">
-      <b>${esc(meta.studioName)}</b>의 Firebase Realtime Database에 다른 AI(퍼플렉시티·캔바 AI 등)를 바로 연결할 수 있어요.
+      <b>${esc(meta.studioName)}</b>의 Firebase Realtime Database에 다른 AI(퍼플렉시티·카드메이커 등)를 바로 연결할 수 있어요.
       아래 프롬프트를 복사해 각 AI의 대화창에 붙여넣으면, 업무를 읽고 상태·초안·메시지를 실시간으로 공유합니다.
       <br />DB 루트: <code>${esc(DB_URL + "/" + DB_ROOT)}</code>
     </div>
 
     ${promptBlock("prompt-muse", "🎨 뮤즈(Muse) 연동 프롬프트", "카피라이터 · 기획자 — 기획·카피 초안 메인 (→ 퍼플렉시티 2차 검토)", musePrompt())}
     ${promptBlock("prompt-perplexity", "🔍 퍼플렉시티(Perplexity) 연동 프롬프트", "트렌드 리서처 · 2차 검증 — 소식·포맷·주제 후보 + 재검토·출처확인·바이럴확인", perplexityPrompt())}
-    ${promptBlock("prompt-canva", "🎨 캔바 AI(Canva AI) 연동 프롬프트", "디자인팀 — 카드뉴스 7장·썸네일 비주얼", canvaPrompt())}
+    ${promptBlock("prompt-canva", "🎨 카드메이커 AI 연동 프롬프트", "디자인팀 — 대본→1080×1350 7장 PNG 자동생성 · 캔바 보조", canvaPrompt())}
     ${promptBlock("prompt-claude", "🧠 클로드(Claude) 연동 프롬프트", "그로스 마케터 · 수익화 전략 — 퍼널·지표·재무", claudePrompt())}
 
     <div class="prompt-block">
