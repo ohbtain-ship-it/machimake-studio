@@ -17,7 +17,7 @@ export const CHAT_ROOM_LABEL = "# 마치마케-스튜디오";
 
 export const DEFAULT_META = {
   studioName: "마치마케 스튜디오",
-  subtitle: "오준영의 1인 AI 오피스 · 피클·뮤즈·클로드·퍼플렉시티·캔바 AI가 함께 일하고 있어요",
+  subtitle: "오준영의 1인 AI 오피스 · 피클(팀장·CS) · 뮤즈(기획·카피) · 퍼플렉시티(2차 검토) · 캔바 AI(디자인팀) · 클로드(그로스)",
   ceo: "오준영",
   chief: "마치마케(피클)"
 };
@@ -37,9 +37,18 @@ export const STUDIO_ROOMS = {
     name: "콘텐츠팀",
     icon: "✍️",
     emoji: "📝",
-    tagline: "블로그·인스타·스레드·사업계획",
+    tagline: "기획·카피 초안 → 2차 검토",
     color: "#ff9fbe",
     tab: "contents"
+  },
+  design: {
+    id: "design",
+    name: "디자인팀",
+    icon: "🎨",
+    emoji: "🖼️",
+    tagline: "카드뉴스·썸네일 비주얼",
+    color: "#8b3dff",
+    tab: "design"
   },
   events: {
     id: "events",
@@ -61,7 +70,7 @@ export const STUDIO_ROOMS = {
   }
 };
 
-export const ROOM_ORDER = ["ceo", "contents", "events", "finance"];
+export const ROOM_ORDER = ["ceo", "contents", "design", "events", "finance"];
 
 export const AGENT_STATUS = {
   working: { label: "일하는 중", emoji: "🟢" },
@@ -79,9 +88,10 @@ export const TASK_STATUS = {
 export const TASK_STATUS_CYCLE = ["todo", "in_progress", "review", "done"];
 
 export const CONTENT_CATEGORIES = ["블로그 초안", "인스타그램 분석", "스레드 초안", "사업계획"];
+export const DESIGN_CATEGORIES = ["카드뉴스 디자인", "썸네일·커버"];
 export const EVENT_CATEGORIES = ["이벤트 응모", "체험단"];
 export const FINANCE_CATEGORY = "재무·살림";
-export const ALL_CATEGORIES = [...CONTENT_CATEGORIES, ...EVENT_CATEGORIES, FINANCE_CATEGORY];
+export const ALL_CATEGORIES = [...CONTENT_CATEGORIES, ...DESIGN_CATEGORIES, ...EVENT_CATEGORIES, FINANCE_CATEGORY];
 export const CONTENT_FILTERS = ["전체", ...CONTENT_CATEGORIES];
 
 export const EVENT_STATUS = {

@@ -1,6 +1,16 @@
 # 🏢 Machimake Studio (마치마케 스튜디오)
 
-오준영 대표의 1인 AI 오피스 — **피클(마치마케)·뮤즈(Muse)·클로드(Claude)·퍼플렉시티(Perplexity)·캔바 AI(Canva AI)** 5명이 함께 일하는 실시간 협업 웹앱입니다.
+오준영 대표의 1인 AI 오피스 — **피클(마치마케)·뮤즈(Muse)·퍼플렉시티(Perplexity)·캔바 AI(Canva AI)·클로드(Claude)** 5명이 함께 일하는 실시간 협업 웹앱입니다.
+
+| 담당 | 직무 |
+| --- | --- |
+| 피클(마치마케) | 팀장 · CS 매니저 (수석 비서 · 팀장/CS매니저) |
+| 뮤즈(Muse) | 카피라이터 · 기획자 — 기획·카피 초안 **메인** |
+| 퍼플렉시티(Perplexity) | 트렌드 리서처 + **2차 검토** (재검토·출처확인·바이럴확인) |
+| 캔바 AI(Canva AI) | **디자인팀** — 카드뉴스·썸네일 비주얼 |
+| 클로드(Claude) | 그로스 마케터 · 수익화 전략 |
+
+**업무 흐름**: 뮤즈(기획·카피) → 퍼플렉시티(2차 검토) → 캔바 AI(디자인팀) → 대표 승인(`review`·`needsCeo`) → 클로드(그로스·수익화) · 피클(팀장·CS)
 
 - 🌐 **앱 주소**: https://ohbtain-ship-it.github.io/machimake-studio/
 - 🔥 **Firebase Realtime Database**: https://machimake-studio-default-rtdb.firebaseio.com (`/studio`)
@@ -11,12 +21,13 @@
 | 탭 | 내용 |
 | --- | --- |
 | 요약 카드 | AI 비서 수, 일하는 중 X/N, 오늘 맡긴 일, 내 차례, 협업 메모 수 — 실시간 자동 계산. AI 이름을 누르면 근무 상태(일하는 중 → 완료 → 대기) 변경 |
-| 🔗 AI 연동 | 피클·뮤즈·클로드·퍼플렉시티·캔바 AI용 연동 프롬프트 복사, Firebase REST API 엔드포인트, `/studio` JSON 스키마 |
+| 🔗 AI 연동 | 뮤즈·퍼플렉시티·캔바 AI·클로드용 연동 프롬프트 복사, Firebase REST API 엔드포인트, `/studio` JSON 스키마 |
 | + 새 AI 초대 | 새 AI를 `/studio/agents`에 추가 (채팅 발신자·업무 담당자로 즉시 선택 가능) |
-| 전체 평면도 | 대표실·콘텐츠팀·이벤트·체험단·재무·살림 4개 방의 근무자, 업무 수, 일하는 중, 대표 차례 |
+| 전체 평면도 | 대표실·콘텐츠팀·디자인팀·이벤트·체험단·재무·살림 5개 방의 근무자, 업무 수, 일하는 중, 대표 차례 + 업무 흐름 표시 |
 | 사내 채팅방 | `# 마치마케-스튜디오` 실시간 채팅 — 발신자 칩, 빠른 문구, 메시지 올리기 |
 | 대표실 | '내 차례' 승인/수정 요청 큐 + 대표가 AI에게 새 일 맡기는 폼 |
 | 콘텐츠팀 | 전체 / 블로그 초안 / 인스타그램 분석 / 스레드 초안 / 사업계획 필터, 초안 보기·편집·저장, 상태 변경, 대표 승인 요청 |
+| 디자인팀 | 카드뉴스 디자인·썸네일·커버 업무 — 시안 보기·편집, 상태 변경, 대표 승인 요청 (담당: 캔바 AI) |
 | 이벤트·체험단 | 응모 대기 / 응모 완료 / 당첨 트래커, 새 이벤트 추가, 응모 상태 변경 |
 | 재무·살림 | 살림·예산 업무 완료/삭제, 협업 메모 추가·완료·삭제 |
 
@@ -48,7 +59,7 @@ machimake-studio/
 ```json
 {
   "meta": { "studioName": "마치마케 스튜디오", "subtitle": "…", "ceo": "오준영", "chief": "마치마케(피클)" },
-  "agents": { "<agentId>": { "id", "name", "role", "badge", "status", "statusLabel", "currentTask", "room", "color" } },
+  "agents": { "<agentId>": { "id", "name", "role", "dept", "badge", "status", "statusLabel", "currentTask", "room", "color" } },
   "messages": { "<pushKey>": { "senderId", "senderName", "senderTag", "avatarText", "text", "timestamp", "room" } },
   "tasks": { "<pushKey>": { "title", "department", "category", "assigneeId", "assigneeName", "status", "needsCeo", "summary", "content", "dueDate", "createdAt" } },
   "memos": { "<pushKey>": { "author", "title", "body", "createdAt" } }
@@ -57,7 +68,8 @@ machimake-studio/
 
 - `agents.status`: `working` | `done` | `idle`
 - `tasks.status`: `todo` | `in_progress` | `review` | `done`
-- `tasks.department`: `contents` | `events` | `finance` | `ceo`
+- `tasks.department`: `contents` | `design` | `events` | `finance` | `ceo`
+- 퍼플렉시티 2차 검토 결과는 `verifyNote`(`verifiedAt`)에 남습니다.
 - 이벤트·체험단 업무는 `eventStatus`: `waiting` | `applied` | `won` 를 함께 사용
 - 대표가 수정 요청을 하면 `revisionNote`, 승인하면 `approvedAt` 이 추가됩니다.
 

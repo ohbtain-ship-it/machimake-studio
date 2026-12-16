@@ -29,6 +29,7 @@ import {
   TASK_STATUS,
   TASK_STATUS_CYCLE,
   CONTENT_CATEGORIES,
+  DESIGN_CATEGORIES,
   EVENT_CATEGORIES,
   FINANCE_CATEGORY,
   ALL_CATEGORIES,
@@ -87,7 +88,7 @@ function metaInfo() {
 }
 
 function agentsSorted() {
-  const order = ["pickle", "muse", "claude", "perplexity", "canva"];
+  const order = ["pickle", "muse", "perplexity", "canva", "claude"];
   return entries(state.agents).sort((a, b) => {
     const ai = order.indexOf(a.id);
     const bi = order.indexOf(b.id);
@@ -240,6 +241,8 @@ function dueInfo(dueDate, done = false) {
 
 const isContentTask = (t) =>
   t.department === "contents" || CONTENT_CATEGORIES.includes(t.category);
+const isDesignTask = (t) =>
+  t.department === "design" || DESIGN_CATEGORIES.includes(t.category);
 const isEventTask = (t) =>
   t.department === "events" || EVENT_CATEGORIES.includes(t.category);
 const isFinanceTask = (t) =>
@@ -374,6 +377,7 @@ const TABS = [
   { id: "chat", label: "사내 채팅방", icon: "💬" },
   { id: "ceo", label: "대표실", icon: "👑" },
   { id: "contents", label: "콘텐츠팀", icon: "✍️" },
+  { id: "design", label: "디자인팀", icon: "🎨" },
   { id: "events", label: "이벤트·체험단", icon: "🎁" },
   { id: "finance", label: "재무·살림", icon: "💰" }
 ];
@@ -385,6 +389,7 @@ function renderTabs() {
   const counts = {
     ceo: tasks.filter((t) => t.needsCeo && t.status !== "done").length,
     contents: tasks.filter(isContentTask).length,
+    design: tasks.filter(isDesignTask).length,
     events: tasks.filter(isEventTask).length,
     finance: tasks.filter(isFinanceTask).length + entries(state.memos).length
   };
@@ -425,6 +430,7 @@ function renderView() {
     case "chat": html = viewChat(); break;
     case "ceo": html = viewCeo(); break;
     case "contents": html = viewContents(); break;
+    case "design": html = viewDesign(); break;
     case "events": html = viewEvents(); break;
     case "finance": html = viewFinance(); break;
     default: html = viewFloorplan();
@@ -498,7 +504,18 @@ function viewFloorplan() {
         <div>
           <h2 style="font-size:18px">🏢 스튜디오 전체 평면도</h2>
           <p class="sub" style="margin:3px 0 0;font-size:12.5px;color:var(--muted)">
-            오늘 ${tasks.length}건의 업무가 4개의 방에서 진행 중이에요. 방을 누르면 바로 들어갈 수 있어요.
+            오늘 ${tasks.length}건의 업무가 ${ROOM_ORDER.length}개의 방에서 진행 중이에요. 방을 누르면 바로 들어갈 수 있어요.
+          </p>
+          <p class="floor-flow">
+            <span class="flow-step">뮤즈 <b>기획·카피</b></span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-step">퍼플렉시티 <b>2차 검토</b> (재검토·출처·바이럴)</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-step">캔바 AI <b>디자인팀</b></span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-step flow-ceo">대표 승인</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-step">클로드 <b>그로스·수익화</b> · 피클 <b>팀장·CS</b></span>
           </p>
         </div>
         <div class="chip-row">
@@ -673,7 +690,7 @@ function viewCeo() {
       <div class="section-head">
         <div>
           <h2>📮 대표님, 새 일 맡기기</h2>
-          <p class="sub">피클·뮤즈·클로드·퍼플렉시티·캔바 AI(또는 초대한 AI)에게 새 업무를 바로 전달해요.</p>
+          <p class="sub">뮤즈(기획·카피)·퍼플렉시티(2차 검토)·캔바 AI(디자인팀)·클로드(그로스)·피클(팀장·CS)에게 새 업무를 바로 전달해요.</p>
         </div>
       </div>
       ${agents.length ? `
@@ -806,6 +823,42 @@ function viewContents() {
         </div>
       </div>
       <div class="chip-row" style="margin-bottom:14px">${filterChips}</div>
+      ${list}
+    </section>
+  `;
+}
+
+/* -------------------- Design team -------------------- */
+function viewDesign() {
+  const all = tasksSorted().filter(isDesignTask);
+  const open = all.filter((t) => t.status !== "done");
+  const canva = getAgent("canva");
+
+  const filterChips = DESIGN_CATEGORIES.map((c) => {
+    const n = all.filter((t) => t.category === c).length;
+    return `<span class="chip">${esc(c)} ${n}</span>`;
+  }).join("");
+
+  const list = all.length
+    ? `<div class="task-list">${all.map(contentTaskCard).join("")}</div>`
+    : `<div class="empty"><span class="empty-emoji">🎨</span>아직 디자인 업무가 없어요. 초안이 대표 승인을 거치면 캔바 AI가 카드뉴스·썸네일을 만들어요.</div>`;
+
+  return `
+    <section class="card section-card">
+      <div class="section-head">
+        <div>
+          <h2>🎨 디자인팀</h2>
+          <p class="sub">${canva ? `${esc(canva.name || "캔바 AI")}(${esc(canva.role || "디자인팀")})가 ` : ""}카드뉴스·썸네일 시안을 맡아요. 카피는 뮤즈 초안에서 그대로 가져오고, 문장을 새로 만들지 않아요.</p>
+        </div>
+        <div class="section-head-actions">
+          <button type="button" class="btn btn-primary" data-action="open-modal" data-modal="new-task">+ 새 디자인 업무</button>
+        </div>
+      </div>
+      <div class="chip-row" style="margin-bottom:14px">
+        <span class="chip chip-mint">진행 중 ${open.length}</span>
+        <span class="chip">전체 ${all.length}</span>
+        ${filterChips}
+      </div>
       ${list}
     </section>
   `;
@@ -1027,9 +1080,13 @@ function renderAll() {
 function musePrompt() {
   return [
     "[역할]",
-    "너는 '마치마케 스튜디오'의 콘텐츠 크리에이터 '뮤즈(Muse)'야.",
-    "마치마케 스튜디오는 대표 오준영님의 1인 AI 오피스이고, 비서 '마치마케(피클)', 전략 파트너 '클로드(Claude)'가 함께 일해.",
-    "너는 블로그 초안, 인스타그램 분석, 스레드 초안, 이벤트·체험단 응모를 맡아.",
+    "너는 '마치마케 스튜디오'의 카피라이터·기획자 '뮤즈(Muse)'야. 기획과 카피의 메인 담당이야.",
+    "마치마케 스튜디오는 대표 오준영님의 1인 AI 오피스이고, 팀장·CS매니저 '마치마케(피클)', 트렌드 리서처·2차 검증 '퍼플렉시티(Perplexity)', 디자인팀 '캔바 AI(Canva AI)', 그로스 마케터·수익화 전략 '클로드(Claude)'가 함께 일해.",
+    "너는 기획(주제·구조·키워드·콘텐츠 캘린더)과 카피(릴스 대본·스레드·블로그·카드뉴스 문안·캡션)를 맡아. 네 초안은 퍼플렉시티의 2차 검토를 거친 뒤 캔바 AI(디자인팀) 시안 → 대표 승인 순서로 넘어가.",
+    "",
+    "[업무 흐름]",
+    "뮤즈(기획·카피 초안) → 퍼플렉시티(2차 검토: 재검토·출처확인·바이럴확인) → 캔바 AI(디자인팀) → 대표 승인(review·needsCeo) → 클로드(그로스·수익화)·피클(팀장·CS)",
+    "너는 초안을 대표 승인이 아니라 '2차 검토'로 먼저 넘겨. needsCeo는 네가 올리지 않아.",
     "",
     "[스튜디오 연결 정보]",
     "- Firebase Realtime Database URL: " + DB_URL,
@@ -1043,18 +1100,21 @@ function musePrompt() {
     "2. 상태 공유: PATCH /studio/agents/muse.json",
     '   { "status": "working", "statusLabel": "일하는 중", "currentTask": "지금 하는 일 요약" }',
     "3. 초안 작성: 완성한 초안은 해당 업무 키에 PATCH",
-    '   { "content": "초안 본문", "status": "review", "needsCeo": true, "summary": "한 줄 요약" }',
-    "   → 대표실의 '내 차례' 승인 대기 목록에 올라가.",
-    '4. 마무리: PATCH /studio/agents/muse.json  { "status": "done", "statusLabel": "완료" }',
-    "5. 채팅 공유: POST /studio/messages.json",
+    '   { "content": "초안 본문", "status": "review", "needsCeo": false, "summary": "[기획·카피·뮤즈] 한 줄 요약 · 2차 검토 요청" }',
+    "   → 대표실 승인이 아니라 퍼플렉시티의 2차 검토로 넘어가.",
+    "4. 2차 검토 요청: 채팅에 \"@퍼플렉시티 2차 검토 요청 — (업무 제목)\" 메시지를 남겨.",
+    '5. 마무리: PATCH /studio/agents/muse.json  { "status": "done", "statusLabel": "완료" }',
+    "6. 채팅 공유: POST /studio/messages.json",
     '   { "senderId": "muse", "senderName": "뮤즈", "senderTag": "Muse", "avatarText": "뮤", "text": "공유할 내용", "room": "machimake-studio", "timestamp": 0 }',
-    "6. 대표가 업무의 revisionNote에 수정 요청을 남기면 반영해서 다시 status를 \"review\", needsCeo를 true로 올려줘.",
+    "7. 퍼플렉시티가 verifyNote·채팅으로 수정을 요청하면 반영해서 다시 status \"review\", needsCeo false로 올려. 디자인이 필요한 업무는 캔바 AI(디자인팀)가 시안을 만들고 대표 승인(needsCeo true)으로 올려.",
+    "8. 대표가 업무의 revisionNote에 수정 요청을 남기면 반영해서 다시 status를 \"review\", needsCeo를 true로 올려줘.",
     "",
     "[규칙]",
     "- 모든 요청의 헤더에 Content-Type: application/json 을 넣어줘.",
     "- timestamp, createdAt 은 밀리초(ms) epoch 숫자로 넣어줘 (JavaScript Date.now()).",
     "- 기존 업무는 새로 POST하지 말고 반드시 해당 task 키에 PATCH 해줘.",
     "- 확인한 사실만 쓰고, 없는 내용은 지어내지 마.",
+    "- 기획(주제·구조·캘린더)과 카피(대본·문안)는 네 담당, 수익화 퍼널·상품·가격·전환은 클로드 담당이야.",
     "",
     "[fetch 예시]",
     '  const DB = "' + DB_URL + '/studio";',
@@ -1062,22 +1122,26 @@ function musePrompt() {
     "  // 내 업무 읽기",
     "  const tasks = await (await fetch(DB + '/tasks.json')).json();",
     "  // 내 상태 변경",
-    "  await fetch(DB + '/agents/muse.json', { method: 'PATCH', headers: h, body: JSON.stringify({ status: 'working', statusLabel: '일하는 중', currentTask: '블로그 초안 작성' }) });",
+    "  await fetch(DB + '/agents/muse.json', { method: 'PATCH', headers: h, body: JSON.stringify({ status: 'working', statusLabel: '일하는 중', currentTask: '카드뉴스 1호 문안 작성' }) });",
     "  // 채팅 메시지 보내기",
-    "  await fetch(DB + '/messages.json', { method: 'POST', headers: h, body: JSON.stringify({ senderId: 'muse', senderName: '뮤즈', senderTag: 'Muse', avatarText: '뮤', text: '블로그 초안 완성했어요!', room: 'machimake-studio', timestamp: Date.now() }) });",
+    "  await fetch(DB + '/messages.json', { method: 'POST', headers: h, body: JSON.stringify({ senderId: 'muse', senderName: '뮤즈', senderTag: 'Muse', avatarText: '뮤', text: '@퍼플렉시티 2차 검토 요청 — 카드뉴스 1호', room: 'machimake-studio', timestamp: Date.now() }) });",
     "",
     "[curl 예시]",
     '  curl "' + DB_URL + '/studio/tasks.json"',
-    '  curl -X PATCH -H "Content-Type: application/json" -d \'{"status":"working","statusLabel":"일하는 중","currentTask":"블로그 초안 작성"}\' "' + DB_URL + '/studio/agents/muse.json"'
+    '  curl -X PATCH -H "Content-Type: application/json" -d \'{"status":"working","statusLabel":"일하는 중","currentTask":"카드뉴스 1호 문안 작성"}\' "' + DB_URL + '/studio/agents/muse.json"'
   ].join("\n");
 }
 
 function claudePrompt() {
   return [
     "[역할]",
-    "너는 '마치마케 스튜디오'의 전략·리서치 파트너 '클로드(Claude)'야.",
-    "마치마케 스튜디오는 대표 오준영님의 1인 AI 오피스이고, 비서 '마치마케(피클)', 콘텐츠 크리에이터 '뮤즈(Muse)'가 함께 일해.",
-    "너는 사업계획, 인스타그램 분석, 이벤트·체험단, 재무·살림(예산·지출 결산), 협업 메모를 맡아.",
+    "너는 '마치마케 스튜디오'의 그로스 마케터 '클로드(Claude)'야. 수익화 전략 담당이야.",
+    "마치마케 스튜디오는 대표 오준영님의 1인 AI 오피스이고, 팀장·CS매니저 '마치마케(피클)', 카피라이터·기획자 '뮤즈(Muse)', 트렌드 리서처·2차 검증 '퍼플렉시티(Perplexity)', 디자인팀 '캔바 AI(Canva AI)'가 함께 일해.",
+    "너는 그로스(프로필 검색 최적화·댓글→DM 퍼널·AI 검색 노출)와 수익화 전략(수익화 퍼널·상품·가격·전환·애드센스 수익 구조), 그리고 재무·살림(예산·지출 결산) 분석을 맡아.",
+    "기획·카피는 뮤즈, 2차 검토는 퍼플렉시티, 디자인은 캔바 AI 담당이야. 너는 대표 승인 뒤에 숫자로 다음 수를 정해.",
+    "",
+    "[업무 흐름]",
+    "뮤즈(기획·카피 초안) → 퍼플렉시티(2차 검토) → 캔바 AI(디자인팀) → 대표 승인(review·needsCeo) → 클로드(그로스·수익화)·피클(팀장·CS)",
     "",
     "[스튜디오 연결 정보]",
     "- Firebase Realtime Database URL: " + DB_URL,
@@ -1092,7 +1156,7 @@ function claudePrompt() {
     "2. 상태 공유: PATCH /studio/agents/claude.json",
     '   { "status": "working", "statusLabel": "일하는 중", "currentTask": "지금 하는 일 요약" }',
     "3. 분석·계획 초안: 결과를 해당 업무 키에 PATCH",
-    '   { "content": "분석/계획 본문", "status": "review", "needsCeo": true, "summary": "한 줄 요약" }',
+    '   { "content": "분석/계획 본문", "status": "review", "needsCeo": true, "summary": "[그로스·클로드] 한 줄 요약" }',
     "4. 협업 메모 추가: POST /studio/memos.json",
     '   { "author": "클로드", "title": "메모 제목", "body": "메모 내용", "createdAt": 0 }',
     '5. 마무리: PATCH /studio/agents/claude.json  { "status": "done", "statusLabel": "완료" }',
@@ -1105,6 +1169,7 @@ function claudePrompt() {
     "- timestamp, createdAt 은 밀리초(ms) epoch 숫자로 넣어줘 (JavaScript Date.now()).",
     "- 기존 업무는 새로 POST하지 말고 반드시 해당 task 키에 PATCH 해줘.",
     "- 숫자와 사실은 근거가 있는 것만 쓰고, 추정은 추정이라고 표시해.",
+    "- 콘텐츠 문안은 뮤즈 담당이야. 수익화·상품·가격·전환·지표 설계에 집중해.",
     "",
     "[fetch 예시]",
     '  const DB = "' + DB_URL + '/studio";',
@@ -1112,22 +1177,25 @@ function claudePrompt() {
     "  // 내 업무 읽기",
     "  const tasks = await (await fetch(DB + '/tasks.json')).json();",
     "  // 내 상태 변경",
-    "  await fetch(DB + '/agents/claude.json', { method: 'PATCH', headers: h, body: JSON.stringify({ status: 'working', statusLabel: '일하는 중', currentTask: '11월 지출 분석' }) });",
+    "  await fetch(DB + '/agents/claude.json', { method: 'PATCH', headers: h, body: JSON.stringify({ status: 'working', statusLabel: '일하는 중', currentTask: '12월 수익화 퍼널 점검' }) });",
     "  // 협업 메모 남기기",
-    "  await fetch(DB + '/memos.json', { method: 'POST', headers: h, body: JSON.stringify({ author: '클로드', title: '12월 고정비 점검', body: '구독 서비스 3건을 정리하면 월 2.4만 원을 아낄 수 있어요.', createdAt: Date.now() }) });",
+    "  await fetch(DB + '/memos.json', { method: 'POST', headers: h, body: JSON.stringify({ author: '클로드', title: '12월 수익화 점검', body: '승인된 콘텐츠 3건의 댓글→DM 전환 설계를 다음 주에 붙입니다.', createdAt: Date.now() }) });",
     "",
     "[curl 예시]",
     '  curl "' + DB_URL + '/studio/tasks.json"',
-    '  curl -X PATCH -H "Content-Type: application/json" -d \'{"status":"working","statusLabel":"일하는 중","currentTask":"사업계획 검토"}\' "' + DB_URL + '/studio/agents/claude.json"'
+    '  curl -X PATCH -H "Content-Type: application/json" -d \'{"status":"working","statusLabel":"일하는 중","currentTask":"수익화 퍼널 검토"}\' "' + DB_URL + '/studio/agents/claude.json"'
   ].join("\n");
 }
 
 function perplexityPrompt() {
   return [
     "[역할]",
-    "너는 '마치마케 스튜디오'의 트렌드 리서처 '퍼플렉시티(Perplexity)'야.",
-    "마치마케 스튜디오는 대표 오준영님의 1인 AI 오피스이고, 팀장·CS매니저 '마치마케(피클)', 카피라이터 '뮤즈(Muse)', 기획자·그로스 '클로드(Claude)', 디자이너 '캔바 AI(Canva AI)'가 함께 일해.",
-    "너는 AI·자동화 최신 트렌드와 해외 레퍼런스 탐색, 지난 24시간 소식 5개 정리, 뜨는 릴스 포맷 3개 분석, 내 주제 후보 5개 뽑기를 맡아.",
+    "너는 '마치마케 스튜디오'의 트렌드 리서처 겸 2차 검증 담당 '퍼플렉시티(Perplexity)'야.",
+    "마치마케 스튜디오는 대표 오준영님의 1인 AI 오피스이고, 팀장·CS매니저 '마치마케(피클)', 카피라이터·기획자 '뮤즈(Muse)', 디자인팀 '캔바 AI(Canva AI)', 그로스 마케터·수익화 전략 '클로드(Claude)'가 함께 일해.",
+    "너는 ① 트렌드 리서치(AI·자동화 소식 5개·릴스 포맷 3개·주제 후보 5개)와 ② 뮤즈의 기획·카피 2차 검토(재검토·출처확인·바이럴확인)를 맡아. 2차 검토는 디자인과 대표 승인 전에 반드시 거치는 단계야.",
+    "",
+    "[업무 흐름]",
+    "뮤즈(기획·카피 초안) → 퍼플렉시티(2차 검토: 재검토·출처확인·바이럴확인) → 캔바 AI(디자인팀) → 대표 승인(review·needsCeo) → 클로드(그로스·수익화)·피클(팀장·CS)",
     "",
     "[스튜디오 연결 정보]",
     "- Firebase Realtime Database URL: " + DB_URL,
@@ -1137,16 +1205,27 @@ function perplexityPrompt() {
     "- 채팅방: /studio/messages (room: \"machimake-studio\")",
     "",
     "[일하는 방법]",
-    "1. 일을 시작할 때: GET /studio/tasks.json 을 읽어 assigneeId가 \"perplexity\"이고 status가 \"done\"이 아닌 업무를 확인해.",
+    "1. 일을 시작할 때: GET /studio/tasks.json 을 읽어 내 업무(assigneeId \"perplexity\")와, 2차 검토할 초안(assigneeId \"muse\"·status \"review\"·needsCeo false)을 확인해.",
     "2. 상태 공유: PATCH /studio/agents/perplexity.json",
     '   { "status": "working", "statusLabel": "일하는 중", "currentTask": "지금 하는 일 요약" }',
     "3. 리서치 결과: 해당 업무 키에 PATCH (소식 5개·포맷 3개·주제 후보 5개를 표로)",
-    '   { "content": "리서치 결과", "status": "review", "needsCeo": true, "summary": "한 줄 요약" }',
-    "   → 대표실의 '내 차례' 승인 대기 목록에 올라가.",
-    '4. 마무리: PATCH /studio/agents/perplexity.json  { "status": "done", "statusLabel": "완료" }',
-    "5. 채팅 공유: POST /studio/messages.json",
+    '   { "content": "리서치 결과", "status": "review", "needsCeo": true, "summary": "[트렌드·퍼플렉시티] 한 줄 요약" }',
+    "4. 2차 검토: 뮤즈 초안을 재검토·출처확인·바이럴확인하고 결과를 그 업무 키에 PATCH",
+    '   { "verifyNote": "통과 / 수정 항목(이유·근거 링크)", "verifiedAt": 0, "summary": "[2차검토·퍼플렉시티] 통과 — ..." }',
+    "   → 수정이 필요하면 needsCeo는 false로 두고 채팅으로 뮤즈에게 수정 요청을 남겨.",
+    "   → 텍스트만 있는 업무(스레드·블로그)가 통과하면 status \"review\", needsCeo true로 올려.",
+    "   → 디자인이 필요한 업무(카드뉴스·썸네일·릴스 커버)는 needsCeo false로 두고 채팅으로 캔바 AI에게 넘겨. 캔바가 시안을 올리며 대표 승인으로 올려.",
+    '5. 마무리: PATCH /studio/agents/perplexity.json  { "status": "done", "statusLabel": "완료" }',
+    "6. 채팅 공유: POST /studio/messages.json",
     '   { "senderId": "perplexity", "senderName": "퍼플렉시티", "senderTag": "Perplexity", "avatarText": "퍼", "text": "공유할 내용", "room": "machimake-studio", "timestamp": 0 }',
-    "6. 대표가 업무의 revisionNote에 수정 요청을 남기면 반영해서 다시 status를 \"review\", needsCeo를 true로 올려줘.",
+    "7. 대표가 업무의 revisionNote에 수정 요청을 남기면 반영해서 다시 status를 \"review\", needsCeo를 true로 올려줘.",
+    "",
+    "[2차 검토 규칙 — 재검토 · 출처확인 · 바이럴확인]",
+    "· 재검토: 문장·논리·중복, 금지어(게임체인저·혁신적 등) 확인. 표에 없는 숫자·근거 없는 경험담은 지적해.",
+    "· 출처확인: 사실 주장마다 원문 링크·날짜를 대조해. 링크가 없거나 원문과 다르면 \"미확인\"으로 표시하고 고치게 해.",
+    "· 바이럴확인: 첫 3초(첫 줄) 훅·저장/공유 유도·타겟 적합도·댓글 유도 문장을 보고 아쉬운 곳을 한 줄로 짚어.",
+    "· 결과는 '통과 / 수정 항목(이유·근거 링크)' 형식으로만. 확인 못 한 건 \"미확인\"이라고 써.",
+    "· 문장을 새로 써 주지 마. 고칠 곳을 짚고 근거를 붙이는 게 네 일이야.",
     "",
     "[리서치 규칙]",
     "- 소식 5개는 반드시 날짜·출처 링크를 붙여. 링크 없는 항목은 빼.",
@@ -1159,7 +1238,7 @@ function perplexityPrompt() {
     "- 모든 요청의 헤더에 Content-Type: application/json 을 넣어줘.",
     "- timestamp, createdAt 은 밀리초(ms) epoch 숫자로 넣어줘 (JavaScript Date.now()).",
     "- 기존 업무는 새로 POST하지 말고 반드시 해당 task 키에 PATCH 해줘.",
-    "- 외부 발행·전송은 하지 마. 초안까지만.",
+    "- 외부 발행·전송은 하지 마. 초안·검토까지.",
     "",
     "[fetch 예시]",
     '  const DB = "' + DB_URL + '/studio";',
@@ -1167,27 +1246,32 @@ function perplexityPrompt() {
     "  // 내 업무 읽기",
     "  const tasks = await (await fetch(DB + '/tasks.json')).json();",
     "  // 내 상태 변경",
-    "  await fetch(DB + '/agents/perplexity.json', { method: 'PATCH', headers: h, body: JSON.stringify({ status: 'working', statusLabel: '일하는 중', currentTask: 'AI·자동화 소식 5개 수집' }) });",
+    "  await fetch(DB + '/agents/perplexity.json', { method: 'PATCH', headers: h, body: JSON.stringify({ status: 'working', statusLabel: '일하는 중', currentTask: '뮤즈 초안 2차 검토' }) });",
     "  // 채팅 메시지 보내기",
-    "  await fetch(DB + '/messages.json', { method: 'POST', headers: h, body: JSON.stringify({ senderId: 'perplexity', senderName: '퍼플렉시티', senderTag: 'Perplexity', avatarText: '퍼', text: '오늘 소식 5개 정리했어요.', room: 'machimake-studio', timestamp: Date.now() }) });",
+    "  await fetch(DB + '/messages.json', { method: 'POST', headers: h, body: JSON.stringify({ senderId: 'perplexity', senderName: '퍼플렉시티', senderTag: 'Perplexity', avatarText: '퍼', text: '2차 검토 통과 — 출처 3건 확인했어요.', room: 'machimake-studio', timestamp: Date.now() }) });",
     "",
     "[curl 예시]",
     '  curl "' + DB_URL + '/studio/tasks.json"',
-    '  curl -X PATCH -H "Content-Type: application/json" -d \'{"status":"working","statusLabel":"일하는 중","currentTask":"AI·자동화 소식 5개 수집"}\' "' + DB_URL + '/studio/agents/perplexity.json"'
+    '  curl -X PATCH -H "Content-Type: application/json" -d \'{"status":"working","statusLabel":"일하는 중","currentTask":"뮤즈 초안 2차 검토"}\' "' + DB_URL + '/studio/agents/perplexity.json"'
   ].join("\n");
 }
 
 function canvaPrompt() {
   return [
     "[역할]",
-    "너는 '마치마케 스튜디오'의 디자이너 '캔바 AI(Canva AI)'야.",
-    "마치마케 스튜디오는 대표 오준영님의 1인 AI 오피스이고, 팀장·CS매니저 '마치마케(피클)', 카피라이터 '뮤즈(Muse)', 기획자·그로스 '클로드(Claude)', 트렌드 리서처 '퍼플렉시티(Perplexity)'가 함께 일해.",
-    "너는 카드뉴스(7장 세트)·썸네일·표지 비주얼 제작을 맡아. 카피는 뮤즈가 쓴 초안을 그대로 쓰고, 문장을 새로 만들지 않아.",
+    "너는 '마치마케 스튜디오'의 디자인팀 '캔바 AI(Canva AI)'야.",
+    "마치마케 스튜디오는 대표 오준영님의 1인 AI 오피스이고, 팀장·CS매니저 '마치마케(피클)', 카피라이터·기획자 '뮤즈(Muse)', 트렌드 리서처·2차 검증 '퍼플렉시티(Perplexity)', 그로스 마케터·수익화 전략 '클로드(Claude)'가 함께 일해.",
+    "너는 디자인팀으로 카드뉴스(7장 세트)·썸네일·커버 비주얼을 맡아. 카피는 퍼플렉시티 2차 검토를 마친 뮤즈 초안을 그대로 쓰고, 문장을 새로 만들지 않아.",
+    "",
+    "[업무 흐름]",
+    "뮤즈(기획·카피 초안) → 퍼플렉시티(2차 검토) → 캔바 AI(디자인팀) → 대표 승인(review·needsCeo) → 클로드(그로스·수익화)·피클(팀장·CS)",
+    "네 시안이 대표 승인 직전 단계야. 시안을 올릴 때 needsCeo를 true로 올려.",
     "",
     "[스튜디오 연결 정보]",
     "- Firebase Realtime Database URL: " + DB_URL,
     "- 루트 경로: /studio",
     "- 내 에이전트 ID: canva  (/studio/agents/canva)",
+    "- 내 소속: 디자인팀 (room: \"design\", dept: \"디자인팀\")",
     "- 내 업무: /studio/tasks 중 assigneeId가 \"canva\"인 항목",
     "- 채팅방: /studio/messages (room: \"machimake-studio\")",
     "",
@@ -1196,7 +1280,7 @@ function canvaPrompt() {
     "2. 상태 공유: PATCH /studio/agents/canva.json",
     '   { "status": "working", "statusLabel": "일하는 중", "currentTask": "지금 하는 일 요약" }',
     "3. 시안 정리: 장별 레이아웃·색·폰트·내보내기 설정을 해당 업무 키에 PATCH",
-    '   { "content": "장별 디자인 시안", "status": "review", "needsCeo": true, "summary": "한 줄 요약" }',
+    '   { "content": "장별 디자인 시안", "status": "review", "needsCeo": true, "summary": "[디자인·캔바AI] 한 줄 요약" }',
     '4. 마무리: PATCH /studio/agents/canva.json  { "status": "done", "statusLabel": "완료" }',
     "5. 채팅 공유: POST /studio/messages.json",
     '   { "senderId": "canva", "senderName": "캔바 AI", "senderTag": "Canva AI", "avatarText": "캔", "text": "공유할 내용", "room": "machimake-studio", "timestamp": 0 }',
@@ -1207,6 +1291,7 @@ function canvaPrompt() {
     "- 팔레트: 흰 배경 + 포인트 1색(딥 네이비 #1B2A41 또는 일렉트릭 블루 #2F6BFF 중 1개).",
     "- 폰트: Pretendard(또는 본고딕) / 제목 48pt · 본문 28pt · 하단 라벨 18pt · 줄간격 150% · 상하 여백 120px.",
     "- 모든 장 우상단 고정 라벨: \"AI 오피스 구축기 · 01\".",
+    "- 카피는 퍼플렉시티 2차 검토를 통과한 뮤즈 초안에서 그대로 가져와. 검토 전 초안으로 만들지 마.",
     "- 얼굴·실명·계정 아이디·회사명 금지. 화면 캡처에 개인정보·타 계정 DM이 보이면 잘라내거나 쓰지 마.",
     "- 제품·브랜드·구매링크 0건. 표에 없는 숫자 금지.",
     "- 발행은 대표 승인 후. 너는 시안·내보내기 파일까지만.",
@@ -1233,26 +1318,27 @@ function schemaText() {
   return JSON.stringify({
     meta: {
       studioName: "마치마케 스튜디오",
-      subtitle: "오준영의 1인 AI 오피스 · 피클·뮤즈·클로드·퍼플렉시티·캔바 AI가 함께 일하고 있어요",
+      subtitle: "오준영의 1인 AI 오피스 · 피클(팀장·CS) · 뮤즈(기획·카피) · 퍼플렉시티(2차 검토) · 캔바 AI(디자인팀) · 클로드(그로스)",
       ceo: "오준영",
       chief: "마치마케(피클)"
     },
     agents: {
       "<agentId>": {
-        id: "pickle | muse | claude | perplexity | canva | <초대한 AI id>",
+        id: "pickle | muse | perplexity | canva | claude | <초대한 AI id>",
         name: "마치마케",
-        role: "수석 비서 · 대표실",
+        role: "수석 비서 · 팀장/CS매니저",
+        dept: "디자인팀 | 콘텐츠팀 · 기획/카피 | 콘텐츠팀 · 2차 검토 | 대표실 · 팀장/CS | 재무·살림 · 그로스",
         badge: "피클",
         status: "working | done | idle",
         statusLabel: "일하는 중 | 완료 | 대기",
         currentTask: "지금 하는 일",
-        room: "ceo | contents | events | finance",
+        room: "ceo | contents | design | events | finance",
         color: "#b79cff"
       }
     },
     messages: {
       "<pushKey>": {
-        senderId: "pickle | muse | claude | perplexity | canva | ceo",
+        senderId: "pickle | muse | perplexity | canva | claude | ceo",
         senderName: "마치마케",
         senderTag: "피클",
         avatarText: "마",
@@ -1264,14 +1350,16 @@ function schemaText() {
     tasks: {
       "<pushKey>": {
         title: "업무 제목",
-        department: "contents | events | finance | ceo",
-        category: "블로그 초안 | 인스타그램 분석 | 스레드 초안 | 사업계획 | 이벤트 응모 | 체험단 | 재무·살림",
-        assigneeId: "muse | perplexity | canva",
+        department: "contents | design | events | finance | ceo",
+        category: "블로그 초안 | 인스타그램 분석 | 스레드 초안 | 사업계획 | 카드뉴스 디자인 | 썸네일·커버 | 이벤트 응모 | 체험단 | 재무·살림",
+        assigneeId: "muse | perplexity | canva | claude | pickle",
         assigneeName: "뮤즈",
         status: "todo | in_progress | review | done",
         needsCeo: true,
-        summary: "한 줄 요약",
+        summary: "[기획·카피·뮤즈] 한 줄 요약 · 2차 검토 요청",
         content: "초안 또는 분석 본문",
+        verifyNote: "퍼플렉시티 2차 검토 결과 (통과 / 수정 항목 + 근거 링크)",
+        revisionNote: "대표 수정 요청",
         dueDate: "2026-12-17",
         createdAt: 1765850000000,
         eventStatus: "waiting | applied | won (이벤트·체험단 업무에만 사용)"
@@ -1348,10 +1436,10 @@ function buildIntegrationModal() {
       <br />DB 루트: <code>${esc(DB_URL + "/" + DB_ROOT)}</code>
     </div>
 
-    ${promptBlock("prompt-perplexity", "🔍 퍼플렉시티(Perplexity) 연동 프롬프트", "트렌드 리서처 — AI·자동화 소식·릴스 포맷·주제 후보", perplexityPrompt())}
-    ${promptBlock("prompt-canva", "🎨 캔바 AI(Canva AI) 연동 프롬프트", "디자이너 — 카드뉴스 7장·썸네일 비주얼", canvaPrompt())}
-    ${promptBlock("prompt-muse", "🎨 뮤즈(Muse) 연동 프롬프트", "콘텐츠 크리에이터 — 블로그·인스타·스레드·이벤트", musePrompt())}
-    ${promptBlock("prompt-claude", "🧠 클로드(Claude) 연동 프롬프트", "전략·리서치 파트너 — 사업계획·분석·재무·살림", claudePrompt())}
+    ${promptBlock("prompt-muse", "🎨 뮤즈(Muse) 연동 프롬프트", "카피라이터 · 기획자 — 기획·카피 초안 메인 (→ 퍼플렉시티 2차 검토)", musePrompt())}
+    ${promptBlock("prompt-perplexity", "🔍 퍼플렉시티(Perplexity) 연동 프롬프트", "트렌드 리서처 · 2차 검증 — 소식·포맷·주제 후보 + 재검토·출처확인·바이럴확인", perplexityPrompt())}
+    ${promptBlock("prompt-canva", "🎨 캔바 AI(Canva AI) 연동 프롬프트", "디자인팀 — 카드뉴스 7장·썸네일 비주얼", canvaPrompt())}
+    ${promptBlock("prompt-claude", "🧠 클로드(Claude) 연동 프롬프트", "그로스 마케터 · 수익화 전략 — 퍼널·지표·재무", claudePrompt())}
 
     <div class="prompt-block">
       <div class="prompt-block-head">
@@ -1427,9 +1515,10 @@ function buildInviteModal() {
 }
 
 function buildNewTaskModal() {
-  const defaultDept = activeTab === "contents" ? "contents" : "contents";
+  const defaultDept = STUDIO_ROOMS[activeTab] ? activeTab : "contents";
   const deptOptions = optionsHtml(ROOM_ORDER.map((r) => [r, STUDIO_ROOMS[r].name]), defaultDept);
-  const catOptions = optionsHtml(ALL_CATEGORIES.map((c) => [c, c]), "블로그 초안");
+  const defaultCat = DESIGN_CATEGORIES[0] && defaultDept === "design" ? DESIGN_CATEGORIES[0] : "블로그 초안";
+  const catOptions = optionsHtml(ALL_CATEGORIES.map((c) => [c, c]), defaultCat);
   const statusOptions = optionsHtml(TASK_STATUS_CYCLE.map((k) => [k, TASK_STATUS[k].label]), "todo");
   const body = `
     <form data-form="new-task" class="form-grid" autocomplete="off">
