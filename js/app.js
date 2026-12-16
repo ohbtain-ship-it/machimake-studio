@@ -1788,7 +1788,10 @@ async function submitCeoTask(form, data) {
     dueDate: data.dueDate || ""
   });
   viewDrafts.delete("ceo-task");
+  // 실시간 업데이트로 폼이 다시 그려졌을 수 있으므로 현재 DOM의 폼도 비워 준다
   try { form.reset(); } catch { /* ignore */ }
+  const liveForm = document.querySelector('form[data-draft="ceo-task"]');
+  if (liveForm && liveForm !== form) { try { liveForm.reset(); } catch { /* ignore */ } }
   toast(`'${title}' — ${agent.name || "AI"}에게 일을 맡겼어요 📮`);
 }
 
