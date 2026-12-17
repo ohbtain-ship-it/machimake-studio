@@ -180,6 +180,7 @@
   text-align: left;
   transition: transform 0.18s ease, box-shadow 0.18s ease;
   min-width: 0;
+  max-width: 300px;
 }
 .desk-card:hover { transform: translateY(-3px); box-shadow: 0 14px 28px rgba(122, 98, 190, 0.16); }
 .desk-card:focus-visible { outline: 3px solid var(--lav-400); outline-offset: 2px; }

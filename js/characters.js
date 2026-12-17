@@ -162,7 +162,7 @@ export function deskSvg(agent, opts = {}) {
   const uid = `d${id}`;
 
   return `
-  <svg class="ch-svg ${working ? "is-working" : ""}" viewBox="0 0 200 190" role="presentation" aria-hidden="true">
+  <svg class="ch-svg ${working ? "is-working" : ""}" viewBox="0 0 200 172" role="presentation" aria-hidden="true">
     <defs>
       <linearGradient id="wall-${uid}" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stop-color="${mix(roomTint, 0.86)}"/>
