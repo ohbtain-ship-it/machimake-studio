@@ -550,11 +550,11 @@
     -webkit-overflow-scrolling: touch;
     scroll-snap-type: x proximity;
     position: sticky; top: 0; z-index: 30;
-    margin: 10px -16px 2px;
-    padding: 8px 16px;
-    background: linear-gradient(180deg, rgba(250, 245, 255, 0.96), rgba(250, 245, 255, 0.82));
+    margin: 10px 0 2px;
+    padding: 8px 0;
+    background: linear-gradient(180deg, rgba(250, 245, 255, 0.97), rgba(250, 245, 255, 0.86));
     backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--line);
+    border-radius: 14px;
   }
   .core-bar::-webkit-scrollbar { display: none; }
   .core-card {
@@ -580,7 +580,8 @@
 
   .office-floor { grid-template-columns: 1fr; gap: 10px; }
   .zone-contents { grid-column: span 1; }
-  .zone-body { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .zone-body { justify-items: center; }
+  .zone-body .desk-card { width: 100%; }
   .office-bottom { grid-template-columns: 1fr; }
   .decide-actions { width: 100%; margin-left: 0; }
   .decide-actions .btn { flex: 1; }
