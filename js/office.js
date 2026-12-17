@@ -3,8 +3,8 @@
 // 6명 전원의 출근 상태·부하·지금 하는 일을 첫 화면 한 판에 모은다.
 // =========================================================
 
-import { STUDIO_ROOMS } from "./config.js?v=9";
-import { shiftCard } from "./characters.js?v=9";
+import { STUDIO_ROOMS } from "./config.js?v=10";
+import { shiftCard } from "./characters.js?v=10";
 import {
   agentLoad,
   agentsBySlack,
@@ -13,7 +13,7 @@ import {
   eventStats,
   conversationStats,
   fmtClock
-} from "./metrics.js?v=9";
+} from "./metrics.js?v=10";
 
 const SHIFT_LABEL = {
   working: "출근 · 작업중",

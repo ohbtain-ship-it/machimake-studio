@@ -290,7 +290,7 @@ export function shiftCard(agent, opts) {
         </span>
         <span class="shift-role">${o.eid(agent.role || agent.badge || "")}</span>
         <span class="shift-gauge"><i style="width:${Math.min(100, load.pct)}%"></i></span>
-        <span class="shift-loadtext">부하 <b>${load.pct}%</b> <em>${load.points}/${load.limit}</em>${load.openCount ? ` · 일 ${load.openCount}건` : ""}</span>
+        <span class="shift-loadtext">부하 <b>${load.pct}%</b> <em>${load.points}/${load.limit}</em><span class="load-extra">${load.openCount ? ` · 일 ${load.openCount}건` : ""}</span></span>
         <span class="shift-task">${speech ? `🖊 ${o.eid(speech)}` : "조용히 집중 중"}</span>
       </span>
     </button>`;
