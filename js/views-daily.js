@@ -2,7 +2,7 @@
 // Machimake Studio — 오늘의 1·1·1 / 바이럴 리포트 / 팀 부하·대화 / 체험단·이벤트
 // =========================================================
 
-import { STUDIO_ROOMS } from "./config.js?v=8";
+import { STUDIO_ROOMS } from "./config.js?v=9";
 import {
   agentLoad,
   agentsBySlack,
@@ -15,7 +15,7 @@ import {
   CHANNEL_STATUS,
   fmtClock,
   isTodayTs
-} from "./metrics.js?v=8";
+} from "./metrics.js?v=9";
 
 const EVENT_STATUS_LABEL = {
   waiting: { label: "응모 대기", icon: "⏳" },

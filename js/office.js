@@ -3,8 +3,8 @@
 // 6명 전원의 출근 상태·부하·지금 하는 일을 첫 화면 한 판에 모은다.
 // =========================================================
 
-import { STUDIO_ROOMS } from "./config.js?v=8";
-import { shiftCard } from "./characters.js?v=8";
+import { STUDIO_ROOMS } from "./config.js?v=9";
+import { shiftCard } from "./characters.js?v=9";
 import {
   agentLoad,
   agentsBySlack,
@@ -13,10 +13,16 @@ import {
   eventStats,
   conversationStats,
   fmtClock
-} from "./metrics.js?v=8";
+} from "./metrics.js?v=9";
 
 const SHIFT_LABEL = {
   working: "출근 · 작업중",
+  done: "완료",
+  idle: "대기중"
+};
+
+const SHIFT_SHORT = {
+  working: "작업중",
   done: "완료",
   idle: "대기중"
 };
@@ -76,6 +82,7 @@ export function viewOffice(S, H) {
       roomColor: room.color,
       roomName: room.name,
       statusLabel: (a.shift || "on") === "off" ? "퇴근" : SHIFT_LABEL[st],
+      shortLabel: (a.shift || "on") === "off" ? "퇴근" : SHIFT_SHORT[st],
       load: loads[a.id]
     });
   }).join("");
@@ -86,7 +93,7 @@ export function viewOffice(S, H) {
     <section class="shift-hero">
       <div class="shift-hero-text">
         <h2>🏢 한방에 출근현황</h2>
-        <p class="shift-sub">${esc(H.todayLabel())} · ${onShift.length}/${agents.length}명 출근${offCount ? ` (${offCount}명 퇴근)` : ""} · 카드를 누르면 담당 업무·대화·부하가 보여요</p>
+        <p class="shift-sub">${esc(H.todayLabel())} · ${onShift.length}/${agents.length}명 출근${offCount ? ` (${offCount}명 퇴근)` : ""} · 카드를 누르면 상세</p>
       </div>
       <div class="shift-hero-stats">
         <span class="ss working"><b>${counts.working}</b><i>작업중</i></span>

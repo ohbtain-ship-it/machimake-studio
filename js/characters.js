@@ -223,8 +223,9 @@ export function characterSvg(agent, opts = {}) {
     <circle cx="112" cy="26" r="1.7" fill="#fff" opacity=".6"/>
     <path d="M106 14 l1.4 3.6 3.6 1.4 -3.6 1.4 -1.4 3.6 -1.4 -3.6 -3.6 -1.4 3.6 -1.4 Z" fill="#fff" opacity=".7"/>
 
-    ${s.cape ? `<path d="M46 72 q20 9 40 0 l5 13 q-25 7 -50 0 Z" fill="#c98f7a" opacity=".9"/>
-                <path d="M46 72 q20 9 40 0" fill="none" stroke="#a9705c" stroke-width="1.6"/>` : ""}
+    ${s.cape ? `<path d="M40 74 q26 12 52 0 l6 12 q-32 9 -64 0 Z" fill="#cf8f7b" opacity=".92"/>
+                <path d="M40 74 q26 12 52 0" fill="none" stroke="#a9705c" stroke-width="1.6"/>
+                <ellipse cx="66" cy="78" rx="9" ry="4" fill="#e6b09a" opacity=".9"/>` : ""}
 
     <g class="ch-body">
       ${earsMarkup(s.ear, s)}
@@ -233,7 +234,7 @@ export function characterSvg(agent, opts = {}) {
       <ellipse cx="55" cy="33" rx="9.5" ry="6" fill="#fff" opacity=".55"/>
       ${s.cap ? `<path d="M40 42 q3 -25 26 -25 q23 0 26 25 q-10 -15 -26 -15 q-16 0 -26 15 Z" fill="${s.cap}"/>
                  <path d="M40 42 q4 -24 26 -24 q22 0 26 24" fill="none" stroke="${mix(s.cap, 0.2)}" stroke-width="1.6"/>` : ""}
-      ${s.ear === "raccoon" ? `<path d="M42 44 q24 -8 48 0 q-5 9 -24 9 q-19 0 -24 -9 Z" fill="#8d6a4e" opacity=".22"/>` : ""}
+      ${s.ear === "raccoon" ? `<path d="M40 43 q26 -9 52 0 q-6 11 -26 11 q-20 0 -26 -11 Z" fill="#8d6a4e" opacity=".3"/>` : ""}
 
       <g class="ch-eye">${eyesMarkup(mood)}</g>
       <ellipse cx="46" cy="58" rx="5.2" ry="3.1" fill="${s.blush}" opacity=".8"/>
@@ -285,7 +286,7 @@ export function shiftCard(agent, opts) {
       <span class="shift-main">
         <span class="shift-top">
           <b class="shift-name">${o.eid(name)}</b>
-          <span class="shift-badge ${st}"><i></i>${o.eid(label)}</span>
+          <span class="shift-badge ${st}"><i></i><span class="badge-full">${o.eid(label)}</span><span class="badge-mini">${o.eid(o.shortLabel || label)}</span></span>
         </span>
         <span class="shift-role">${o.eid(agent.role || agent.badge || "")}</span>
         <span class="shift-gauge"><i style="width:${Math.min(100, load.pct)}%"></i></span>

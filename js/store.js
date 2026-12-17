@@ -10,7 +10,7 @@ import {
   update,
   remove
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
-import { firebaseConfig, DB_ROOT } from "./config.js?v=8";
+import { firebaseConfig, DB_ROOT } from "./config.js?v=9";
 
 const app = initializeApp(firebaseConfig);
 export const db = getDatabase(app);
