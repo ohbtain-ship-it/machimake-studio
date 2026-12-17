@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>임시 확인 — 캐릭터 갤러리 · 모바일 프리뷰</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="css/style.css?v=8" />
+  <link rel="stylesheet" href="css/office.css?v=8" />
+  <style>
+    body { padding: 20px; background: #f7f2ff; }
+    h1 { font-size: 16px; }
+    .gal { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; max-width: 1200px; }
+    .gal figure { margin: 0; background: #fff; border-radius: 16px; padding: 6px; box-shadow: var(--shadow-sm); }
+    .gal figcaption { font-size: 11px; text-align: center; font-weight: 700; color: var(--ink-soft); }
+    .phones { display: flex; gap: 24px; margin-top: 22px; }
+    iframe { width: 390px; height: 844px; border: 8px solid #241f33; border-radius: 34px; background: #fff; }
+  </style>
+</head>
+<body>
+  <h1>캐릭터 갤러리 (임시 확인용)</h1>
+  <div class="gal" id="gal"></div>
+
+  <h1 style="margin-top:26px">모바일 프리뷰 390×844</h1>
+  <div class="phones">
+    <iframe id="m1" src="index.html"></iframe>
+  </div>
+
+  <script type="module">
+    import { characterSvg } from "./js/characters.js?v=8";
+    const demo = [
+      { id: "pickle", name: "피클", status: "working", mood: "focus" },
+      { id: "muse", name: "뮤즈", status: "working" },
+      { id: "chatgpt", name: "챗GPT", status: "done" },
+      { id: "perplexity", name: "퍼플렉시티", status: "idle" },
+      { id: "canva", name: "카드메이커", status: "working" },
+      { id: "claude", name: "클로드", status: "idle" }
+    ];
+    document.getElementById("gal").innerHTML = demo.map((a) => `
+      <figure>${characterSvg(a, { roomColor: "#b79cff" })}<figcaption>${a.name} · ${a.status}</figcaption></figure>`).join("");
+  </script>
+</body>
+</html>
