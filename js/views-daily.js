@@ -2,7 +2,7 @@
 // Machimake Studio — 오늘의 1·1·1 / 바이럴 리포트 / 팀 부하·대화 / 체험단·이벤트
 // =========================================================
 
-import { STUDIO_ROOMS } from "./config.js?v=2";
+import { STUDIO_ROOMS } from "./config.js?v=4";
 import {
   agentLoad,
   agentsBySlack,
@@ -15,7 +15,7 @@ import {
   CHANNEL_STATUS,
   fmtClock,
   isTodayTs
-} from "./metrics.js?v=2";
+} from "./metrics.js?v=4";
 
 const EVENT_STATUS_LABEL = {
   waiting: { label: "응모 대기", icon: "⏳" },
@@ -230,35 +230,50 @@ export function viewTeam(S, H) {
   const checkHtml = checks.map((c) => `
     <li class="${c.ok ? "ok" : "no"}"><span class="ck">${c.ok ? "✓" : "·"}</span>${esc(c.label)}</li>`).join("");
 
-  /* 부하 분산 제안 */
+  /* 부하 분산 — 가벼운 서칭·정리 업무만 옮긴다. 역할이 다른 업무는 건드리지 않는다. */
+  const LIGHT_KEYS = ["서칭", "정리", "탐색", "레퍼런스", "분석", "바이럴", "체험단", "계정"];
+  const isLight = (t) => {
+    const cat = String(t.category || "");
+    const pts = typeof t.points === "number" ? t.points : 2;
+    return pts <= 2 && LIGHT_KEYS.some((k) => cat.includes(k));
+  };
   const over = agents.filter((a) => loads[a.id].pct >= 85);
   const suggestions = [];
+  const errandPlans = [];
   over.forEach((a) => {
     const l = loads[a.id];
-    if (!l.open.length) return;
-    const light = [...l.open].sort((x, y) => {
-      const px = x.points != null ? x.points : 2;
-      const py = y.points != null ? y.points : 2;
-      return px - py;
-    })[0];
-    const target = spare.find((s) => s.agent.id !== a.id);
+    const light = l.open.filter(isLight).sort((x, y) => (x.points || 2) - (y.points || 2))[0];
+    const target = spare.find((s) => s.agent.id !== a.id && (s.agent.errandFit || 0) >= 2)
+      || spare.find((s) => s.agent.id !== a.id);
     if (!target) return;
-    suggestions.push({
-      from: a, task: light, to: target.agent,
-      reason: `${a.name} ${l.pct}% (한도 ${l.limit}) → ${target.agent.name} ${target.load.pct}%`
-    });
+    if (light) {
+      suggestions.push({
+        from: a, task: light, to: target.agent,
+        reason: `${a.name} ${l.pct}% (한도 ${l.limit}) → ${target.agent.name} ${target.load.pct}%`
+      });
+    } else {
+      errandPlans.push({ from: a, to: target.agent, pct: l.pct, targetPct: target.load.pct });
+    }
   });
 
-  const suggestionHtml = suggestions.length
-    ? suggestions.map((s) => `
+  const suggestionHtml = suggestions.length || errandPlans.length
+    ? `${suggestions.map((s) => `
       <li class="suggest-row">
         <div class="suggest-body">
           <b>${esc(s.from.name)} → ${esc(s.to.name)}</b>
           <p>${esc(s.task.title || "")}</p>
-          <small>${esc(s.reason)}</small>
+          <small>${esc(s.reason)} · 가벼운 정리 업무라 옮겨도 됩니다</small>
         </div>
         <button type="button" class="btn btn-primary btn-sm" data-action="reassign-task" data-id="${esc(s.task.id)}" data-to="${esc(s.to.id)}">옮기기</button>
-      </li>`).join("")
+      </li>`).join("")}
+      ${errandPlans.map((p) => `
+      <li class="suggest-row">
+        <div class="suggest-body">
+          <b>${esc(p.from.name)} ${p.pct}% · 여유 ${esc(p.to.name)} ${p.targetPct}%</b>
+          <p>역할이 다른 업무라 옮기지 않습니다. 새로 들어오는 서칭·정리 요청을 ${esc(p.to.name)}이 먼저 맡습니다.</p>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" data-action="errand-dispatch" data-to="${esc(p.to.id)}">여유 AI에 알리기</button>
+      </li>`).join("")}`
     : `<li class="suggest-empty">지금은 부하가 고르게 퍼져 있어요. 피클이 하루 두 번(09:00 · 17:00) 다시 확인합니다.</li>`;
 
   const handoffRows = conv.handoffs.slice().reverse().slice(0, 12).map((m) => `

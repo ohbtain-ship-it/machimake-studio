@@ -269,7 +269,7 @@ export function deskCard(agent, opts) {
         <span class="status-chip ${st}"><i class="status-dot"></i>${o.eid(label)}</span>
       </span>
       <span class="desk-load" aria-hidden="true">
-        <span class="load-bar"><span style="width:${Math.min(100, load.pct)}%"></span></span>
+        <span class="load-bar level-${load.level}"><span style="width:${Math.min(100, load.pct)}%"></span></span>
         <span class="load-text">부하 ${load.points}/${load.limit} · ${load.pct}%${tasks ? ` · 일 ${tasks}건` : ""}</span>
       </span>
     </button>`;

@@ -2,8 +2,8 @@
 // Machimake Studio — 출근 캐릭터 오피스 뷰
 // =========================================================
 
-import { STUDIO_ROOMS, ROOM_ORDER, AGENT_STATUS } from "./config.js?v=2";
-import { deskCard } from "./characters.js?v=2";
+import { STUDIO_ROOMS, ROOM_ORDER, AGENT_STATUS } from "./config.js?v=4";
+import { deskCard } from "./characters.js?v=4";
 import {
   agentLoad,
   agentsBySlack,
@@ -13,7 +13,7 @@ import {
   conversationStats,
   fmtClock,
   isTodayTs
-} from "./metrics.js?v=2";
+} from "./metrics.js?v=4";
 
 const ROUTINE_STATUS = {
   working: { label: "진행 중", tone: "working" },
