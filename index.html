@@ -9,6 +9,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='28' fill='%23b79cff'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='sans-serif'>M</text></svg>" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/office.css" />
 </head>
 <body>
   <div class="bg-blobs" aria-hidden="true">
@@ -42,34 +43,13 @@
             </span>
           </div>
         </div>
-        <p class="subtitle" id="subtitle">오준영의 1인 AI 오피스 · 피클(팀장·CS) · 뮤즈(기획·카피) · 퍼플렉시티(2차 검토) · 카드메이커(디자인팀) · 클로드(그로스)</p>
+        <p class="subtitle" id="subtitle">오준영의 1인 AI 오피스 · 매일 인스타 1 · 스레드 1 · 블로그 1</p>
       </div>
     </header>
 
     <main class="container">
-      <!-- ============ AI SUMMARY CARD ============ -->
-      <section class="card summary-card" id="summaryCard" aria-label="스튜디오 요약">
-        <div class="summary-head">
-          <div class="summary-title-wrap">
-            <span class="summary-sparkle" aria-hidden="true">✨</span>
-            <div>
-              <h2 id="agentHeadline">AI 비서 5명이 사무실에 있어요</h2>
-              <p class="muted small" id="summarySub">실시간으로 업무와 대화를 주고받고 있어요</p>
-            </div>
-          </div>
-          <div class="summary-actions">
-            <button type="button" class="btn btn-ghost" data-action="open-modal" data-modal="integration">🔗 AI 연동</button>
-            <button type="button" class="btn btn-primary" data-action="open-modal" data-modal="invite-agent">+ 새 AI 초대</button>
-          </div>
-        </div>
-
-        <div class="stats-grid" id="statsGrid" aria-live="polite"></div>
-
-        <div class="agents-area">
-          <div class="agents-label">오늘의 AI 근무 현황 <span class="muted">— 이름을 눌러 상태 변경</span></div>
-          <div class="agents-strip" id="agentPills"></div>
-        </div>
-      </section>
+      <!-- ============ CORE BAR (오늘의 5가지 현황) ============ -->
+      <section class="core-bar" id="coreBar" aria-label="오늘의 핵심 현황"></section>
 
       <!-- ============ NAV TABS ============ -->
       <nav class="tabs-wrap" aria-label="스튜디오 메뉴">

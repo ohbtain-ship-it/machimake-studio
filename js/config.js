@@ -87,11 +87,18 @@ export const TASK_STATUS = {
 };
 export const TASK_STATUS_CYCLE = ["todo", "in_progress", "review", "done"];
 
-export const CONTENT_CATEGORIES = ["블로그 초안", "인스타그램 분석", "스레드 초안", "사업계획"];
+export const CONTENT_CATEGORIES = ["블로그 초안", "인스타그램 기획", "인스타그램 제작", "인스타그램 분석", "스레드 초안", "바이럴 분석", "사업계획"];
 export const DESIGN_CATEGORIES = ["카드뉴스 디자인", "썸네일·커버"];
-export const EVENT_CATEGORIES = ["이벤트 응모", "체험단"];
+export const EVENT_CATEGORIES = ["이벤트 응모", "체험단", "데일리 참여"];
 export const FINANCE_CATEGORY = "재무·살림";
-export const ALL_CATEGORIES = [...CONTENT_CATEGORIES, ...DESIGN_CATEGORIES, ...EVENT_CATEGORIES, FINANCE_CATEGORY];
+export const OPERATION_CATEGORIES = ["1·1·1 운영", "계정 연결"];
+export const ALL_CATEGORIES = [
+  ...OPERATION_CATEGORIES,
+  ...CONTENT_CATEGORIES,
+  ...DESIGN_CATEGORIES,
+  ...EVENT_CATEGORIES,
+  FINANCE_CATEGORY
+];
 export const CONTENT_FILTERS = ["전체", ...CONTENT_CATEGORIES];
 
 export const EVENT_STATUS = {

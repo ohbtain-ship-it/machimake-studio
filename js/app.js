@@ -12,9 +12,23 @@ import {
   addMemo,
   updateMemo,
   deleteMemo,
+  updateDaily,
   saveAgent,
   updateAgent
 } from "./store.js";
+
+import { viewOffice, agentDetailHtml } from "./office.js";
+import { viewDaily, viewViral, viewTeam, viewEventsV2 } from "./views-daily.js";
+import {
+  dailyStats,
+  viralLatest,
+  eventStats,
+  conversationStats,
+  agentLoad,
+  agentsBySlack,
+  CHANNEL_STATUS,
+  isTodayTs
+} from "./metrics.js";
 
 import {
   DB_URL,
@@ -48,12 +62,16 @@ const state = {
   messages: {},
   tasks: {},
   memos: {},
+  daily: {},
+  viral: {},
+  routines: {},
+  accounts: {},
   connected: false,
   loaded: false,
   error: null
 };
 
-let activeTab = "floorplan";
+let activeTab = "office";
 let contentFilter = "전체";
 let chatSender = "ceo";
 let forceChatScroll = false;
@@ -372,22 +390,151 @@ function renderSummary() {
   }
 }
 
+/* =========================================================
+   상단 핵심 바 — 오늘의 5가지 현황 (1탭 접근)
+   ========================================================= */
+function renderCoreBar() {
+  const el = $("#coreBar");
+  if (!el) return;
+  const ds = dailyStats(state.daily);
+  const q = ceoQueue();
+  const viral = viralLatest(state.viral);
+  const ev = eventStats(state.tasks);
+  const conv = conversationStats(state.messages);
+  const agents = agentsSorted();
+  const loads = agents.map((a) => ({ a, l: agentLoad(a, state.tasks, state.routines) }));
+  const busiest = loads.slice().sort((x, y) => y.l.pct - x.l.pct)[0];
+  const overCount = loads.filter((x) => x.l.level === "over").length;
+  const pendingMetrics = viral.report ? (viral.report.metrics || []).filter((m) => m.status !== "verified").length : 0;
+  const oldest = q.tasks.slice().sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0))[0] || null;
+  const routines = Object.values((state.routines && state.routines.items) || {});
+  const activeRoutines = routines.filter((r) => r.status === "working" || r.status === "todo").length;
+
+  el.innerHTML = `
+    <button type="button" class="core-card core-daily" data-action="switch-tab" data-tab="daily"
+      aria-label="오늘의 1·1·1 발행 현황 ${ds.done}/${ds.total}, 자세히 보기">
+      <span class="core-top">
+        <span class="core-icon" aria-hidden="true">🎯</span>
+        <span class="core-label">오늘의 1·1·1</span>
+        <span class="core-badge ${ds.done === ds.total ? "ok" : ""}">${ds.done}/${ds.total}</span>
+      </span>
+      <span class="core-chips">
+        ${ds.rows.map((r) => `<span class="cc ${r.meta.tone}" title="${esc(r.label)} — ${esc(r.meta.label)}">${r.icon}<i>${esc(r.meta.label)}</i></span>`).join("")}
+      </span>
+      <span class="core-desc">${ds.review ? `대표 확인 ${ds.review}건 · ` : ""}${ds.done === ds.total ? "오늘 목표 달성 🎉" : "팀이 완성본까지 만듭니다"}</span>
+    </button>
+
+    <button type="button" class="core-card core-ceo ${q.total ? "has" : ""}" data-action="switch-tab" data-tab="ceo"
+      aria-label="대표 최종 확인 ${q.total}건, 자세히 보기">
+      <span class="core-top">
+        <span class="core-icon" aria-hidden="true">👑</span>
+        <span class="core-label">대표 최종 확인</span>
+        <span class="core-badge ${q.total ? "hot" : ""}">${q.total}</span>
+      </span>
+      <span class="core-number">${q.total}<small>건 대기</small></span>
+      <span class="core-desc">${q.dailyReviews.length ? `발행 결정 ${q.dailyReviews.length}건` : oldest ? esc(String(oldest.title || "").slice(0, 26)) : "지금은 대기 없음"}</span>
+    </button>
+
+    <button type="button" class="core-card core-viral" data-action="switch-tab" data-tab="viral"
+      aria-label="바이럴 분석 리포트, 자세히 보기">
+      <span class="core-top">
+        <span class="core-icon" aria-hidden="true">📊</span>
+        <span class="core-label">바이럴 분석</span>
+        <span class="core-badge">${viral.report ? esc(viral.report.date || "") : "없음"}</span>
+      </span>
+      <span class="core-desc strong">${viral.report ? esc(String(viral.report.title || "").slice(0, 30)) : "퍼플렉시티가 08:30에 올립니다"}</span>
+      <span class="core-chips">
+        ${(viral.report && viral.report.keywords ? viral.report.keywords.slice(0, 3) : []).map((k) => `<span class="cc plain">#${esc(k)}</span>`).join("")}
+        ${pendingMetrics ? `<span class="cc pending">측정 전 ${pendingMetrics}</span>` : ""}
+      </span>
+    </button>
+
+    <button type="button" class="core-card core-events" data-action="switch-tab" data-tab="events"
+      aria-label="체험단·이벤트 현황, 자세히 보기">
+      <span class="core-top">
+        <span class="core-icon" aria-hidden="true">🎁</span>
+        <span class="core-label">체험단·이벤트</span>
+        <span class="core-badge">${ev.total}건</span>
+      </span>
+      <span class="core-chips">
+        <span class="cc wait">⏳ ${ev.counts.waiting}</span>
+        <span class="cc done">📨 ${ev.counts.applied}</span>
+        <span class="cc won">🎉 ${ev.counts.won}</span>
+      </span>
+      <span class="core-desc">데일리 루틴 ${activeRoutines}개 진행 · 심사 후 제출은 대표 확인</span>
+    </button>
+
+    <button type="button" class="core-card core-team" data-action="switch-tab" data-tab="team"
+      aria-label="팀 부하와 대화, 자세히 보기">
+      <span class="core-top">
+        <span class="core-icon" aria-hidden="true">👥</span>
+        <span class="core-label">팀 부하·대화</span>
+        <span class="core-badge ${overCount ? "hot" : "ok"}">${overCount ? `과부하 ${overCount}` : "균형"}</span>
+      </span>
+      <span class="core-desc strong">${busiest ? `${esc(busiest.a.name)} ${busiest.l.pct}%` : ""}${overCount ? " · 분산 제안 있음" : " · 고르게 분배됨"}</span>
+      <span class="core-chips">
+        <span class="cc plain">💬 오늘 ${conv.todayCount}</span>
+        <span class="cc plain">🔁 인수인계 ${conv.handoffCount}</span>
+      </span>
+    </button>
+
+    <span class="core-actions">
+      <button type="button" class="btn btn-ghost btn-sm" data-action="open-modal" data-modal="integration">🔗 AI 연동</button>
+      <button type="button" class="btn btn-primary btn-sm" data-action="open-modal" data-modal="invite-agent">+ 새 AI 초대</button>
+    </span>
+  `;
+}
+
 const TABS = [
-  { id: "floorplan", label: "전체 평면도", icon: "🗺️" },
-  { id: "chat", label: "사내 채팅방", icon: "💬" },
-  { id: "ceo", label: "대표실", icon: "👑" },
+  { id: "office", label: "출근 오피스", icon: "🏢" },
+  { id: "daily", label: "오늘 1·1·1", icon: "🎯" },
+  { id: "ceo", label: "내 차례", icon: "👑" },
+  { id: "viral", label: "바이럴 리포트", icon: "📊" },
+  { id: "events", label: "체험단·이벤트", icon: "🎁" },
+  { id: "team", label: "팀 부하·대화", icon: "👥" },
+  { id: "chat", label: "사내 채팅", icon: "💬" },
   { id: "contents", label: "콘텐츠팀", icon: "✍️" },
   { id: "design", label: "디자인팀", icon: "🎨" },
-  { id: "events", label: "이벤트·체험단", icon: "🎁" },
   { id: "finance", label: "재무·살림", icon: "💰" }
 ];
+
+/* 대표님이 결정할 것 = 승인 대기 업무 + 오늘 발행 대기 안건 */
+function ceoQueue() {
+  const tasks = tasksSorted().filter((t) => t.needsCeo && t.status !== "done");
+  const ds = dailyStats(state.daily);
+  const dailyReviews = ds.rows.filter((r) => r.status === "review");
+  return { tasks, dailyReviews, dailyKey: ds.key, total: tasks.length + dailyReviews.length };
+}
+
+const H = {
+  esc,
+  agentsSorted,
+  ceoCount: () => ceoQueue().total,
+  todayLabel: () => new Date().toLocaleDateString("ko-KR", { month: "long", day: "numeric", weekday: "short" }),
+  taskStatusLabel: (s) => (TASK_STATUS[s] || TASK_STATUS.todo).label,
+  avatar: (a) => avatarHtml({
+    color: a.color,
+    avatarText: a.avatarText || String(a.name || a.id || "?").slice(0, 1),
+    name: a.name
+  })
+};
+
+function agentNameOf(id) {
+  const a = getAgent(id);
+  return a ? (a.name || id) : id;
+}
 
 function renderTabs() {
   const nav = $("#tabs");
   if (!nav) return;
   const tasks = tasksSorted();
+  const ds = dailyStats(state.daily);
   const counts = {
-    ceo: tasks.filter((t) => t.needsCeo && t.status !== "done").length,
+    office: ds.done + ds.review,
+    daily: ds.review,
+    ceo: ceoQueue().total,
+    viral: viralLatest(state.viral).report ? 1 : 0,
+    team: agentsSorted().filter((a) => agentLoad(a, state.tasks, state.routines).level === "over").length,
     contents: tasks.filter(isContentTask).length,
     design: tasks.filter(isDesignTask).length,
     events: tasks.filter(isEventTask).length,
@@ -426,14 +573,18 @@ function renderView() {
 
   let html = "";
   switch (activeTab) {
+    case "office": html = viewOffice(state, H); break;
+    case "daily": html = viewDaily(state, H); break;
+    case "viral": html = viewViral(state, H); break;
+    case "team": html = viewTeam(state, H); break;
     case "floorplan": html = viewFloorplan(); break;
     case "chat": html = viewChat(); break;
     case "ceo": html = viewCeo(); break;
     case "contents": html = viewContents(); break;
     case "design": html = viewDesign(); break;
-    case "events": html = viewEvents(); break;
+    case "events": html = viewEventsV2(state, H); break;
     case "finance": html = viewFinance(); break;
-    default: html = viewFloorplan();
+    default: html = viewOffice(state, H);
   }
   view.innerHTML = html;
 
@@ -623,6 +774,33 @@ function viewCeo() {
   const tasks = tasksSorted();
   const agents = agentsSorted();
   const queue = tasks.filter((t) => t.needsCeo && t.status !== "done");
+  const cq = ceoQueue();
+  const decideHtml = cq.dailyReviews.length ? `
+    <section class="card section-card decide-card">
+      <div class="section-head">
+        <div>
+          <h2>🚀 오늘 발행 결정 <span class="queue-count">${cq.dailyReviews.length}</span></h2>
+          <p class="sub">팀이 완성본까지 만들었어요. 승인하면 발행, 보류하면 이유를 남겨 다음 판에 반영합니다.</p>
+        </div>
+        <div class="section-head-actions">
+          <button type="button" class="btn btn-ghost btn-sm" data-action="switch-tab" data-tab="daily">1·1·1 현황 보기</button>
+        </div>
+      </div>
+      <ul class="decide-list">
+        ${cq.dailyReviews.map((r) => `
+          <li class="decide-row">
+            <span class="decide-icon" aria-hidden="true">${r.icon}</span>
+            <span class="decide-body">
+              <b>${esc(r.label)} · ${esc(r.title || "")}</b>
+              <small>${esc(r.account || "")}${r.note ? ` · ${esc(r.note)}` : ""}</small>
+            </span>
+            <span class="decide-actions">
+              <button type="button" class="btn btn-mint btn-sm" data-action="daily-approve" data-channel="${esc(r.id)}">✅ 발행 승인</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-action="daily-hold" data-channel="${esc(r.id)}">⏸ 보류</button>
+            </span>
+          </li>`).join("")}
+      </ul>
+    </section>` : "";
   const approved = tasks
     .filter((t) => t.approvedAt)
     .sort((a, b) => (b.approvedAt || 0) - (a.approvedAt || 0))
@@ -676,10 +854,12 @@ function viewCeo() {
     : "";
 
   return `
+    ${decideHtml}
+
     <section class="card section-card">
       <div class="section-head">
         <div>
-          <h2>👑 내 차례 — 대표 승인·검토 대기 <span class="queue-count">${queue.length}</span></h2>
+          <h2>👑 내 차례 — 대표 승인·검토 대기 <span class="queue-count">${cq.total}</span></h2>
           <p class="sub">AI가 올린 초안을 확인하고 승인하거나 수정을 요청하세요.</p>
         </div>
       </div>
@@ -1057,6 +1237,7 @@ function renderAll() {
   captureViewDrafts();
   renderHeader();
   renderSummary();
+  renderCoreBar();
   renderTabs();
   renderView();
   applyViewDrafts();
@@ -1531,12 +1712,18 @@ function buildInviteModal() {
   return { title: "🤖 새 AI 초대", body };
 }
 
-function buildNewTaskModal() {
-  const defaultDept = STUDIO_ROOMS[activeTab] ? activeTab : "contents";
+function buildNewTaskModal(ctx = {}) {
+  const ctxAgent = ctx && ctx.agentId && state.agents[ctx.agentId]
+    ? { id: ctx.agentId, ...state.agents[ctx.agentId] }
+    : null;
+  const defaultDept = ctxAgent
+    ? (STUDIO_ROOMS[ctxAgent.room] ? ctxAgent.room : "contents")
+    : (STUDIO_ROOMS[activeTab] ? activeTab : "contents");
   const deptOptions = optionsHtml(ROOM_ORDER.map((r) => [r, STUDIO_ROOMS[r].name]), defaultDept);
   const defaultCat = DESIGN_CATEGORIES[0] && defaultDept === "design" ? DESIGN_CATEGORIES[0] : "블로그 초안";
   const catOptions = optionsHtml(ALL_CATEGORIES.map((c) => [c, c]), defaultCat);
-  const defaultAgent = defaultDept === "design" ? "canva" : defaultDept === "finance" ? "claude" : defaultDept === "ceo" ? "pickle" : "muse";
+  const fallbackAgent = defaultDept === "design" ? "canva" : defaultDept === "finance" ? "claude" : defaultDept === "ceo" ? "pickle" : "muse";
+  const defaultAgent = ctxAgent ? ctxAgent.id : fallbackAgent;
   const statusOptions = optionsHtml(TASK_STATUS_CYCLE.map((k) => [k, TASK_STATUS[k].label]), "todo");
   const body = `
     <form data-form="new-task" class="form-grid" autocomplete="off">
@@ -1678,13 +1865,47 @@ function buildRevisionModal(ctx) {
   return { title: "✏️ 수정 요청", body };
 }
 
+function buildAgentModal(ctx) {
+  const a = getAgent(ctx.id);
+  if (!a) return { title: "AI 정보", body: `<div class="empty">AI를 찾을 수 없어요.</div>` };
+  return { title: `${a.name || a.id} — 업무·대화·부하`, body: agentDetailHtml(a, state, H) };
+}
+
+function buildTaskModal(ctx) {
+  const t = state.tasks && state.tasks[ctx.id];
+  if (!t) return { title: "업무", body: `<div class="empty">업무를 찾을 수 없어요.</div>` };
+  const info = assigneeInfo(t);
+  return {
+    title: "📄 최종본",
+    body: `
+      <div class="task-modal">
+        <div class="task-badges">
+          <span class="chip">${esc(t.category || "업무")}</span>
+          <span class="chip chip-${esc(t.status || "todo")}">${esc((TASK_STATUS[t.status] || TASK_STATUS.todo).label)}</span>
+          ${t.needsCeo && t.status !== "done" ? `<span class="chip chip-ceo">👑 대표 확인 대기</span>` : ""}
+        </div>
+        <h3 class="task-modal-title">${esc(t.title || "(제목 없음)")}</h3>
+        ${t.summary ? `<p class="task-modal-summary">${esc(t.summary)}</p>` : ""}
+        <div class="task-meta"><span class="assignee-inline">${avatarHtml(info)}${esc(info.name)}</span><span>${esc(fmtDate(t.createdAt))} 등록</span></div>
+        <pre class="code-block task-modal-body">${esc(t.content || "(내용 없음)")}</pre>
+        <div class="ad-actions">
+          ${t.needsCeo && t.status !== "done" ? `<button type="button" class="btn btn-mint btn-sm" data-action="approve-task" data-id="${esc(ctx.id)}">✅ 승인</button>
+          <button type="button" class="btn btn-pink btn-sm" data-action="revise-task" data-id="${esc(ctx.id)}">✏️ 수정 요청</button>` : ""}
+          <button type="button" class="btn btn-ghost btn-sm" data-action="close-modal">닫기</button>
+        </div>
+      </div>`
+  };
+}
+
 const MODAL_BUILDERS = {
   integration: buildIntegrationModal,
   "invite-agent": buildInviteModal,
   "new-task": buildNewTaskModal,
   "new-event": buildNewEventModal,
   "new-memo": buildNewMemoModal,
-  revision: buildRevisionModal
+  revision: buildRevisionModal,
+  agent: buildAgentModal,
+  task: buildTaskModal
 };
 
 function openModal(name, ctx = {}) {
@@ -1922,6 +2143,108 @@ document.addEventListener("click", (e) => {
       const task = state.tasks && state.tasks[id];
       if (!task) break;
       openModal("revision", { id });
+      break;
+    }
+
+    case "open-agent": {
+      if (!state.agents || !state.agents[id]) break;
+      openModal("agent", { id });
+      break;
+    }
+
+    case "assign-to-agent": {
+      closeModal();
+      openModal("new-task", { agentId: id });
+      break;
+    }
+
+    case "open-task": {
+      if (!state.tasks || !state.tasks[id]) break;
+      openModal("task", { id });
+      break;
+    }
+
+    case "daily-approve": {
+      const ch = target.dataset.channel;
+      const ds = dailyStats(state.daily);
+      const row = ds.rows.find((r) => r.id === ch);
+      if (!row) break;
+      const meta = metaInfo();
+      runAction(async () => {
+        await updateDaily(`${ds.key}/channels/${ch}`, {
+          status: "approved", approvedAt: Date.now(), approvedBy: meta.ceo
+        });
+        await addMessage({
+          senderId: "ceo", senderName: meta.ceo, senderTag: "대표", avatarText: "대",
+          text: `[발행 승인] ${row.label} — ${row.title || "오늘 안건"}. 발행 진행하고 결과 링크 남겨 주세요.`,
+          room: CHAT_ROOM, toId: row.ownerId || "pickle", toName: agentNameOf(row.ownerId || "pickle"), kind: "handoff"
+        });
+        toast(`${row.label} 발행을 승인했어요 ✅`);
+      }, "승인하지 못했어요");
+      break;
+    }
+
+    case "daily-hold": {
+      const ch = target.dataset.channel;
+      const ds = dailyStats(state.daily);
+      const row = ds.rows.find((r) => r.id === ch);
+      if (!row) break;
+      const note = window.prompt(`${row.label} — 보류 이유를 적어 주세요. (AI가 다음 판에 반영합니다)`, "");
+      if (note === null) break;
+      const meta = metaInfo();
+      runAction(async () => {
+        await updateDaily(`${ds.key}/channels/${ch}`, {
+          status: "hold", holdNote: note || "대표 보류", holdAt: Date.now()
+        });
+        await addMessage({
+          senderId: "ceo", senderName: meta.ceo, senderTag: "대표", avatarText: "대",
+          text: `[보류] ${row.label} — ${note || "대표 보류"}`,
+          room: CHAT_ROOM, toId: row.ownerId || "pickle", toName: agentNameOf(row.ownerId || "pickle"), kind: "handoff"
+        });
+        toast(`${row.label} 안건을 보류했어요`);
+      }, "보류하지 못했어요");
+      break;
+    }
+
+    case "daily-request": {
+      const ch = target.dataset.channel;
+      const ds = dailyStats(state.daily);
+      const row = ds.rows.find((r) => r.id === ch);
+      if (!row) break;
+      const owner = row.ownerId || "muse";
+      const meta = metaInfo();
+      runAction(async () => {
+        await updateDaily(`${ds.key}/channels/${ch}`, { status: "drafting", requestAt: Date.now() });
+        await addMessage({
+          senderId: "ceo", senderName: meta.ceo, senderTag: "대표", avatarText: "대",
+          text: `[오늘의 1·1·1] ${row.label} 편 시작해 주세요 — 바이럴 리포트 근거로 만들고, 완성본만 대표실에 올려 주세요.`,
+          room: CHAT_ROOM, toId: owner, toName: agentNameOf(owner), kind: "handoff"
+        });
+        toast(`${row.label} 제작을 시작했어요 ▶`);
+      }, "요청하지 못했어요");
+      break;
+    }
+
+    case "reassign-task": {
+      const task = state.tasks && state.tasks[id];
+      const to = target.dataset.to;
+      const agent = getAgent(to);
+      if (!task || !agent) break;
+      const meta = metaInfo();
+      runAction(async () => {
+        await updateTask(id, {
+          assigneeId: to,
+          assigneeName: agent.name || to,
+          reassignedFrom: task.assigneeId || "",
+          reassignedAt: Date.now()
+        });
+        await addMessage({
+          senderId: "pickle", senderName: "마치마케", senderTag: "피클", avatarText: "마",
+          text: `[부하 분산] '${task.title || "업무"}' → ${agent.name || to}에게 옮겼습니다. ${agentNameOf(task.assigneeId)}는 자기 본질 업무에 집중해 주세요.`,
+          room: CHAT_ROOM, toId: to, toName: agent.name || to, kind: "handoff"
+        });
+        toast(`'${task.title || "업무"}' → ${agent.name || to}에게 옮겼어요 ⚖️`);
+      }, "옮기지 못했어요");
       break;
     }
 
@@ -2177,6 +2500,10 @@ subscribeStudio(
     state.messages = data.messages || {};
     state.tasks = data.tasks || {};
     state.memos = data.memos || {};
+    state.daily = data.daily || {};
+    state.viral = data.viral || {};
+    state.routines = data.routines || {};
+    state.accounts = data.accounts || {};
     state.loaded = true;
     state.error = null;
     renderAll();

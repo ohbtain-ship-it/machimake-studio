@@ -67,6 +67,12 @@ export async function deleteTask(id) {
   await remove(path(`tasks/${id}`));
 }
 
+/* ----------------------------- daily ------------------------------ */
+/** key 는 'YYYY-MM-DD' 또는 'YYYY-MM-DD/channels/blog' 처럼 하위 경로도 된다 */
+export async function updateDaily(key, patch) {
+  await update(path(`daily/${key}`), patch);
+}
+
 /* ----------------------------- memos ------------------------------ */
 export async function addMemo(memo) {
   const newRef = push(path("memos"));
