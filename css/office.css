@@ -436,14 +436,14 @@
 
 .handoff-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .hf-row {
-  display: grid; grid-template-columns: 44px auto 16px auto minmax(0, 1fr);
+  display: grid; grid-template-columns: 56px auto 16px auto minmax(0, 1fr);
   align-items: center; gap: 6px;
   font-size: 11.5px;
   background: rgba(255, 255, 255, 0.8);
   border: 1px solid var(--line);
   border-radius: 11px; padding: 7px 10px;
 }
-.hf-time { color: var(--muted); font-size: 10.5px; font-weight: 700; }
+.hf-time { color: var(--muted); font-size: 10.5px; font-weight: 700; white-space: nowrap; }
 .hf-from { font-weight: 800; color: #6b55b8; }
 .hf-arrow { color: var(--muted); text-align: center; }
 .hf-to { font-weight: 800; color: #23826e; }

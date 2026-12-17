@@ -2,7 +2,7 @@
 // Machimake Studio — 오늘의 1·1·1 / 바이럴 리포트 / 팀 부하·대화 / 체험단·이벤트
 // =========================================================
 
-import { STUDIO_ROOMS } from "./config.js?v=4";
+import { STUDIO_ROOMS } from "./config.js?v=5";
 import {
   agentLoad,
   agentsBySlack,
@@ -15,7 +15,7 @@ import {
   CHANNEL_STATUS,
   fmtClock,
   isTodayTs
-} from "./metrics.js?v=4";
+} from "./metrics.js?v=5";
 
 const EVENT_STATUS_LABEL = {
   waiting: { label: "응모 대기", icon: "⏳" },
@@ -270,7 +270,7 @@ export function viewTeam(S, H) {
       <li class="suggest-row">
         <div class="suggest-body">
           <b>${esc(p.from.name)} ${p.pct}% · 여유 ${esc(p.to.name)} ${p.targetPct}%</b>
-          <p>역할이 다른 업무라 옮기지 않습니다. 새로 들어오는 서칭·정리 요청을 ${esc(p.to.name)}이 먼저 맡습니다.</p>
+          <p>역할이 다른 업무라 옮기지 않습니다. 새로 들어오는 서칭·정리 요청을 여유 AI(${esc(p.to.name)} ${p.targetPct}%)가 먼저 맡습니다.</p>
         </div>
         <button type="button" class="btn btn-ghost btn-sm" data-action="errand-dispatch" data-to="${esc(p.to.id)}">여유 AI에 알리기</button>
       </li>`).join("")}`

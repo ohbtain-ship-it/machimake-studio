@@ -15,10 +15,10 @@ import {
   updateDaily,
   saveAgent,
   updateAgent
-} from "./store.js?v=4";
+} from "./store.js?v=5";
 
-import { viewOffice, agentDetailHtml } from "./office.js?v=4";
-import { viewDaily, viewViral, viewTeam, viewEventsV2 } from "./views-daily.js?v=4";
+import { viewOffice, agentDetailHtml } from "./office.js?v=5";
+import { viewDaily, viewViral, viewTeam, viewEventsV2 } from "./views-daily.js?v=5";
 import {
   dailyStats,
   viralLatest,
@@ -28,7 +28,7 @@ import {
   agentsBySlack,
   CHANNEL_STATUS,
   isTodayTs
-} from "./metrics.js?v=4";
+} from "./metrics.js?v=5";
 
 import {
   DB_URL,
@@ -51,7 +51,7 @@ import {
   EVENT_STATUS,
   EVENT_STATUS_CYCLE,
   STATIC_AGENTS
-} from "./config.js?v=4";
+} from "./config.js?v=5";
 
 /* =========================================================
    State
@@ -2255,7 +2255,7 @@ document.addEventListener("click", (e) => {
       runAction(async () => {
         await addMessage({
           senderId: "pickle", senderName: "마치마케", senderTag: "피클", avatarText: "마",
-          text: `[부하 분산] 새로 들어오는 가벼운 서칭·정리 요청은 ${agent.name || to}이 먼저 맡습니다. 다른 팀은 본질 업무에 집중해 주세요.`,
+          text: `[부하 분산] 새로 들어오는 가벼운 서칭·정리 요청은 ${agent.name || to} 쪽으로 먼저 보냅니다. 다른 팀은 본질 업무에 집중해 주세요.`,
           room: CHAT_ROOM, toId: to, toName: agent.name || to, kind: "handoff"
         });
         toast(`${agent.name || to}에게 서칭 대행을 알렸어요 🔎`);
