@@ -1,14 +1,38 @@
 // =========================================================
-// Machimake Studio — 출근 캐릭터 (커스텀 SVG)
-// 각 AI가 자기 책상에 앉아 일하는 모습. 표정·소품·색은 에이전트마다 다르다.
+// Machimake Studio v3 — 찹쌀떡 캐릭터 (치이카와 스타일 오마주)
+// 둥글둥글·말랑말랑한 6인. 표정·귀·소품으로 누군지 알아본다.
 // =========================================================
 
 const SPEC = {
-  pickle: { ears: "cat", hat: "headset", glasses: true, prop: "clipboard", face: "focus" },
-  muse: { ears: "bear", hat: "beret", glasses: false, prop: "notebook", face: "smile" },
-  perplexity: { ears: "round", hat: "antenna", glasses: false, prop: "magnifier", face: "curious" },
-  canva: { ears: "cat", hat: "cap", glasses: false, prop: "palette", face: "happy" },
-  claude: { ears: "round", hat: "none", glasses: false, prop: "calculator", face: "calm" }
+  pickle: {
+    body: "#fffdfd", ink: "#d6c6f2", ear: "round", inner: "#ffcfe2",
+    blush: "#ffb4cf", accent: "#b79cff", prop: "clipboard", cap: null
+  },
+  muse: {
+    body: "#fdfeff", cap: "#bcdcff", ink: "#c6adcf", ear: "cat", inner: "#ffcfe2",
+    blush: "#ffb4cf", accent: "#7fb2e8", prop: "notebook"
+  },
+  chatgpt: {
+    body: "#fff4d0", ink: "#e0bd7c", ear: "long", inner: "#ffc6d7",
+    blush: "#ffb8cc", accent: "#e9b949", prop: "pen"
+  },
+  perplexity: {
+    body: "#f2e9ff", ink: "#bca5e8", ear: "fluff", inner: "#e5d4ff",
+    blush: "#ffc2da", accent: "#20b8cd", prop: "magnifier"
+  },
+  canva: {
+    body: "#fbe3c9", ink: "#dfb896", ear: "round", inner: "#ffd2b6",
+    blush: "#ffb09a", accent: "#ffc07a", prop: "brush", hat: "beret"
+  },
+  claude: {
+    body: "#e6cdb2", ink: "#b08f6f", ear: "raccoon", inner: "#fdf2e6",
+    blush: "#f3b0a4", accent: "#7fd6c2", prop: "memo", cape: true
+  }
+};
+
+const FALLBACK = {
+  body: "#fff7fb", ink: "#d9c8ee", ear: "round", inner: "#ffd6e6",
+  blush: "#ffb9d2", accent: "#b79cff", prop: "notebook"
 };
 
 function hexToRgb(hex) {
@@ -25,252 +49,248 @@ function mix(hex, amount) {
   return `rgb(${f(r)},${f(g)},${f(b)})`;
 }
 
-/** color 를 black 쪽으로 amount 만큼 */
-function shade(hex, amount) {
-  const { r, g, b } = hexToRgb(hex);
-  const f = (v) => Math.round(v * (1 - amount));
-  return `rgb(${f(r)},${f(g)},${f(b)})`;
+function moodOf(agent) {
+  const st = agent && agent.status;
+  if (st === "working") return "work";
+  if (st === "done") return "happy";
+  return "rest";
 }
 
-function earsMarkup(kind, color, dark) {
+/* ------------------------------ 귀 ------------------------------ */
+function earsMarkup(kind, s) {
+  const { body, ink, inner } = s;
+  const line = `fill="${body}" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round"`;
   if (kind === "cat") {
     return `
-      <path d="M92 56 L96 38 L110 50 Z" fill="${color}" stroke="${dark}" stroke-width="1.6" stroke-linejoin="round"/>
-      <path d="M144 56 L140 38 L126 50 Z" fill="${color}" stroke="${dark}" stroke-width="1.6" stroke-linejoin="round"/>
-      <path d="M95 52 L97 43 L104 49 Z" fill="#ffc9dd" opacity=".75"/>
-      <path d="M141 52 L139 43 L132 49 Z" fill="#ffc9dd" opacity=".75"/>`;
+      <path d="M44 35 Q38 11 58 22 Z" ${line}/>
+      <path d="M88 35 Q94 11 74 22 Z" ${line}/>
+      <path d="M47.5 30 Q44.5 18.5 55 24 Z" fill="${inner}"/>
+      <path d="M84.5 30 Q87.5 18.5 77 24 Z" fill="${inner}"/>`;
   }
-  if (kind === "bear") {
+  if (kind === "long") {
     return `
-      <circle cx="94" cy="52" r="10" fill="${color}" stroke="${dark}" stroke-width="1.6"/>
-      <circle cx="142" cy="52" r="10" fill="${color}" stroke="${dark}" stroke-width="1.6"/>
-      <circle cx="94" cy="52" r="4.6" fill="#ffc9dd" opacity=".8"/>
-      <circle cx="142" cy="52" r="4.6" fill="#ffc9dd" opacity=".8"/>`;
+      <ellipse cx="53" cy="15" rx="7.4" ry="16" ${line}/>
+      <ellipse cx="79" cy="15" rx="7.4" ry="16" ${line}/>
+      <ellipse cx="53.4" cy="15.5" rx="3.9" ry="10.5" fill="${inner}"/>
+      <ellipse cx="78.6" cy="15.5" rx="3.9" ry="10.5" fill="${inner}"/>`;
+  }
+  if (kind === "fluff") {
+    return `
+      <g fill="${body}" stroke="${ink}" stroke-width="2">
+        <circle cx="43" cy="24" r="10.5"/>
+        <circle cx="33" cy="31" r="6"/>
+        <circle cx="52" cy="32" r="6.2"/>
+        <circle cx="89" cy="24" r="10.5"/>
+        <circle cx="99" cy="31" r="6"/>
+        <circle cx="80" cy="32" r="6.2"/>
+      </g>
+      <circle cx="43" cy="25" r="4.6" fill="${inner}"/>
+      <circle cx="89" cy="25" r="4.6" fill="${inner}"/>`;
+  }
+  if (kind === "raccoon") {
+    return `
+      <circle cx="45" cy="25" r="8.4" ${line}/>
+      <circle cx="87" cy="25" r="8.4" ${line}/>
+      <circle cx="45" cy="25.5" r="4" fill="${inner}"/>
+      <circle cx="87" cy="25.5" r="4" fill="${inner}"/>`;
   }
   return `
-    <circle cx="96" cy="56" r="7" fill="${mixFrom(color, 0.25)}" stroke="${dark}" stroke-width="1.4"/>
-    <circle cx="140" cy="56" r="7" fill="${mixFrom(color, 0.25)}" stroke="${dark}" stroke-width="1.4"/>`;
+    <circle cx="45" cy="26" r="8.2" ${line}/>
+    <circle cx="87" cy="26" r="8.2" ${line}/>
+    <circle cx="45" cy="26.5" r="4.1" fill="${inner}"/>
+    <circle cx="87" cy="26.5" r="4.1" fill="${inner}"/>`;
 }
 
-function mixFrom(color, amount) {
-  return mix(color, amount);
-}
-
-function hatMarkup(kind, color, dark) {
-  switch (kind) {
-    case "headset":
-      return `
-        <path d="M88 62 A30 30 0 0 1 148 62" fill="none" stroke="${dark}" stroke-width="3.4" stroke-linecap="round"/>
-        <rect x="82" y="58" width="8" height="15" rx="4" fill="${dark}"/>
-        <rect x="146" y="58" width="8" height="15" rx="4" fill="${dark}"/>
-        <path d="M150 70 q10 8 2 14" fill="none" stroke="${dark}" stroke-width="2.6" stroke-linecap="round"/>
-        <circle cx="152" cy="86" r="3" fill="${dark}"/>`;
-    case "beret":
-      return `
-        <path d="M90 52 q30 -22 58 -2 q-6 8 -22 9 q-22 2 -36 -7 Z" fill="${dark}" opacity=".92"/>
-        <circle cx="119" cy="38" r="4" fill="${mix(color, 0.5)}"/>
-        <path d="M92 52 q28 -12 54 -2" fill="none" stroke="${mix(color, 0.4)}" stroke-width="2"/>`;
-    case "antenna":
-      return `
-        <path d="M118 48 q0 -12 0 -16" fill="none" stroke="${dark}" stroke-width="3" stroke-linecap="round"/>
-        <circle cx="118" cy="29" r="5.5" fill="${color}" stroke="${dark}" stroke-width="1.6"/>
-        <circle cx="118" cy="29" r="9" fill="${color}" opacity=".28"/>`;
-    case "cap":
-      return `
-        <path d="M90 54 q28 -24 58 -4 l2 6 q-30 -10 -60 -2 Z" fill="${dark}"/>
-        <path d="M90 54 q-12 2 -14 9 q12 4 20 -3 Z" fill="${shade(color, 0.25)}"/>
-        <circle cx="119" cy="36" r="3.4" fill="${mix(color, 0.55)}"/>`;
-    default:
-      return "";
+/* ------------------------------ 눈 · 입 ------------------------------ */
+function eyesMarkup(mood) {
+  if (mood === "happy") {
+    return `
+      <path d="M49.5 48.5 q6 -7 12 0" fill="none" stroke="#3b3350" stroke-width="2.7" stroke-linecap="round"/>
+      <path d="M70.5 48.5 q6 -7 12 0" fill="none" stroke="#3b3350" stroke-width="2.7" stroke-linecap="round"/>`;
   }
-}
-
-function propMarkup(kind, color, dark) {
-  switch (kind) {
-    case "clipboard":
-      return `
-        <rect x="136" y="98" width="17" height="21" rx="3" fill="#fff" stroke="${dark}" stroke-width="1.2"/>
-        <rect x="140" y="95" width="9" height="4" rx="2" fill="${dark}"/>
-        <line x1="139" y1="105" x2="150" y2="105" stroke="${mix(color, 0.2)}" stroke-width="1.6"/>
-        <line x1="139" y1="109" x2="150" y2="109" stroke="${mix(color, 0.2)}" stroke-width="1.6"/>
-        <line x1="139" y1="113" x2="146" y2="113" stroke="${mix(color, 0.2)}" stroke-width="1.6"/>`;
-    case "notebook":
-      return `
-        <rect x="135" y="99" width="19" height="20" rx="3" fill="${mix(color, 0.35)}" stroke="${dark}" stroke-width="1.2"/>
-        <line x1="140" y1="99" x2="140" y2="119" stroke="${dark}" stroke-width="1.6"/>
-        <line x1="144" y1="106" x2="150" y2="106" stroke="#fff" stroke-width="1.4"/>
-        <line x1="144" y1="110" x2="150" y2="110" stroke="#fff" stroke-width="1.4"/>
-        <line x1="144" y1="114" x2="148" y2="114" stroke="#fff" stroke-width="1.4"/>`;
-    case "magnifier":
-      return `
-        <circle cx="144" cy="107" r="7.5" fill="#e9fbff" stroke="${dark}" stroke-width="2"/>
-        <line x1="149" y1="113" x2="155" y2="119" stroke="${dark}" stroke-width="2.6" stroke-linecap="round"/>
-        <circle cx="142" cy="105" r="2" fill="#fff" opacity=".9"/>`;
-    case "palette":
-      return `
-        <ellipse cx="145" cy="110" rx="11" ry="8" fill="${mix(color, 0.55)}" stroke="${dark}" stroke-width="1.3"/>
-        <circle cx="141" cy="107" r="2" fill="#ff8fb1"/>
-        <circle cx="147" cy="106" r="2" fill="#8fd3ff"/>
-        <circle cx="149" cy="112" r="2" fill="#ffd27a"/>
-        <circle cx="142" cy="113" r="2" fill="#a8e6a1"/>
-        <rect x="152" y="96" width="2.6" height="16" rx="1.3" fill="${dark}" transform="rotate(18 153 104)"/>`;
-    case "calculator":
-      return `
-        <rect x="136" y="98" width="18" height="21" rx="3" fill="#fff" stroke="${dark}" stroke-width="1.3"/>
-        <rect x="139" y="101" width="12" height="5" rx="1.6" fill="${mix(color, 0.45)}"/>
-        <circle cx="141" cy="110" r="1.6" fill="${dark}" opacity=".6"/>
-        <circle cx="145" cy="110" r="1.6" fill="${dark}" opacity=".6"/>
-        <circle cx="149" cy="110" r="1.6" fill="${dark}" opacity=".6"/>
-        <circle cx="141" cy="114" r="1.6" fill="${dark}" opacity=".6"/>
-        <circle cx="145" cy="114" r="1.6" fill="${dark}" opacity=".6"/>
-        <circle cx="149" cy="114" r="1.6" fill="${dark}" opacity=".6"/>`;
-    default:
-      return "";
+  if (mood === "rest") {
+    return `
+      <path d="M50 47.5 q5.5 5 11 0" fill="none" stroke="#3b3350" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M71 47.5 q5.5 5 11 0" fill="none" stroke="#3b3350" stroke-width="2.6" stroke-linecap="round"/>`;
   }
+  return `
+    <ellipse cx="55.5" cy="47.5" rx="5.9" ry="7" fill="#3b3350"/>
+    <ellipse cx="76.5" cy="47.5" rx="5.9" ry="7" fill="#3b3350"/>
+    <circle cx="53.8" cy="44.6" r="2.3" fill="#fff"/>
+    <circle cx="74.8" cy="44.6" r="2.3" fill="#fff"/>
+    <circle cx="57.4" cy="50.2" r="1.2" fill="#fff" opacity=".92"/>
+    <circle cx="78.4" cy="50.2" r="1.2" fill="#fff" opacity=".92"/>`;
 }
 
-function mouthMarkup(face) {
-  switch (face) {
-    case "smile":
-      return `<path d="M112 80 q6 6 12 0" fill="none" stroke="#5b4d78" stroke-width="2" stroke-linecap="round"/>`;
-    case "happy":
-      return `<path d="M111 79 q7 8 14 0" fill="none" stroke="#5b4d78" stroke-width="2.2" stroke-linecap="round"/>
-              <path d="M111 79 q7 8 14 0 q-7 3 -14 0 Z" fill="#ff9fb8" opacity=".55"/>`;
-    case "curious":
-      return `<circle cx="118" cy="81" r="2.6" fill="none" stroke="#5b4d78" stroke-width="1.8"/>`;
-    case "calm":
-      return `<path d="M113 81 h10" stroke="#5b4d78" stroke-width="2" stroke-linecap="round"/>`;
-    default:
-      return `<path d="M112 80 q6 4 12 0" fill="none" stroke="#5b4d78" stroke-width="2" stroke-linecap="round"/>`;
+function mouthMarkup(mood, s) {
+  const ink = "#6b5b74";
+  if (mood === "happy") {
+    return `<path d="M62 56.5 q4 4.4 8 0" fill="none" stroke="${ink}" stroke-width="2.1" stroke-linecap="round"/>
+            <path d="M62 56.5 q4 4.4 8 0 q-4 2.2 -8 0 Z" fill="${s.blush}" opacity=".5"/>`;
   }
+  if (mood === "rest") {
+    return `<path d="M63.5 57 q2.5 1.6 5 0" fill="none" stroke="${ink}" stroke-width="1.9" stroke-linecap="round"/>`;
+  }
+  return `<path d="M61 55.6 q2.5 3.4 5 0 q2.5 3.4 5 0" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round"/>`;
 }
 
+/* ------------------------------ 모자 · 소품 ------------------------------ */
+function hatMarkup(kind, s) {
+  if (kind !== "beret") return "";
+  return `
+    <path d="M42 30 q10 -16 24 -16 q14 0 24 16 q-12 -6 -24 -6 q-12 0 -24 6 Z" fill="#8f5ad6" opacity=".92"/>
+    <circle cx="66" cy="12.5" r="3.2" fill="#ffd9ec"/>
+    <path d="M42 30 q24 -9 48 0" fill="none" stroke="#6f3fb0" stroke-width="1.8"/>`;
+}
+
+function propMarkup(kind, s) {
+  const ink = s.ink;
+  if (kind === "clipboard") {
+    return `
+      <rect x="100" y="68" width="18" height="15" rx="2.6" fill="#fff" stroke="${ink}" stroke-width="1.4"/>
+      <rect x="105" y="66" width="8" height="3.4" rx="1.7" fill="${s.accent}" opacity=".8"/>
+      <line x1="103" y1="73" x2="115" y2="73" stroke="${ink}" stroke-width="1.3" opacity=".8"/>
+      <line x1="103" y1="76.5" x2="115" y2="76.5" stroke="${ink}" stroke-width="1.3" opacity=".55"/>
+      <line x1="103" y1="80" x2="111" y2="80" stroke="${ink}" stroke-width="1.3" opacity=".55"/>`;
+  }
+  if (kind === "notebook") {
+    return `
+      <rect x="99" y="69" width="21" height="14" rx="2.6" fill="${mix(s.accent, 0.7)}" stroke="${ink}" stroke-width="1.4"/>
+      <line x1="105" y1="69" x2="105" y2="83" stroke="${ink}" stroke-width="1.6"/>
+      <line x1="109" y1="73.5" x2="117" y2="73.5" stroke="#fff" stroke-width="1.3"/>
+      <line x1="109" y1="77" x2="117" y2="77" stroke="#fff" stroke-width="1.3"/>
+      <line x1="109" y1="80.5" x2="114" y2="80.5" stroke="#fff" stroke-width="1.3"/>`;
+  }
+  if (kind === "pen") {
+    return `
+      <rect x="100" y="66" width="2.6" height="16" rx="1.3" fill="${mix(s.accent, 0.25)}" stroke="${ink}" stroke-width="1" transform="rotate(16 101 74)"/>
+      <path d="M99.5 82.5 l2.8 -3 l1.2 3.4 Z" fill="#5b4d78" transform="rotate(16 101 81)"/>
+      <rect x="110" y="72" width="12" height="11" rx="2.2" fill="#fff" stroke="${ink}" stroke-width="1.2"/>
+      <line x1="112.5" y1="76" x2="119.5" y2="76" stroke="${ink}" stroke-width="1.2" opacity=".65"/>
+      <line x1="112.5" y1="79.5" x2="117" y2="79.5" stroke="${ink}" stroke-width="1.2" opacity=".45"/>`;
+  }
+  if (kind === "magnifier") {
+    return `
+      <circle cx="108" cy="75" r="6.6" fill="#eafbff" stroke="${ink}" stroke-width="2"/>
+      <line x1="113" y1="80" x2="118.5" y2="84" stroke="${ink}" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="106" cy="73" r="1.9" fill="#fff"/>`;
+  }
+  if (kind === "brush") {
+    return `
+      <rect x="104" y="66" width="2.8" height="12" rx="1.4" fill="${mix(s.accent, 0.2)}" stroke="${ink}" stroke-width="1" transform="rotate(-16 105 72)"/>
+      <path d="M101.5 78.5 q4 4 6 -0.5 q-2.4 5 -6 0.5 Z" fill="#ff9fbe" stroke="${ink}" stroke-width="1"/>
+      <circle cx="115" cy="77" r="4.2" fill="#fff" stroke="${ink}" stroke-width="1.3"/>
+      <circle cx="113.6" cy="75.6" r="1" fill="#ff8fb1"/>
+      <circle cx="116.4" cy="78.2" r="1" fill="#8fd3ff"/>`;
+  }
+  if (kind === "memo") {
+    return `
+      <rect x="99" y="68" width="20" height="15" rx="2.4" fill="#fffdf8" stroke="${ink}" stroke-width="1.4"/>
+      <line x1="102.5" y1="72.5" x2="115.5" y2="72.5" stroke="${ink}" stroke-width="1.2" opacity=".7"/>
+      <line x1="102.5" y1="76" x2="115.5" y2="76" stroke="${ink}" stroke-width="1.2" opacity=".5"/>
+      <line x1="102.5" y1="79.5" x2="110" y2="79.5" stroke="${ink}" stroke-width="1.2" opacity=".5"/>`;
+  }
+  return "";
+}
+
+/* ------------------------------ 캐릭터 본체 ------------------------------ */
 /**
- * 책상에 앉은 캐릭터 한 명을 SVG 로 그린다.
- * @param {object} agent  {id,name,color,status}
- * @param {object} opts   {roomColor, label}
+ * 책상 앞에 앉은 찹쌀떡 캐릭터 한 명.
+ * @param {object} agent {id,name,color,status}
+ * @param {object} opts  {roomColor, compact}
  */
-export function deskSvg(agent, opts = {}) {
-  const id = String(agent && agent.id || "ai");
-  const spec = SPEC[id] || { ears: "round", hat: "none", glasses: false, prop: "notebook", face: "smile" };
-  const color = (agent && agent.color) || "#b79cff";
-  const dark = shade(color, 0.32);
-  const bodyColor = mix(color, 0.55);
-  const skin = "#fff7f3";
+export function characterSvg(agent, opts = {}) {
+  const id = String((agent && agent.id) || "ai");
+  const s = { ...FALLBACK, ...(SPEC[id] || {}) };
+  const mood = moodOf(agent);
   const roomTint = opts.roomColor || "#c9b6ff";
-  const working = (agent && agent.status) === "working";
-  const uid = `d${id}`;
+  const uid = `c${id.replace(/[^a-z0-9]/gi, "")}`;
 
   return `
-  <svg class="ch-svg ${working ? "is-working" : ""}" viewBox="0 0 200 172" role="presentation" aria-hidden="true">
+  <svg class="ch-svg mood-${mood}" viewBox="0 0 132 118" role="presentation" aria-hidden="true">
     <defs>
-      <linearGradient id="wall-${uid}" x1="0" y1="0" x2="0" y2="1">
+      <linearGradient id="bg-${uid}" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stop-color="${mix(roomTint, 0.86)}"/>
-        <stop offset="100%" stop-color="${mix(roomTint, 0.94)}"/>
-      </linearGradient>
-      <linearGradient id="desk-${uid}" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#fbf6ff"/>
-        <stop offset="100%" stop-color="#e8d9fb"/>
+        <stop offset="100%" stop-color="${mix(roomTint, 0.95)}"/>
       </linearGradient>
     </defs>
 
-    <!-- 벽 + 바닥 -->
-    <rect x="3" y="3" width="194" height="130" rx="16" fill="url(#wall-${uid})"/>
-    <rect x="3" y="130" width="194" height="53" rx="16" fill="${mix(roomTint, 0.8)}"/>
-    <rect x="3" y="128" width="194" height="8" fill="${mix(roomTint, 0.72)}" opacity=".55"/>
+    <rect x="0.5" y="0.5" width="131" height="117" rx="17" fill="url(#bg-${uid})" stroke="${mix(roomTint, 0.66)}" stroke-width="1"/>
+    <path d="M0.5 84 h131 v16 a17 17 0 0 1 -17 17 h-97 a17 17 0 0 1 -17 -17 Z" fill="${mix(roomTint, 0.76)}"/>
 
-    <!-- 창문 -->
-    <rect x="132" y="16" width="50" height="34" rx="7" fill="#e3f6ff" stroke="#fff" stroke-width="2.5"/>
-    <line x1="157" y1="16" x2="157" y2="50" stroke="#fff" stroke-width="2.5"/>
-    <line x1="132" y1="33" x2="182" y2="33" stroke="#fff" stroke-width="2.5"/>
-    <circle cx="147" cy="24" r="4" fill="#ffe9a8" opacity=".9"/>
+    <!-- 벽 소품 -->
+    <circle cx="20" cy="18" r="2.2" fill="#fff" opacity=".75"/>
+    <circle cx="112" cy="26" r="1.7" fill="#fff" opacity=".6"/>
+    <path d="M106 14 l1.4 3.6 3.6 1.4 -3.6 1.4 -1.4 3.6 -1.4 -3.6 -3.6 -1.4 3.6 -1.4 Z" fill="#fff" opacity=".7"/>
 
-    <!-- 벽시계 -->
-    <circle cx="60" cy="26" r="9" fill="#fff" stroke="${mix(roomTint, 0.5)}" stroke-width="2"/>
-    <line x1="60" y1="26" x2="60" y2="20" stroke="${dark}" stroke-width="1.6" stroke-linecap="round"/>
-    <line x1="60" y1="26" x2="64" y2="28" stroke="${dark}" stroke-width="1.6" stroke-linecap="round"/>
+    ${s.cape ? `<path d="M46 72 q20 9 40 0 l5 13 q-25 7 -50 0 Z" fill="#c98f7a" opacity=".9"/>
+                <path d="M46 72 q20 9 40 0" fill="none" stroke="#a9705c" stroke-width="1.6"/>` : ""}
 
-    <!-- 의자 -->
-    <rect x="92" y="86" width="52" height="46" rx="16" fill="${mix(color, 0.72)}" stroke="${mix(color, 0.45)}" stroke-width="2"/>
-
-    <!-- 캐릭터 -->
     <g class="ch-body">
-      ${earsMarkup(spec.ears, bodyColor, dark)}
-      <ellipse cx="118" cy="74" rx="27" ry="26" fill="${skin}" stroke="${mix(color, 0.4)}" stroke-width="2.4"/>
-      <path d="M91 70 q4 -22 27 -22 q23 0 27 22 q-6 -10 -27 -10 q-21 0 -27 10 Z" fill="${bodyColor}" opacity=".95"/>
-      <!-- 눈 -->
-      <g class="ch-eye">
-        <ellipse cx="107" cy="73" rx="3.4" ry="4.3" fill="#3f3558"/>
-        <ellipse cx="129" cy="73" rx="3.4" ry="4.3" fill="#3f3558"/>
-        <circle cx="108.2" cy="71.6" r="1.2" fill="#fff"/>
-        <circle cx="130.2" cy="71.6" r="1.2" fill="#fff"/>
-      </g>
-      <!-- 볼 -->
-      <ellipse cx="100" cy="81" rx="4.2" ry="2.8" fill="#ffc2d4" opacity=".75"/>
-      <ellipse cx="136" cy="81" rx="4.2" ry="2.8" fill="#ffc2d4" opacity=".75"/>
-      ${mouthMarkup(spec.face)}
-      ${spec.glasses ? `
-        <circle cx="107" cy="73" r="8" fill="none" stroke="${dark}" stroke-width="2"/>
-        <circle cx="129" cy="73" r="8" fill="none" stroke="${dark}" stroke-width="2"/>
-        <line x1="115" y1="73" x2="121" y2="73" stroke="${dark}" stroke-width="2"/>` : ""}
-      ${hatMarkup(spec.hat, color, dark)}
-      <!-- 몸통 -->
-      <rect x="96" y="96" width="44" height="34" rx="16" fill="${bodyColor}" stroke="${mix(color, 0.4)}" stroke-width="2.2"/>
-      <circle cx="118" cy="112" r="6" fill="${mix(color, 0.3)}" opacity=".55"/>
+      ${earsMarkup(s.ear, s)}
+      <ellipse cx="66" cy="82" rx="21.5" ry="15.5" fill="${s.body}" stroke="${s.ink}" stroke-width="2.2"/>
+      <circle cx="66" cy="48" r="27" fill="${s.body}" stroke="${s.ink}" stroke-width="2.4"/>
+      <ellipse cx="55" cy="33" rx="9.5" ry="6" fill="#fff" opacity=".55"/>
+      ${s.cap ? `<path d="M40 42 q3 -25 26 -25 q23 0 26 25 q-10 -15 -26 -15 q-16 0 -26 15 Z" fill="${s.cap}"/>
+                 <path d="M40 42 q4 -24 26 -24 q22 0 26 24" fill="none" stroke="${mix(s.cap, 0.2)}" stroke-width="1.6"/>` : ""}
+      ${s.ear === "raccoon" ? `<path d="M42 44 q24 -8 48 0 q-5 9 -24 9 q-19 0 -24 -9 Z" fill="#8d6a4e" opacity=".22"/>` : ""}
+
+      <g class="ch-eye">${eyesMarkup(mood)}</g>
+      <ellipse cx="46" cy="58" rx="5.2" ry="3.1" fill="${s.blush}" opacity=".8"/>
+      <ellipse cx="86" cy="58" rx="5.2" ry="3.1" fill="${s.blush}" opacity=".8"/>
+      ${mouthMarkup(mood, s)}
+      ${hatMarkup(s.hat, s)}
     </g>
 
-    <!-- 모니터 -->
-    <rect x="20" y="74" width="46" height="34" rx="5" fill="#2f2a45"/>
-    <rect x="24" y="78" width="38" height="26" rx="3" fill="${mix(color, 0.42)}"/>
-    <rect x="27" y="92" width="6" height="9" rx="1.6" fill="#fff" opacity=".9"/>
-    <rect x="36" y="87" width="6" height="14" rx="1.6" fill="#fff" opacity=".75"/>
-    <rect x="45" y="83" width="6" height="18" rx="1.6" fill="#fff" opacity=".6"/>
-    <rect x="38" y="108" width="10" height="8" fill="#4a4266"/>
-    <rect x="30" y="116" width="26" height="3.6" rx="1.8" fill="#4a4266"/>
-
     <!-- 책상 -->
-    <rect x="10" y="118" width="180" height="11" rx="5" fill="url(#desk-${uid})" stroke="${mix(roomTint, 0.55)}" stroke-width="1.4"/>
-    <rect x="10" y="129" width="180" height="6" rx="3" fill="${mix(roomTint, 0.6)}" opacity=".7"/>
-    <rect x="22" y="135" width="7" height="26" rx="3" fill="${mix(roomTint, 0.5)}"/>
-    <rect x="171" y="135" width="7" height="26" rx="3" fill="${mix(roomTint, 0.5)}"/>
+    <rect x="6" y="82" width="120" height="8" rx="3.6" fill="#fffdf9" stroke="${mix(roomTint, 0.55)}" stroke-width="1.2"/>
+    <rect x="6" y="89" width="120" height="8" rx="3" fill="${mix(roomTint, 0.6)}"/>
+    <circle class="ch-paw ch-paw-l" cx="50" cy="83.5" r="4.5" fill="${s.body}" stroke="${s.ink}" stroke-width="1.6"/>
+    <circle class="ch-paw ch-paw-r" cx="82" cy="83.5" r="4.5" fill="${s.body}" stroke="${s.ink}" stroke-width="1.6"/>
 
-    <!-- 책상 위 소품 -->
-    <rect x="96" y="113" width="44" height="5" rx="2.5" fill="#efe6fb" stroke="${mix(roomTint, 0.6)}" stroke-width="1"/>
-    <circle class="ch-paw ch-paw-l" cx="104" cy="115" r="4.6" fill="${bodyColor}" stroke="${dark}" stroke-width="1.2"/>
-    <circle class="ch-paw ch-paw-r" cx="132" cy="115" r="4.6" fill="${bodyColor}" stroke="${dark}" stroke-width="1.2"/>
-    ${propMarkup(spec.prop, color, dark)}
+    ${propMarkup(s.prop, s)}
+
     <!-- 머그 -->
-    <rect x="162" y="106" width="13" height="12" rx="3" fill="#fff" stroke="${mix(roomTint, 0.45)}" stroke-width="1.4"/>
-    <path d="M175 109 q6 2 0 6" fill="none" stroke="${mix(roomTint, 0.45)}" stroke-width="1.6"/>
-    <path d="M166 103 q2 -4 0 -6" fill="none" stroke="#cbb8e6" stroke-width="1.4" opacity=".9"/>
-    <!-- 화분 -->
-    <path d="M182 118 q-8 -2 -8 -10 q7 0 8 7 q1 -8 8 -8 q0 10 -8 11 Z" fill="#8fe3cf" opacity=".9"/>
-    <rect x="178" y="114" width="12" height="8" rx="2" fill="${mix(roomTint, 0.5)}"/>
+    <rect x="15" y="72" width="12" height="11" rx="2.6" fill="#fff" stroke="${mix(roomTint, 0.45)}" stroke-width="1.3"/>
+    <path d="M27 74.5 q5 2 0 5.5" fill="none" stroke="${mix(roomTint, 0.45)}" stroke-width="1.5"/>
+    <path d="M18.5 69 q2 -3.4 0 -5.4" fill="none" stroke="#cbb8e6" stroke-width="1.3" opacity=".85"/>
+
+    ${mood === "happy" ? `<g class="ch-spark" fill="#ffd98a">
+        <path d="M27 34 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 Z"/>
+        <path d="M104 52 l1.4 3.6 3.6 1.4 -3.6 1.4 -1.4 3.6 -1.4 -3.6 -3.6 -1.4 3.6 -1.4 Z" opacity=".85"/>
+      </g>` : ""}
+    ${mood === "rest" ? `<g class="ch-zzz" fill="#a99bd0" font-family="sans-serif" font-weight="700">
+        <text x="96" y="34" font-size="11">z</text>
+        <text x="105" y="26" font-size="8" opacity=".8">z</text>
+      </g>` : ""}
   </svg>`;
 }
 
-/** 말풍선·이름표가 붙은 책상 카드 */
-export function deskCard(agent, opts) {
+/** 출근 현황 카드 — ①캐릭터 ②상태 배지 ③부하 게이지 ④지금 하는 일 */
+export function shiftCard(agent, opts) {
   const o = opts || {};
   const st = ["working", "done", "idle"].includes(agent.status) ? agent.status : "idle";
-  const label = o.statusLabel || "";
-  const load = o.load || { points: 0, limit: 10, pct: 0, level: "ok" };
+  const label = o.statusLabel || "대기중";
+  const load = o.load || { points: 0, limit: 12, pct: 0, level: "ok", openCount: 0 };
   const speech = String(agent.speech || agent.currentTask || "").trim();
-  const tasks = o.openCount || 0;
+  const name = agent.name || agent.id;
+  const room = o.roomName ? `${o.roomName} · ` : "";
+
   return `
-    <button type="button" class="desk-card is-${st} load-${load.level}"
+    <button type="button" class="shift-card is-${st} level-${load.level}"
       data-action="open-agent" data-id="${o.eid(agent.id)}"
-      aria-label="${o.eid(agent.name)} ${o.eid(agent.role || "")} · ${o.eid(label)} · 부하 ${load.pct}퍼센트">
-      <span class="desk-bubble ${speech ? "" : "empty"}">${speech ? o.eid(speech) : "조용히 집중 중"}</span>
-      <span class="desk-figure">${deskSvg(agent, { roomColor: o.roomColor })}</span>
-      <span class="desk-info">
-        <span class="desk-name">${o.eid(agent.name || agent.id)}</span>
-        <span class="desk-role">${o.eid(agent.badge || agent.role || "")}</span>
-        <span class="status-chip ${st}"><i class="status-dot"></i>${o.eid(label)}</span>
-      </span>
-      <span class="desk-load" aria-hidden="true">
-        <span class="load-bar level-${load.level}"><span style="width:${Math.min(100, load.pct)}%"></span></span>
-        <span class="load-text">부하 ${load.points}/${load.limit} · ${load.pct}%${tasks ? ` · 일 ${tasks}건` : ""}</span>
+      style="--room-color:${o.roomColor || "#b79cff"}"
+      aria-label="${o.eid(name)} ${o.eid(room)}${o.eid(label)} · 부하 ${load.pct}퍼센트">
+      <span class="shift-figure">${characterSvg(agent, { roomColor: o.roomColor })}</span>
+      <span class="shift-main">
+        <span class="shift-top">
+          <b class="shift-name">${o.eid(name)}</b>
+          <span class="shift-badge ${st}"><i></i>${o.eid(label)}</span>
+        </span>
+        <span class="shift-role">${o.eid(agent.role || agent.badge || "")}</span>
+        <span class="shift-gauge"><i style="width:${Math.min(100, load.pct)}%"></i></span>
+        <span class="shift-loadtext">부하 <b>${load.pct}%</b> <em>${load.points}/${load.limit}</em>${load.openCount ? ` · 일 ${load.openCount}건` : ""}</span>
+        <span class="shift-task">${speech ? `🖊 ${o.eid(speech)}` : "조용히 집중 중"}</span>
       </span>
     </button>`;
 }

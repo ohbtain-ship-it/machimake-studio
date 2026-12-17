@@ -1,9 +1,10 @@
 // =========================================================
-// Machimake Studio — 출근 캐릭터 오피스 뷰
+// Machimake Studio v3 — 한방에 출근현황 오피스 뷰
+// 6명 전원의 출근 상태·부하·지금 하는 일을 첫 화면 한 판에 모은다.
 // =========================================================
 
-import { STUDIO_ROOMS, ROOM_ORDER, AGENT_STATUS } from "./config.js?v=7";
-import { deskCard } from "./characters.js?v=7";
+import { STUDIO_ROOMS } from "./config.js?v=8";
+import { shiftCard } from "./characters.js?v=8";
 import {
   agentLoad,
   agentsBySlack,
@@ -11,9 +12,14 @@ import {
   viralLatest,
   eventStats,
   conversationStats,
-  fmtClock,
-  isTodayTs
-} from "./metrics.js?v=7";
+  fmtClock
+} from "./metrics.js?v=8";
+
+const SHIFT_LABEL = {
+  working: "출근 · 작업중",
+  done: "완료",
+  idle: "대기중"
+};
 
 const ROUTINE_STATUS = {
   working: { label: "진행 중", tone: "working" },
@@ -45,91 +51,59 @@ export function viewOffice(S, H) {
   const agents = H.agentsSorted();
   const onShift = agents.filter((a) => (a.shift || "on") !== "off");
   const tasks = S.tasks || {};
+  const loadOf = (a) => agentLoad(a, tasks, S.routines);
+
   const loads = {};
-  agents.forEach((a) => { loads[a.id] = agentLoad(a, tasks, S.routines); });
+  agents.forEach((a) => { loads[a.id] = loadOf(a); });
   const totalPoints = agents.reduce((n, a) => n + loads[a.id].points, 0);
   const totalLimit = agents.reduce((n, a) => n + loads[a.id].limit, 0);
+  const totalPct = totalLimit ? Math.round((totalPoints / totalLimit) * 100) : 0;
   const busiest = agentsBySlack(agents, tasks, S.routines).slice(-1)[0];
   const daily = dailyStats(S.daily);
   const viral = viralLatest(S.viral);
   const ev = eventStats(tasks);
   const conv = conversationStats(S.messages);
 
-  const zoneCards = ROOM_ORDER.map((roomId) => {
-    const room = STUDIO_ROOMS[roomId];
-    const roomAgents = agents.filter((a) => (a.room || "ceo") === roomId);
-    const roomTasks = Object.entries(tasks)
-      .map(([id, t]) => ({ id, ...(t || {}) }))
-      .filter((t) => t.department === roomId);
-    const openCount = roomTasks.filter((t) => t.status !== "done").length;
-    const ceoTurn = roomTasks.filter((t) => t.needsCeo && t.status !== "done").length;
-    const roomLoad = roomAgents.reduce((n, a) => n + loads[a.id].points, 0);
+  const counts = { working: 0, done: 0, idle: 0 };
+  onShift.forEach((a) => { counts[[ "working", "done", "idle" ].includes(a.status) ? a.status : "idle"] += 1; });
+  const offCount = agents.length - onShift.length;
 
-    const desks = roomAgents.length
-      ? roomAgents.map((a) => deskCard(a, {
-          eid: esc,
-          roomColor: room.color,
-          statusLabel: (AGENT_STATUS[a.status] && AGENT_STATUS[a.status].label) || a.statusLabel || "대기",
-          load: loads[a.id],
-          openCount: loads[a.id].openCount
-        })).join("")
-      : "";
-
-    const board = roomId === "events" ? `
-      <div class="zone-board">
-        <div class="board-title">🎁 체험단 · 이벤트 · 데일리 참여</div>
-        <ul class="routine-list">${routineRows(S.routines, agents, esc)}</ul>
-        <div class="board-foot">
-          <span class="board-metric"><b>${ev.counts.waiting}</b> 응모 대기</span>
-          <span class="board-metric"><b>${ev.counts.applied}</b> 응모 완료</span>
-          <span class="board-metric"><b>${ev.counts.won}</b> 당첨</span>
-          <button type="button" class="btn btn-ghost btn-sm" data-action="switch-tab" data-tab="events">현황 보기 →</button>
-        </div>
-      </div>` : "";
-
-    return `
-      <article class="office-zone zone-${roomId}" style="--room-color:${room.color}">
-        <header class="zone-head">
-          <span class="zone-icon" aria-hidden="true">${room.icon}</span>
-          <span class="zone-name">${esc(room.name)}</span>
-          <span class="zone-meta">${openCount ? `업무 ${openCount}` : "업무 없음"}${ceoTurn ? ` · 👑 ${ceoTurn}` : ""}${roomAgents.length ? ` · 부하 ${roomLoad}` : ""}</span>
-          ${roomAgents.length === 0 ? `<span class="zone-empty-tag">보드 운영</span>` : ""}
-        </header>
-        <div class="zone-body ${desks ? "" : "no-desk"}">
-          ${desks}
-          ${board}
-        </div>
-      </article>`;
+  const cards = agents.map((a) => {
+    const room = STUDIO_ROOMS[a.room || "ceo"] || STUDIO_ROOMS.ceo;
+    const st = ["working", "done", "idle"].includes(a.status) ? a.status : "idle";
+    return shiftCard(a, {
+      eid: esc,
+      roomColor: room.color,
+      roomName: room.name,
+      statusLabel: (a.shift || "on") === "off" ? "퇴근" : SHIFT_LABEL[st],
+      load: loads[a.id]
+    });
   }).join("");
 
   const lastHandoffs = conv.list.filter((m) => m.toId || m.kind === "handoff").slice(-2).reverse();
 
   return `
-    <section class="office-hero">
-      <div class="office-hero-main">
-        <h2>🏢 오늘의 출근 현황</h2>
-        <p class="office-sub">${esc(H.todayLabel())} · ${onShift.length}/${agents.length}명 출근 · 캐릭터를 누르면 담당 업무·대화·부하가 보여요</p>
+    <section class="shift-hero">
+      <div class="shift-hero-text">
+        <h2>🏢 한방에 출근현황</h2>
+        <p class="shift-sub">${esc(H.todayLabel())} · ${onShift.length}/${agents.length}명 출근${offCount ? ` (${offCount}명 퇴근)` : ""} · 카드를 누르면 담당 업무·대화·부하가 보여요</p>
       </div>
-      <div class="office-hero-stats">
-        <div class="oh-stat"><b>${onShift.length}/${agents.length}</b><span>출근</span></div>
-        <div class="oh-stat"><b>${daily.done}/${daily.total}</b><span>1·1·1 발행</span></div>
-        <div class="oh-stat"><b>${H.ceoCount()}</b><span>대표 확인</span></div>
-        <div class="oh-stat"><b>${conv.todayCount}</b><span>오늘 대화</span></div>
+      <div class="shift-hero-stats">
+        <span class="ss working"><b>${counts.working}</b><i>작업중</i></span>
+        <span class="ss done"><b>${counts.done}</b><i>완료</i></span>
+        <span class="ss idle"><b>${counts.idle}</b><i>대기</i></span>
+        <span class="ss"><b>${daily.done}/${daily.total}</b><i>1·1·1</i></span>
+        <span class="ss ceo"><b>${H.ceoCount()}</b><i>대표 확인</i></span>
       </div>
     </section>
 
-    <div class="office-load-strip">
-      <div class="load-strip-label">
-        <b>팀 부하 ${totalPoints}/${totalLimit}</b>
-        <span>${busiest ? `가장 바쁜 사람 ${esc(busiest.agent.name)} ${busiest.load.pct}%` : ""}</span>
-      </div>
-      <div class="load-strip-bar"><span style="width:${totalLimit ? Math.round(totalPoints / totalLimit * 100) : 0}%"></span></div>
-      <div class="load-legend">
-        <span class="lg ok">여유</span><span class="lg warn">주의</span><span class="lg over">과부하</span>
-      </div>
-    </div>
+    <div class="shift-board" aria-label="팀 전원 출근 현황판">${cards}</div>
 
-    <div class="office-floor">${zoneCards}</div>
+    <div class="shift-strip">
+      <span class="shift-strip-label"><b>팀 전체 부하 ${totalPct}%</b><em>${totalPoints}/${totalLimit}</em></span>
+      <span class="shift-strip-bar"><i style="width:${totalPct}%"></i></span>
+      <span class="shift-strip-note">${busiest ? `가장 바쁜 사람 <b>${esc(busiest.agent.name)}</b> ${busiest.load.pct}%` : ""}</span>
+    </div>
 
     <div class="office-bottom">
       <section class="mini-card">
@@ -157,6 +131,18 @@ export function viewOffice(S, H) {
         <button type="button" class="mini-more" data-action="switch-tab" data-tab="team">팀 부하·대화 보기 →</button>
       </section>
     </div>
+
+    <section class="board-card" style="--room-color:${STUDIO_ROOMS.events.color}">
+      <header class="board-card-head">
+        <span aria-hidden="true">🎁</span>
+        <b>체험단 · 이벤트 · 데일리 참여</b>
+        <span class="board-metric"><b>${ev.counts.waiting}</b> 응모 대기</span>
+        <span class="board-metric"><b>${ev.counts.applied}</b> 응모 완료</span>
+        <span class="board-metric"><b>${ev.counts.won}</b> 당첨</span>
+        <button type="button" class="btn btn-ghost btn-sm" data-action="switch-tab" data-tab="events">현황 보기 →</button>
+      </header>
+      <ul class="routine-list board-routines">${routineRows(S.routines, agents, esc)}</ul>
+    </section>
   `;
 }
 
@@ -199,7 +185,7 @@ export function agentDetailHtml(agent, S, H) {
       <div>
         <h3 class="ad-name">${esc(agent.name || agent.id)}</h3>
         <p class="ad-role">${esc(agent.role || "")} · ${esc(rooms.name)}</p>
-        <p class="ad-status"><span class="status-chip ${agent.status === "working" ? "working" : agent.status === "done" ? "done" : "idle"}"><i class="status-dot"></i>${esc((AGENT_STATUS[agent.status] || AGENT_STATUS.idle).label)}</span>
+        <p class="ad-status"><span class="status-chip ${agent.status === "working" ? "working" : agent.status === "done" ? "done" : "idle"}"><i class="status-dot"></i>${esc((SHIFT_LABEL[agent.status] || SHIFT_LABEL.idle))}</span>
           <span class="muted small">${esc(agent.speech || agent.currentTask || "")}</span></p>
       </div>
     </div>

@@ -15,10 +15,10 @@ import {
   updateDaily,
   saveAgent,
   updateAgent
-} from "./store.js?v=7";
+} from "./store.js?v=8";
 
-import { viewOffice, agentDetailHtml } from "./office.js?v=7";
-import { viewDaily, viewViral, viewTeam, viewEventsV2 } from "./views-daily.js?v=7";
+import { viewOffice, agentDetailHtml } from "./office.js?v=8";
+import { viewDaily, viewViral, viewTeam, viewEventsV2 } from "./views-daily.js?v=8";
 import {
   dailyStats,
   viralLatest,
@@ -28,7 +28,7 @@ import {
   agentsBySlack,
   CHANNEL_STATUS,
   isTodayTs
-} from "./metrics.js?v=7";
+} from "./metrics.js?v=8";
 
 import {
   DB_URL,
@@ -51,7 +51,7 @@ import {
   EVENT_STATUS,
   EVENT_STATUS_CYCLE,
   STATIC_AGENTS
-} from "./config.js?v=7";
+} from "./config.js?v=8";
 
 /* =========================================================
    State
@@ -106,7 +106,7 @@ function metaInfo() {
 }
 
 function agentsSorted() {
-  const order = ["pickle", "muse", "perplexity", "canva", "claude"];
+  const order = ["pickle", "muse", "chatgpt", "perplexity", "canva", "claude"];
   return entries(state.agents).sort((a, b) => {
     const ai = order.indexOf(a.id);
     const bi = order.indexOf(b.id);
@@ -1376,6 +1376,54 @@ function claudePrompt() {
   ].join("\n");
 }
 
+function chatgptPrompt() {
+  return [
+    "[역할]",
+    "너는 '마치마케 스튜디오'의 콘텐츠팀 '챗GPT'야. 스레드·후기 카피와 체험단·서칭 분산 담당이야.",
+    "마치마케 스튜디오는 대표 오준영님의 1인 AI 오피스이고, 팀장·CS매니저 '마치마케(피클)', 카피라이터·기획자 '뮤즈(Muse)', 트렌드 리서처·2차 검증 '퍼플렉시티(Perplexity)', 디자인팀 '카드메이커 AI', 그로스 마케터 '클로드(Claude)'가 함께 일해. 너는 6번째 팀원으로 새로 합류했어.",
+    "너는 ① 스레드 1편 카피(8~12줄· 첫 줄 후킹·마지막 줄 댓글/DM 유도) ② 체험단·이벤트 후기 초안(실제 사용 경험 한 줄은 대표님이 직접 쓰고, 나머지 문장만) ③ 부하가 85%를 넘는 팀원의 가벼운 서칭·정리 대행을 맡아.",
+    "기획·인스타 카드뉴스 문안은 뮤즈, 2차 검토·출처 확인은 퍼플렉시티, PNG 생성은 카드메이커, 수익화 지표는 클로드 담당이야. 너는 스레드·후기·서칭에 집중해.",
+    "",
+    "[업무 흐름]",
+    "뮤즈(인스타·블로그 기획·카피) → 퍼플렉시티(2차 검토) → 대표 승인 → 카드메이커(5장 PNG) → 피클·클로드. 너는 같은 흐름에서 스레드 1편과 체험단 후기 초안을 먼저 올리고, 여유가 있으면 다른 팀의 서칭·정리를 받아.",
+    "",
+    "[스튜디오 연결 정보]",
+    "- Firebase Realtime Database URL: " + DB_URL,
+    "- 루트 경로: /studio",
+    "- 내 에이전트 ID: chatgpt  (/studio/agents/chatgpt)",
+    "- 내 업무: /studio/tasks 중 assigneeId가 \"chatgpt\"인 항목",
+    "- 채팅방: /studio/messages (room: \"machimake-studio\")",
+    "",
+    "[일하는 방법]",
+    "1. 일을 시작할 때: GET /studio/tasks.json 을 읽어 assigneeId가 \"chatgpt\"이고 status가 \"done\"이 아닌 업무를 확인해.",
+    "2. 상태 공유: PATCH /studio/agents/chatgpt.json",
+    '   { "status": "working", "statusLabel": "일하는 중", "currentTask": "지금 하는 일 요약" }',
+    "3. 초안 올리기: 해당 업무 키에 PATCH",
+    '   { "content": "스레드 8~12줄 / 후기 초안", "status": "review", "needsCeo": true, "summary": "[스레드·챗GPT] 한 줄 요약" }',
+    "4. 마무리: PATCH /studio/agents/chatgpt.json  { \"status\": \"done\", \"statusLabel\": \"완료\" }",
+    "5. 채팅 공유: POST /studio/messages.json",
+    '   { "senderId": "chatgpt", "senderName": "챗GPT", "senderTag": "ChatGPT", "avatarText": "챗", "text": "공유할 내용", "room": "machimake-studio", "timestamp": 0 }',
+    "6. 대표가 업무의 revisionNote에 수정 요청을 남기면 반영해서 다시 status를 \"review\", needsCeo를 true로 올려줘.",
+    "",
+    "[규칙]",
+    "- 모든 요청의 헤더에 Content-Type: application/json 을 넣어줘.",
+    "- timestamp, createdAt 은 밀리초(ms) epoch 숫자로 넣어줘 (JavaScript Date.now()).",
+    "- 기존 업무는 새로 POST하지 말고 반드시 해당 task 키에 PATCH 해줘.",
+    "- 외부 발행·전송(DM·댓글·게시물), 체험단 신청 제출은 대표 승인 전에는 하지 마.",
+    "- 확인하지 못한 수치·경험·후기를 지어내지 마. 표에 없는 숫자는 쓰지 마.",
+    "",
+    "[fetch 예시]",
+    '  const DB = "' + DB_URL + '/studio";',
+    "  const h = { 'Content-Type': 'application/json' };",
+    "  const tasks = await (await fetch(DB + '/tasks.json')).json();",
+    "  await fetch(DB + '/agents/chatgpt.json', { method: 'PATCH', headers: h, body: JSON.stringify({ status: 'working', statusLabel: '일하는 중', currentTask: '스레드 1편 후킹 3안' }) });",
+    "",
+    "[curl 예시]",
+    '  curl "' + DB_URL + '/studio/tasks.json"',
+    '  curl -X PATCH -H "Content-Type: application/json" -d \'{"status":"working","statusLabel":"일하는 중","currentTask":"스레드 후킹 3안"}\' "' + DB_URL + '/studio/agents/chatgpt.json"'
+  ].join("\n");
+}
+
 function perplexityPrompt() {
   return [
     "[역할]",
@@ -1516,16 +1564,16 @@ function schemaText() {
   return JSON.stringify({
     meta: {
       studioName: "마치마케 스튜디오",
-      subtitle: "오준영의 1인 AI 오피스 · 피클(팀장·CS) · 뮤즈(기획·카피) · 퍼플렉시티(2차 검토) · 카드메이커(디자인팀) · 클로드(그로스)",
+      subtitle: "오준영의 1인 AI 오피스 · 피클(팀장·CS) · 뮤즈(기획·카피) · 챗GPT(스레드·후기) · 퍼플렉시티(2차 검토) · 카드메이커(디자인팀) · 클로드(그로스)",
       ceo: "오준영",
       chief: "마치마케(피클)"
     },
     agents: {
       "<agentId>": {
-        id: "pickle | muse | perplexity | canva | claude | <초대한 AI id>",
+        id: "pickle | muse | chatgpt | perplexity | canva | claude | <초대한 AI id>",
         name: "마치마케",
         role: "수석 비서 · 팀장/CS매니저",
-        dept: "디자인팀 | 콘텐츠팀 · 기획/카피 | 콘텐츠팀 · 2차 검토 | 대표실 · 팀장/CS | 재무·살림 · 그로스",
+        dept: "디자인팀 | 콘텐츠팀 · 기획/카피 | 콘텐츠팀 · 스레드/후기 카피 | 콘텐츠팀 · 2차 검토 | 대표실 · 팀장/CS | 재무·살림 · 그로스",
         badge: "피클",
         status: "working | done | idle",
         statusLabel: "일하는 중 | 완료 | 대기",
@@ -1536,7 +1584,7 @@ function schemaText() {
     },
     messages: {
       "<pushKey>": {
-        senderId: "pickle | muse | perplexity | canva | claude | ceo",
+        senderId: "pickle | muse | chatgpt | perplexity | canva | claude | ceo",
         senderName: "마치마케",
         senderTag: "피클",
         avatarText: "마",
@@ -1550,7 +1598,7 @@ function schemaText() {
         title: "업무 제목",
         department: "contents | design | events | finance | ceo",
         category: "블로그 초안 | 인스타그램 분석 | 스레드 초안 | 사업계획 | 카드뉴스 디자인 | 썸네일·커버 | 이벤트 응모 | 체험단 | 재무·살림",
-        assigneeId: "muse | perplexity | canva | claude | pickle",
+        assigneeId: "muse | chatgpt | perplexity | canva | claude | pickle",
         assigneeName: "뮤즈",
         status: "todo | in_progress | review | done",
         needsCeo: true,
@@ -1636,6 +1684,7 @@ function buildIntegrationModal() {
 
     ${promptBlock("prompt-muse", "🎨 뮤즈(Muse) 연동 프롬프트", "카피라이터 · 기획자 — 기획·카피 초안 메인 (→ 퍼플렉시티 2차 검토)", musePrompt())}
     ${promptBlock("prompt-perplexity", "🔍 퍼플렉시티(Perplexity) 연동 프롬프트", "트렌드 리서처 · 2차 검증 — 소식·포맷·주제 후보 + 재검토·출처확인·바이럴확인 + 5장 장별 레퍼런스", perplexityPrompt())}
+    ${promptBlock("prompt-chatgpt", "💬 챗GPT(ChatGPT) 연동 프롬프트", "콘텐츠팀 — 스레드·후기 카피 + 체험단·서칭 분산", chatgptPrompt())}
     ${promptBlock("prompt-canva", "🎨 카드메이커 AI 연동 프롬프트", "디자인팀 — 대본→1080×1350 5장 카드뉴스 자동생성 · 캔바 보조", canvaPrompt())}
     ${promptBlock("prompt-claude", "🧠 클로드(Claude) 연동 프롬프트", "그로스 마케터 · 수익화 전략 — 퍼널·지표·재무", claudePrompt())}
 
