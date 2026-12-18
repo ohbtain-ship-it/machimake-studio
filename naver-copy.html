@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3ecff">
+<title>318호 · 네이버 블로그 복붙 페이지</title>
+<script>
+/* 콘솔 에러 확인용 경량 수집기 (화면·동작에 영향 없음) */
+window.__copyErrs = [];
+window.addEventListener("error", function (e) { try { window.__copyErrs.push(String((e && e.message) || (e && e.target && (e.target.src || e.target.href)) || "error")); } catch (_) {} }, true);
+window.addEventListener("unhandledrejection", function (e) { try { window.__copyErrs.push("rejection: " + String((e && e.reason && e.reason.message) || (e && e.reason))); } catch (_) {} });
+</script>
+<style>
+:root{
+  --bg:#f4efff; --card:#ffffff; --ink:#1c1830; --sub:#6a6380;
+  --line:#e6ddfb; --brand:#6b47d6; --brand-d:#5a37c4; --brand-l:#efe9ff;
+  --shadow:0 10px 30px rgba(76,48,160,.10);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:linear-gradient(180deg,#f4efff 0%,#faf8ff 42%,#ffffff 100%);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
+  font-size:16px;line-height:1.6;padding-bottom:calc(104px + env(safe-area-inset-bottom, 0px));}
+.wrap{max-width:460px;margin:0 auto;padding:12px 14px 0}
+.hero{padding:8px 4px 14px}
+.kicker{display:inline-flex;align-items:center;background:var(--brand-l);color:var(--brand-d);
+  font-weight:800;font-size:12.5px;letter-spacing:.01em;padding:6px 11px;border-radius:999px;margin:0 0 10px}
+.hero h1{margin:0 0 6px;font-size:23px;line-height:1.3;letter-spacing:-.02em;word-break:keep-all}
+.hero p{margin:0;color:var(--sub);font-size:13.5px;line-height:1.55}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 15px;margin:0 0 14px;box-shadow:var(--shadow)}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;flex-wrap:wrap}
+.sec-title{margin:0;font-size:17px;font-weight:800;letter-spacing:-.02em}
+.sec-title .cnt{font-size:12.5px;color:var(--sub);font-weight:700;margin-left:4px}
+.badge{font-size:11.5px;font-weight:800;color:var(--brand-d);background:var(--brand-l);padding:4px 9px;border-radius:999px;white-space:nowrap}
+.steps ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.steps li{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.55}
+.steps b{font-weight:800}
+.step-n{flex:0 0 24px;height:24px;border-radius:50%;background:var(--brand);color:#fff;font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.steps .tip{margin:12px 0 0;padding:10px 12px;background:#fff8e6;border:1px solid #f3d38a;border-radius:12px;font-size:12.5px;color:#7a5200;line-height:1.5}
+.thumb{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);
+  -webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+.note{margin:9px 0 0;font-size:12.5px;color:var(--sub);line-height:1.55}
+.note b{color:#4a3d77}
+.title-box{background:#faf8ff;border:1px dashed #cdbdf5;border-radius:14px;padding:12px 13px;
+  font-size:16.5px;font-weight:800;line-height:1.45;letter-spacing:-.02em;word-break:keep-all}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid #cfc0f5;background:#faf8ff;color:var(--brand-d);border-radius:999px;padding:9px 12px;
+  font:inherit;font-size:13px;font-weight:700;cursor:pointer;touch-action:manipulation;transition:transform .08s ease}
+.chip:active{transform:scale(.95)}
+.chip.done{background:#e7f8f0;border-color:#15a36d;color:#0f7a52}
+.chip.fail{background:#fff1f0;border-color:#e5484d;color:#b42318}
+.post-shell{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.post-body{padding:14px 13px 6px;font-size:16px;line-height:1.85;color:#222;letter-spacing:-.2px;word-break:keep-all;overflow-wrap:anywhere}
+.post-body h2{margin:26px 0 10px}
+.post-body table{display:table}
+.post-body img{max-width:100%;height:auto}
+.mini-btn{margin-top:10px;border:1px solid #cfc0f5;background:#fff;color:var(--brand-d);border-radius:12px;
+  padding:9px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.mini-btn:active{transform:scale(.97)}
+.foot{text-align:center;color:var(--sub);font-size:12px;line-height:1.65;padding:4px 6px 16px}
+.foot a{color:var(--brand-d);font-weight:800;text-decoration:none}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;gap:8px;
+  padding:10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  background:rgba(255,255,255,.94);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);
+  border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(60,36,140,.10)}
+.dock-btn{flex:1;min-width:0;min-height:60px;border-radius:16px;border:2px solid var(--brand);background:#fff;color:var(--brand-d);
+  font:inherit;font-weight:800;letter-spacing:-.02em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation;padding:4px 4px;transition:transform .08s ease, background .15s ease, border-color .15s ease, color .15s ease}
+.dock-btn .dock-ico{font-size:11px;line-height:1;opacity:.9;font-weight:800}
+.dock-btn .dock-tx{font-size:14.5px;line-height:1.15;white-space:nowrap}
+.dock-btn.primary{flex:1.5;background:linear-gradient(135deg,#6b47d6,#8b63ee);border-color:#6b47d6;color:#fff;box-shadow:0 8px 18px rgba(107,71,214,.32)}
+.dock-btn.primary .dock-tx{font-size:15px}
+.dock-btn:active{transform:scale(.96)}
+.dock-btn.done{background:#e7f8f0!important;border-color:#15a36d!important;color:#0f7a52!important;box-shadow:none!important}
+.dock-btn.fail{background:#fff1f0!important;border-color:#e5484d!important;color:#b42318!important;box-shadow:none!important}
+.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom, 0px));transform:translate(-50%,10px);
+  max-width:calc(100vw - 28px);background:#1f1a33;color:#fff;font-size:13.5px;font-weight:700;line-height:1.4;
+  padding:10px 15px;border-radius:14px;box-shadow:0 10px 26px rgba(0,0,0,.25);opacity:0;pointer-events:none;
+  transition:opacity .18s ease, transform .18s ease;text-align:center;z-index:60}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.err{background:#8f1d1d}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="kicker">네이버 블로그 업로드 · 318호</div>
+    <h1>버튼 4번으로<br>네이버 블로그에 붙여넣기</h1>
+    <p>티스토리 원고에서 광고·전용 코드를 뺀 <b>네이버용 복붙 세트</b>예요. 아래 고정 버튼 ①②③만 누르면 돼요.</p>
+  </header>
+
+  <section class="card steps" aria-label="올리는 순서">
+    <h2 class="sec-title" style="margin-bottom:10px">올리는 순서</h2>
+    <ol>
+      <li><span class="step-n">1</span><div><b>제목</b> — 네이버 블로그 앱에서 <b>글쓰기</b> → 제목 칸을 누르고 <b>아래 ① 제목 복사</b> → 길게 눌러 <b>붙여넣기</b></div></li>
+      <li><span class="step-n">2</span><div><b>썸네일</b> — 아래 사진을 <b>길게 눌러 '사진첩에 저장'</b> → 본문 맨 위에 사진으로 추가</div></li>
+      <li><span class="step-n">3</span><div><b>본문</b> — <b>아래 ② 본문 전체 복사</b> → 본문 칸에 붙여넣기 <small>(굵게·표·링크까지 그대로)</small></div></li>
+      <li><span class="step-n">4</span><div><b>태그</b> — <b>아래 ③ 태그 복사</b> → 태그 칸에 붙여넣기. 안 되면 아래 태그 칩을 하나씩 눌러 복사</div></li>
+    </ol>
+    <p class="tip">처음 붙여넣을 때 아이폰이 <b>'붙여넣기 허용'</b>을 물으면 허용을 누르세요.</p>
+  </section>
+
+  <section class="card" id="thumb-card">
+    <div class="card-head">
+      <h2 class="sec-title">썸네일</h2>
+      <span class="badge">길게 눌러 → 사진첩에 저장</span>
+    </div>
+    <img class="thumb" id="thumb" src="assets/thumb-post2.png" alt="2026 연말정산 일정 정리 — 12월 18일 미리보기 마감, 2027년 1월 15일 간소화 서비스" width="1200" height="800">
+    <p class="note">사진을 꾹 누르면 <b>'사진첩에 저장'</b> 메뉴가 떠요. 저장한 사진은 네이버 본문 <b>맨 위</b>에 넣어 주세요.</p>
+  </section>
+
+  <section class="card" id="title-card">
+    <div class="card-head">
+      <h2 class="sec-title">제목</h2>
+      <span class="badge">① 제목 복사로 복사</span>
+    </div>
+    <div class="title-box" id="titlePreview">2026 연말정산, 오늘(12/18)이 미리보기 마지막 날 — 12월 31일 전에 챙길 것</div>
+  </section>
+
+  <section class="card" id="body-card">
+    <div class="card-head">
+      <h2 class="sec-title">본문 미리보기</h2>
+      <span class="badge">② 본문 전체 복사로 복사</span>
+    </div>
+    <p class="note">아래 미리보기가 그대로 복사돼요. <b>본문을 길게 눌러 전체 선택하지 말고</b> 아래 ② 버튼만 누르세요.</p>
+    <div class="post-shell">
+      <div id="postBody" class="post-body"><div style="font-size:16px;line-height:1.85;color:#222;letter-spacing:-0.2px;">
+<p style="margin:0 0 20px;line-height:1.85;">12월은 연말정산이 가장 멀게 느껴지는 달입니다. 정작 정산은 1월에 시작되는데, <strong>돈이 갈리는 결정은 12월 31일에 끝납니다.</strong> 올해 쓴 돈까지만 공제 대상이 되니까요. 그래서 12월에 한 시간만 써 두면 2월 급여명세서가 달라집니다.</p>
+<p style="margin:0 0 20px;line-height:1.85;">이 글은 2026년 귀속(2026년 1월 1일~12월 31일 근로소득) 연말정산 기준으로, <strong>① 12월에 끝내야 하는 일 ② 1월에 자동으로 되는 일 ③ 2월에 결과를 받는 일</strong> 순서로 정리했습니다. 국세청 안내와 2026년 12월 보도 내용을 확인해 표로 묶었습니다.</p>
+<div style="margin:0 0 20px;background:#eef6ff;border:1px solid #b9d7f5;border-left:6px solid #1f6fd6;border-radius:10px;padding:14px 16px;"><p style="margin:0 0 10px;line-height:1.8;">👉 시간이 없다면 이 셋만 하세요</p><p style="margin:0 0 10px;line-height:1.8;"><strong>1. 오늘(12월 18일)까지</strong> 홈택스 '연말정산 미리보기'로 예상 환급액을 확인합니다. 오늘이 마지막 날입니다.</p><p style="margin:0 0 10px;line-height:1.8;"><strong>2. 12월 31일까지</strong> 공제받을 지출을 마무리합니다(연금저축·IRP 납입, 기부, 의료비·교육비 결제 등). 이 날짜를 넘기면 올해 공제에 못 넣습니다.</p><p style="margin:0;line-height:1.8;"><strong>3. 1월 19일까지</strong> 회사가 일괄제공 서비스를 쓰고 있다면 홈택스에서 '자료 일괄제공 동의'를 눌러 둡니다. 한 번 동의하면 계속 근무하는 동안 매년 다시 하지 않아도 됩니다.</p></div>
+<h2 style="font-size:20px;font-weight:700;line-height:1.5;margin:30px 0 12px;padding-bottom:6px;border-bottom:2px solid #e6ebf1;color:#111;">1. 2026 연말정산 달력 — 12월 18일부터 2월까지</h2>
+<table style="width:100%;border-collapse:collapse;font-size:13px;line-height:1.55;margin:0 0 18px;"><thead><tr><th style="background:#f2f5f9;border:1px solid #dfe5ec;padding:7px 6px;text-align:left;font-weight:700;width:22%;">시기</th><th style="background:#f2f5f9;border:1px solid #dfe5ec;padding:7px 6px;text-align:left;font-weight:700;width:34%;">무엇을 하나</th><th style="background:#f2f5f9;border:1px solid #dfe5ec;padding:7px 6px;text-align:left;font-weight:700;width:44%;">메모</th></tr></thead><tbody><tr><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;"><strong>12월 18일(금)</strong></td><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;">홈택스 '연말정산 미리보기' 마지막 날</td><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;">1~9월 카드 사용액에 4분기 예상액을 넣으면 예상 환급액·추가 납부액이 계산됩니다. 부족한 공제를 채울 마지막 기준점이 됩니다.</td></tr><tr><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;"><strong>12월 31일(목)</strong></td><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;">올해 공제 지출 마감</td><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;">연말정산은 <strong>2026년에 쓴 돈</strong>으로 계산합니다. 1월에 내면 내년 정산으로 넘어갑니다.</td></tr><tr><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;"><strong>2027년 1월 14일</strong></td><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;">(회사) 근로자 명단 등록 마감</td><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;">일괄제공 서비스를 쓰는 회사가 홈택스에 명단을 올리는 기한입니다. 근로자가 할 일은 아닙니다.</td></tr><tr><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;"><strong>2027년 1월 15일</strong></td><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;">연말정산 간소화 서비스 개통(국세청 안내)</td><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;">공제 자료를 한 번에 내려받는 창구입니다. 개통일은 국세청 공지로 한 번 더 확인하세요.</td></tr><tr><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;"><strong>2027년 1월 19일</strong></td><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;">(근로자) 일괄제공 동의 마감</td><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;">홈택스·모바일 홈택스에서 본인인증 후 동의. 동의하지 않으면 자료를 직접 내려받아 회사에 내면 됩니다.</td></tr><tr><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;"><strong>2027년 1월 20~22일</strong></td><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;">국세청이 회사에 자료 제공</td><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;">파일 생성에 시간이 걸리면 1~2일 더 걸릴 수 있습니다.</td></tr><tr><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;"><strong>2027년 2월 급여</strong></td><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;">환급 또는 추가 납부 반영</td><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;">환급금은 원칙적으로 2월분 급여에 정산됩니다. 실제 입금일은 회사마다 다릅니다.</td></tr></tbody></table>
+<p style="margin:0 0 22px;font-size:13px;line-height:1.75;color:#6b7280;">출처: 국세청 보도참고자료(2026-12-02), 국제신문 2026-12-16, bnt뉴스 2026-12-15. 세부 일정은 국세청 발표에 따라 달라질 수 있습니다.</p>
+<h2 style="font-size:20px;font-weight:700;line-height:1.5;margin:30px 0 12px;padding-bottom:6px;border-bottom:2px solid #e6ebf1;color:#111;">2. 오늘(12월 18일)까지 — 미리보기로 '예상 환급액'부터</h2>
+<p style="margin:0 0 18px;line-height:1.85;">홈택스 → <strong>장려금·연말정산·기부금 → 편리한 연말정산 → 연말정산 미리보기</strong> 순서로 들어가면 됩니다. 1~9월 신용카드 사용액에 4분기 예상 사용액을 더해 넣으면, 예상 환급액이나 추가 납부액이 계산됩니다. 항목별로 절세 효과도 함께 보여 줍니다.</p>
+<p style="margin:0 0 18px;line-height:1.85;">이 화면의 쓸모는 '숫자 확인'이 아니라 <strong>'남은 13일 동안 무엇을 채울지 정하는 것'</strong>입니다. 예를 들어 환급액이 예상보다 적게 나왔다면, 남은 기간에 연금저축·IRP 납입이나 기부처럼 12월 31일 전에 끝낼 수 있는 항목을 채워 넣을 수 있습니다. 반대로 이미 충분히 넣었다면 더 넣을 필요가 없습니다.</p>
+<div style="margin:0 0 20px;background:#f8f9fb;border:1px solid #e5e8ee;border-radius:10px;padding:14px 16px;"><p style="margin:0;line-height:1.8;"><strong>미리보기 기간:</strong> 2026년 10월 28일 ~ <strong>12월 18일</strong>(금). 오늘이 마지막 날이므로, 오늘 못 보면 1월 간소화 서비스 개통까지 기다려야 합니다.</p></div>
+<h2 style="font-size:20px;font-weight:700;line-height:1.5;margin:30px 0 12px;padding-bottom:6px;border-bottom:2px solid #e6ebf1;color:#111;">3. 12월 31일 전에 끝내야 하는 것 — 체크리스트</h2>
+<table style="width:100%;border-collapse:collapse;font-size:13px;line-height:1.55;margin:0 0 18px;"><thead><tr><th style="background:#f2f5f9;border:1px solid #dfe5ec;padding:7px 6px;text-align:left;font-weight:700;width:6%;">✔</th><th style="background:#f2f5f9;border:1px solid #dfe5ec;padding:7px 6px;text-align:left;font-weight:700;width:30%;">항목</th><th style="background:#f2f5f9;border:1px solid #dfe5ec;padding:7px 6px;text-align:left;font-weight:700;width:64%;">12월에 할 일</th></tr></thead><tbody><tr><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:center;">☐</td><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;">연금저축·IRP</td><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;">12월 31일 이전 납입분만 2026년 공제 대상입니다. 12월 말에 몰아 넣을 계획이라면 이체일을 30일 이전으로 잡으세요.</td></tr><tr><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:center;">☐</td><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;">기부금</td><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;">연말 기부는 영수증 발급일 기준으로 처리되는 경우가 많습니다. 12월 31일 밤에 결제하면 다음 해로 넘어갈 수 있으니 여유 있게.</td></tr><tr><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:center;">☐</td><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;">의료비·교육비</td><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;">연내 결제분이 원칙입니다. 간소화 서비스에 자동으로 잡히지 않는 항목(안경·콘택트렌즈, 교복, 취학 전 아동 학원비 등)은 <strong>영수증을 따로 모아 두세요.</strong></td></tr><tr><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:center;">☐</td><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;">월세</td><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;">현금영수증·계좌이체로 낸 월세만 인정됩니다. <strong>올해부터 맞벌이 부부는 월세 세액공제를 각각 받을 수 있습니다</strong>(국세청 안내). 부부 중 누가 받을지 정해 두던 관행을 점검하세요.</td></tr><tr><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:center;">☐</td><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;">부양가족</td><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;">성인 가족은 홈택스에서 직접 자료제공에 동의해야 합니다. 부양가족 소득이 100만원(총급여 500만원)을 넘으면 그 가족의 간소화 자료는 제공되지 않습니다.</td></tr><tr><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:center;">☐</td><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;">회사 제출 서류</td><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;">회사마다 제출 마감이 다릅니다. 12월에 인사팀 공지를 확인해 두면 1월에 쫓기지 않습니다.</td></tr></tbody></table>
+<h2 style="font-size:20px;font-weight:700;line-height:1.5;margin:30px 0 12px;padding-bottom:6px;border-bottom:2px solid #e6ebf1;color:#111;">4. 1월에 자동으로 되는 일 — 일괄제공 동의 한 번이면 끝</h2>
+<p style="margin:0 0 18px;line-height:1.85;">국세청의 <strong>연말정산 간소화 자료 일괄제공 서비스</strong>는, 근로자가 동의하면 국세청이 공제 자료를 회사에 직접 넘겨 주는 제도입니다. 회사가 이 서비스를 쓰고 있다면 근로자는 자료를 출력해 내는 수고를 덜 수 있습니다. 순서는 이렇습니다.</p>
+<p style="margin:0 0 18px;line-height:1.85;">① 회사가 2027년 1월 14일까지 근로자 명단을 홈택스에 등록 →<br> ② 근로자가 2027년 1월 19일까지 홈택스·모바일 홈택스에서 동의 →<br> ③ 국세청이 1월 20~22일에 회사에 자료 제공</p>
+<p style="margin:0 0 18px;line-height:1.85;">동의 경로는 <strong>홈택스 → 장려금·연말정산·기부금 → 연말정산 간소화 → 연말정산 일괄제공 → (근로자용) 동의·조회·취소</strong>입니다. 같은 회사에 계속 다니는 경우 한 번만 동의하면 되고, 매년 새로 하지 않아도 됩니다. 마음을 바꾸면 같은 화면에서 동의를 취소할 수 있고, 그때는 간소화 서비스에서 직접 내려받아 회사에 내면 됩니다. 전자 인증이 어려운 분은 세무서 서면 동의 방법도 마련돼 있습니다.</p>
+<p style="margin:0 0 22px;line-height:1.85;">국세청은 이번 연말정산에서 공제·감면 가능성이 큰 근로자 <strong>82만 7,000명</strong>을 골라 카카오톡 등으로 맞춤 안내를 보냈다고 밝혔습니다. 안내를 받았다면 놓친 공제가 있다는 신호이니, 미리보기 화면과 함께 확인해 보세요.</p>
+<h2 style="font-size:20px;font-weight:700;line-height:1.5;margin:30px 0 12px;padding-bottom:6px;border-bottom:2px solid #e6ebf1;color:#111;">5. 2월에 결과 받기 — 환급, 추가 납부, 그리고 되돌려 받는 법</h2>
+<p style="margin:0 0 18px;line-height:1.85;">정산 결과는 보통 <strong>2027년 2월 급여</strong>에 반영됩니다. 실제 입금일은 회사마다 다르고, 회사에 서류를 내는 마감도 회사별로 다릅니다.</p>
+<p style="margin:0 0 18px;line-height:1.85;">추가로 낼 세금이 <strong>10만원을 넘으면 2~4월 급여로 나눠 낼 수 있습니다.</strong> 한 번에 빠져나가는 게 부담스럽다면 회사에 분납을 요청하세요. 반대로 공제를 빠뜨린 걸 나중에 발견했다면, 5월 종합소득세 신고 때 반영하거나 <strong>5년 안에 경정청구</strong>로 돌려받을 수 있습니다.</p>
+<h2 style="font-size:20px;font-weight:700;line-height:1.5;margin:30px 0 12px;padding-bottom:6px;border-bottom:2px solid #e6ebf1;color:#111;">6. 자주 걸리는 곳 3가지</h2>
+<p style="margin:0 0 16px;line-height:1.85;"><strong>Q. 부부가 같은 자녀를 각각 공제하면 어떻게 되나요?</strong><br>부양가족 중복 공제는 연말정산에서 가장 자주 나오는 오류입니다. 한 명은 기본공제를, 다른 한 명은 다른 항목을 받는 식으로 <strong>한 번만</strong> 나눠야 합니다. 1월 전에 부부끼리 정리해 두면 회사에서 되돌리는 일이 없습니다.</p>
+<p style="margin:0 0 16px;line-height:1.85;"><strong>Q. 일용직으로 일한 달도 있나요?</strong><br>이번 연말정산 대상은 2026년 1월 1일부터 12월 31일까지 근로소득이 있는 근로자이고, <strong>일용근로자는 제외</strong>됩니다. 일용근로 소득은 별도로 정리해야 합니다.</p>
+<p style="margin:0 0 16px;line-height:1.85;"><strong>Q. 간소화 서비스에 안 잡히는 지출은요?</strong><br>월세, 안경·콘택트렌즈, 교복, 취학 전 아동 학원비처럼 직접 증빙이 필요한 항목이 있습니다. 12월에 영수증을 한 폴더에 모아 두면 1월이 훨씬 가벼워집니다.</p>
+<h2 style="font-size:20px;font-weight:700;line-height:1.5;margin:30px 0 12px;padding-bottom:6px;border-bottom:2px solid #e6ebf1;color:#111;">7. 오늘 할 일 한 줄</h2>
+<div style="margin:0 0 20px;background:#fff8e1;border:1px solid #f0b429;border-radius:10px;padding:14px 16px;"><p style="margin:0;line-height:1.8;"><strong>오늘 안에 홈택스 '연말정산 미리보기'에 들어가 예상 환급액을 캡처해 두세요.</strong> 그 숫자를 보면 12월 31일 전에 무엇을 더 채워야 하는지가 바로 정해집니다. 내일이면 이 화면은 닫힙니다.</p></div>
+<p style="margin:0 0 18px;line-height:1.85;">지난 글에서 정리한 <a href="https://ohbtain.tistory.com/317" target="_blank" rel="noopener noreferrer" style="color:#1f6fd6;text-decoration:underline;">겨울 가전 소모품(가습기·공기청정기 호환 필터) 교체 가이드</a>도 12월 살림에 도움이 될 겁니다. 연말정산과 함께 보시면 좋습니다.</p>
+<h2 style="font-size:19px;font-weight:700;line-height:1.5;margin:28px 0 10px;color:#111;">참고한 자료</h2>
+<ul style="margin:0 0 18px;padding-left:18px;font-size:14px;line-height:1.8;color:#4a5568;"><li style="margin:0 0 3px;">국세청 보도참고자료 「연말정산을 더 편리하게, 일괄제공 서비스 이용 안내」 (2026-12-02)</li><li style="margin:0 0 3px;">대한민국 정책브리핑 「한결 쉬워지는 연말정산, 신청 방법은?」 (2026-12-07)</li><li style="margin:0 0 3px;">국제신문 「연말정산 간소화 서비스 내달 15일 개통」 (2026-12-16)</li><li style="margin:0 0 3px;">bnt뉴스 「2026 연말정산 환급금 조회 기간·신청 방법」 (2026-12-15)</li><li style="margin:0 0 3px;">토스뱅크 「2026 연말정산 총정리」 (2026년 11월 기준 작성)</li></ul>
+<p style="margin:28px 0 0;font-size:14.5px;line-height:1.75;color:#4a5568;">※ 이 글은 2026년 12월 18일 확인한 국세청 안내와 보도 내용을 정리한 것입니다. 세법과 일정은 바뀔 수 있으니, 실제 신고 전에는 홈택스와 회사 인사팀 안내를 확인하세요. 이 글은 세무 대리나 조언이 아닙니다.</p>
+</div></div>
+    </div>
+    <button type="button" class="mini-btn" id="btnBodyPlain">서식 없이 평문(텍스트만) 복사</button>
+  </section>
+
+  <section class="card" id="tags-card">
+    <div class="card-head">
+      <h2 class="sec-title">태그 <span class="cnt">10개</span></h2>
+      <span class="badge">③ 태그 복사로 한 번에</span>
+    </div>
+    <div class="chips"><button type="button" class="chip" data-tag="연말정산">#연말정산</button>
+      <button type="button" class="chip" data-tag="2026연말정산">#2026연말정산</button>
+      <button type="button" class="chip" data-tag="연말정산미리보기">#연말정산미리보기</button>
+      <button type="button" class="chip" data-tag="연말정산간소화서비스">#연말정산간소화서비스</button>
+      <button type="button" class="chip" data-tag="홈택스">#홈택스</button>
+      <button type="button" class="chip" data-tag="일괄제공서비스">#일괄제공서비스</button>
+      <button type="button" class="chip" data-tag="월세세액공제">#월세세액공제</button>
+      <button type="button" class="chip" data-tag="부양가족공제">#부양가족공제</button>
+      <button type="button" class="chip" data-tag="13월의월급">#13월의월급</button>
+      <button type="button" class="chip" data-tag="연말정산환급">#연말정산환급</button></div>
+    <p class="note">③ 버튼은 태그 10개를 쉼표로 이어 한 번에 복사해요. 네이버 앱 태그 칸에서 한 줄로 안 들어가면 <b>칩을 하나씩 눌러</b> 태그 칸에 붙여넣으세요.</p>
+  </section>
+
+  <footer class="foot">
+    <p><a href="https://ohbtain.tistory.com/318" target="_blank" rel="noopener">티스토리 318호 원문 ↗</a></p>
+    <p>마치마케 스튜디오 · AI 토큰 0원 변환 스크립트가 만든 페이지예요.</p>
+  </footer>
+</div>
+
+<nav class="dock" aria-label="빠른 복사">
+  <button type="button" class="dock-btn" data-kind="title" id="btnTitle"><span class="dock-ico">①</span><span class="dock-tx">제목 복사</span></button>
+  <button type="button" class="dock-btn primary" data-kind="body" id="btnBody"><span class="dock-ico">②</span><span class="dock-tx">본문 전체 복사</span></button>
+  <button type="button" class="dock-btn" data-kind="tags" id="btnTags"><span class="dock-ico">③</span><span class="dock-tx">태그 복사</span></button>
+</nav>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script type="application/json" id="postData">{"title": "2026 연말정산, 오늘(12/18)이 미리보기 마지막 날 — 12월 31일 전에 챙길 것", "tags": ["연말정산", "2026연말정산", "연말정산미리보기", "연말정산간소화서비스", "홈택스", "일괄제공서비스", "월세세액공제", "부양가족공제", "13월의월급", "연말정산환급"], "text": "12월은 연말정산이 가장 멀게 느껴지는 달입니다. 정작 정산은 1월에 시작되는데, 돈이 갈리는 결정은 12월 31일에 끝납니다. 올해 쓴 돈까지만 공제 대상이 되니까요. 그래서 12월에 한 시간만 써 두면 2월 급여명세서가 달라집니다.\n\n이 글은 2026년 귀속(2026년 1월 1일~12월 31일 근로소득) 연말정산 기준으로, ① 12월에 끝내야 하는 일 ② 1월에 자동으로 되는 일 ③ 2월에 결과를 받는 일 순서로 정리했습니다. 국세청 안내와 2026년 12월 보도 내용을 확인해 표로 묶었습니다.\n\n👉 시간이 없다면 이 셋만 하세요\n1. 오늘(12월 18일)까지 홈택스 '연말정산 미리보기'로 예상 환급액을 확인합니다. 오늘이 마지막 날입니다.\n2. 12월 31일까지 공제받을 지출을 마무리합니다(연금저축·IRP 납입, 기부, 의료비·교육비 결제 등). 이 날짜를 넘기면 올해 공제에 못 넣습니다.\n3. 1월 19일까지 회사가 일괄제공 서비스를 쓰고 있다면 홈택스에서 '자료 일괄제공 동의'를 눌러 둡니다. 한 번 동의하면 계속 근무하는 동안 매년 다시 하지 않아도 됩니다.\n\n1. 2026 연말정산 달력 — 12월 18일부터 2월까지\n\n■ 12월 18일(금)\n   무엇을 하나: 홈택스 '연말정산 미리보기' 마지막 날\n   메모: 1~9월 카드 사용액에 4분기 예상액을 넣으면 예상 환급액·추가 납부액이 계산됩니다. 부족한 공제를 채울 마지막 기준점이 됩니다.\n\n■ 12월 31일(목)\n   무엇을 하나: 올해 공제 지출 마감\n   메모: 연말정산은 2026년에 쓴 돈으로 계산합니다. 1월에 내면 내년 정산으로 넘어갑니다.\n\n■ 2027년 1월 14일\n   무엇을 하나: (회사) 근로자 명단 등록 마감\n   메모: 일괄제공 서비스를 쓰는 회사가 홈택스에 명단을 올리는 기한입니다. 근로자가 할 일은 아닙니다.\n\n■ 2027년 1월 15일\n   무엇을 하나: 연말정산 간소화 서비스 개통(국세청 안내)\n   메모: 공제 자료를 한 번에 내려받는 창구입니다. 개통일은 국세청 공지로 한 번 더 확인하세요.\n\n■ 2027년 1월 19일\n   무엇을 하나: (근로자) 일괄제공 동의 마감\n   메모: 홈택스·모바일 홈택스에서 본인인증 후 동의. 동의하지 않으면 자료를 직접 내려받아 회사에 내면 됩니다.\n\n■ 2027년 1월 20~22일\n   무엇을 하나: 국세청이 회사에 자료 제공\n   메모: 파일 생성에 시간이 걸리면 1~2일 더 걸릴 수 있습니다.\n\n■ 2027년 2월 급여\n   무엇을 하나: 환급 또는 추가 납부 반영\n   메모: 환급금은 원칙적으로 2월분 급여에 정산됩니다. 실제 입금일은 회사마다 다릅니다.\n\n출처: 국세청 보도참고자료(2026-12-02), 국제신문 2026-12-16, bnt뉴스 2026-12-15. 세부 일정은 국세청 발표에 따라 달라질 수 있습니다.\n\n2. 오늘(12월 18일)까지 — 미리보기로 '예상 환급액'부터\n\n홈택스 → 장려금·연말정산·기부금 → 편리한 연말정산 → 연말정산 미리보기 순서로 들어가면 됩니다. 1~9월 신용카드 사용액에 4분기 예상 사용액을 더해 넣으면, 예상 환급액이나 추가 납부액이 계산됩니다. 항목별로 절세 효과도 함께 보여 줍니다.\n\n이 화면의 쓸모는 '숫자 확인'이 아니라 '남은 13일 동안 무엇을 채울지 정하는 것'입니다. 예를 들어 환급액이 예상보다 적게 나왔다면, 남은 기간에 연금저축·IRP 납입이나 기부처럼 12월 31일 전에 끝낼 수 있는 항목을 채워 넣을 수 있습니다. 반대로 이미 충분히 넣었다면 더 넣을 필요가 없습니다.\n\n미리보기 기간: 2026년 10월 28일 ~ 12월 18일(금). 오늘이 마지막 날이므로, 오늘 못 보면 1월 간소화 서비스 개통까지 기다려야 합니다.\n\n3. 12월 31일 전에 끝내야 하는 것 — 체크리스트\n\n☐ 연금저축·IRP — 12월 31일 이전 납입분만 2026년 공제 대상입니다. 12월 말에 몰아 넣을 계획이라면 이체일을 30일 이전으로 잡으세요.\n☐ 기부금 — 연말 기부는 영수증 발급일 기준으로 처리되는 경우가 많습니다. 12월 31일 밤에 결제하면 다음 해로 넘어갈 수 있으니 여유 있게.\n☐ 의료비·교육비 — 연내 결제분이 원칙입니다. 간소화 서비스에 자동으로 잡히지 않는 항목(안경·콘택트렌즈, 교복, 취학 전 아동 학원비 등)은 영수증을 따로 모아 두세요.\n☐ 월세 — 현금영수증·계좌이체로 낸 월세만 인정됩니다. 올해부터 맞벌이 부부는 월세 세액공제를 각각 받을 수 있습니다(국세청 안내). 부부 중 누가 받을지 정해 두던 관행을 점검하세요.\n☐ 부양가족 — 성인 가족은 홈택스에서 직접 자료제공에 동의해야 합니다. 부양가족 소득이 100만원(총급여 500만원)을 넘으면 그 가족의 간소화 자료는 제공되지 않습니다.\n☐ 회사 제출 서류 — 회사마다 제출 마감이 다릅니다. 12월에 인사팀 공지를 확인해 두면 1월에 쫓기지 않습니다.\n\n4. 1월에 자동으로 되는 일 — 일괄제공 동의 한 번이면 끝\n\n국세청의 연말정산 간소화 자료 일괄제공 서비스는, 근로자가 동의하면 국세청이 공제 자료를 회사에 직접 넘겨 주는 제도입니다. 회사가 이 서비스를 쓰고 있다면 근로자는 자료를 출력해 내는 수고를 덜 수 있습니다. 순서는 이렇습니다.\n\n① 회사가 2027년 1월 14일까지 근로자 명단을 홈택스에 등록 →\n② 근로자가 2027년 1월 19일까지 홈택스·모바일 홈택스에서 동의 →\n③ 국세청이 1월 20~22일에 회사에 자료 제공\n\n동의 경로는 홈택스 → 장려금·연말정산·기부금 → 연말정산 간소화 → 연말정산 일괄제공 → (근로자용) 동의·조회·취소입니다. 같은 회사에 계속 다니는 경우 한 번만 동의하면 되고, 매년 새로 하지 않아도 됩니다. 마음을 바꾸면 같은 화면에서 동의를 취소할 수 있고, 그때는 간소화 서비스에서 직접 내려받아 회사에 내면 됩니다. 전자 인증이 어려운 분은 세무서 서면 동의 방법도 마련돼 있습니다.\n\n국세청은 이번 연말정산에서 공제·감면 가능성이 큰 근로자 82만 7,000명을 골라 카카오톡 등으로 맞춤 안내를 보냈다고 밝혔습니다. 안내를 받았다면 놓친 공제가 있다는 신호이니, 미리보기 화면과 함께 확인해 보세요.\n\n5. 2월에 결과 받기 — 환급, 추가 납부, 그리고 되돌려 받는 법\n\n정산 결과는 보통 2027년 2월 급여에 반영됩니다. 실제 입금일은 회사마다 다르고, 회사에 서류를 내는 마감도 회사별로 다릅니다.\n\n추가로 낼 세금이 10만원을 넘으면 2~4월 급여로 나눠 낼 수 있습니다. 한 번에 빠져나가는 게 부담스럽다면 회사에 분납을 요청하세요. 반대로 공제를 빠뜨린 걸 나중에 발견했다면, 5월 종합소득세 신고 때 반영하거나 5년 안에 경정청구로 돌려받을 수 있습니다.\n\n6. 자주 걸리는 곳 3가지\n\nQ. 부부가 같은 자녀를 각각 공제하면 어떻게 되나요?\n부양가족 중복 공제는 연말정산에서 가장 자주 나오는 오류입니다. 한 명은 기본공제를, 다른 한 명은 다른 항목을 받는 식으로 한 번만 나눠야 합니다. 1월 전에 부부끼리 정리해 두면 회사에서 되돌리는 일이 없습니다.\n\nQ. 일용직으로 일한 달도 있나요?\n이번 연말정산 대상은 2026년 1월 1일부터 12월 31일까지 근로소득이 있는 근로자이고, 일용근로자는 제외됩니다. 일용근로 소득은 별도로 정리해야 합니다.\n\nQ. 간소화 서비스에 안 잡히는 지출은요?\n월세, 안경·콘택트렌즈, 교복, 취학 전 아동 학원비처럼 직접 증빙이 필요한 항목이 있습니다. 12월에 영수증을 한 폴더에 모아 두면 1월이 훨씬 가벼워집니다.\n\n7. 오늘 할 일 한 줄\n\n오늘 안에 홈택스 '연말정산 미리보기'에 들어가 예상 환급액을 캡처해 두세요. 그 숫자를 보면 12월 31일 전에 무엇을 더 채워야 하는지가 바로 정해집니다. 내일이면 이 화면은 닫힙니다.\n\n지난 글에서 정리한 겨울 가전 소모품(가습기·공기청정기 호환 필터) 교체 가이드 (https://ohbtain.tistory.com/317)도 12월 살림에 도움이 될 겁니다. 연말정산과 함께 보시면 좋습니다.\n\n참고한 자료\n\n· 국세청 보도참고자료 「연말정산을 더 편리하게, 일괄제공 서비스 이용 안내」 (2026-12-02)\n· 대한민국 정책브리핑 「한결 쉬워지는 연말정산, 신청 방법은?」 (2026-12-07)\n· 국제신문 「연말정산 간소화 서비스 내달 15일 개통」 (2026-12-16)\n· bnt뉴스 「2026 연말정산 환급금 조회 기간·신청 방법」 (2026-12-15)\n· 토스뱅크 「2026 연말정산 총정리」 (2026년 11월 기준 작성)\n\n※ 이 글은 2026년 12월 18일 확인한 국세청 안내와 보도 내용을 정리한 것입니다. 세법과 일정은 바뀔 수 있으니, 실제 신고 전에는 홈택스와 회사 인사팀 안내를 확인하세요. 이 글은 세무 대리나 조언이 아닙니다.\n\n"}</script>
+<script>
+(function () {
+  var POST = JSON.parse(document.getElementById("postData").textContent);
+  var bodyEl = document.getElementById("postBody");
+  var toastEl = document.getElementById("toast");
+  var toastTimer = null;
+
+  function toast(msg, ok) {
+    toastEl.textContent = msg;
+    toastEl.className = "toast show" + (ok === false ? " err" : "");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.className = "toast"; }, 2400);
+  }
+
+  function htmlDocument(fragment) {
+    return "<!DOCTYPE html><html><head><meta charset=\"utf-8\"></head><body>" + fragment + "</body></html>";
+  }
+
+  function legacyCopyText(str) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = str;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-1000px";
+      ta.style.left = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, str.length);
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function legacyCopyRich() {
+    try {
+      var sel = window.getSelection();
+      var range = document.createRange();
+      range.selectNodeContents(bodyEl);
+      sel.removeAllRanges();
+      sel.addRange(range);
+      var ok = document.execCommand("copy");
+      sel.removeAllRanges();
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function copyPlain(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        return navigator.clipboard.writeText(text).then(
+          function () { return true; },
+          function () { return legacyCopyText(text); }
+        );
+      } catch (e) {
+        return Promise.resolve(legacyCopyText(text));
+      }
+    }
+    return Promise.resolve(legacyCopyText(text));
+  }
+
+  function copyBodyRich() {
+    var html = htmlDocument(bodyEl.innerHTML);
+    var text = POST.text;
+    if (navigator.clipboard && window.ClipboardItem) {
+      try {
+        var item = new ClipboardItem({
+          "text/html": new Blob([html], { type: "text/html" }),
+          "text/plain": new Blob([text], { type: "text/plain" })
+        });
+        return navigator.clipboard.write([item]).then(
+          function () { return "rich"; },
+          function () { return legacyCopyRich() ? "legacy" : false; }
+        );
+      } catch (e) {
+        return Promise.resolve(legacyCopyRich() ? "legacy" : false);
+      }
+    }
+    return Promise.resolve(legacyCopyRich() ? "legacy" : false);
+  }
+
+  function flash(btn, ok) {
+    if (!btn) return;
+    btn.classList.add(ok ? "done" : "fail");
+    setTimeout(function () { btn.classList.remove("done", "fail"); }, 1400);
+  }
+
+  function onKind(kind, btn) {
+    if (kind === "title") {
+      copyPlain(POST.title).then(function (ok) {
+        toast(ok ? "제목 복사 완료 ✓ 제목 칸에 붙여넣으세요" : "복사가 안 됐어요. 제목을 길게 눌러 직접 복사해 주세요", ok);
+        flash(btn, ok);
+      });
+    } else if (kind === "tags") {
+      copyPlain(POST.tags.join(", ")).then(function (ok) {
+        toast(ok ? "태그 " + POST.tags.length + "개 복사 완료 ✓ 태그 칸에 붙여넣으세요" : "복사가 안 됐어요. 태그 칩을 하나씩 눌러 주세요", ok);
+        flash(btn, ok);
+      });
+    } else if (kind === "body") {
+      copyBodyRich().then(function (res) {
+        var ok = !!res;
+        toast(ok ? "본문 복사 완료 ✓ 서식·표·링크까지 그대로 붙여넣어져요" : "복사가 안 됐어요. Safari로 열어 다시 시도해 주세요", ok);
+        flash(btn, ok);
+      });
+    }
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-kind]"), function (btn) {
+    btn.addEventListener("click", function () { onKind(btn.getAttribute("data-kind"), btn); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-tag]"), function (btn) {
+    btn.addEventListener("click", function () {
+      var tag = btn.getAttribute("data-tag");
+      copyPlain(tag).then(function (ok) {
+        toast(ok ? "#" + tag + " 복사 완료 ✓" : "복사 실패 — 길게 눌러 직접 복사해 주세요", ok);
+        flash(btn, ok);
+      });
+    });
+  });
+  document.getElementById("btnBodyPlain").addEventListener("click", function () {
+    var btn = this;
+    copyPlain(POST.text).then(function (ok) {
+      toast(ok ? "평문 복사 완료 ✓ 서식 없이 텍스트만 붙여넣어져요" : "복사가 안 됐어요. Safari로 열어 다시 시도해 주세요", ok);
+      flash(btn, ok);
+    });
+  });
+})();
+</script>
+</body>
+</html>
