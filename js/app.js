@@ -15,10 +15,10 @@ import {
   updateDaily,
   saveAgent,
   updateAgent
-} from "./store.js?v=10";
+} from "./store.js?v=11";
 
-import { viewOffice, agentDetailHtml } from "./office.js?v=10";
-import { viewDaily, viewViral, viewTeam, viewEventsV2 } from "./views-daily.js?v=10";
+import { viewOffice, agentDetailHtml } from "./office.js?v=11";
+import { viewDaily, viewViral, viewTeam, viewEventsV2 } from "./views-daily.js?v=11";
 import {
   dailyStats,
   viralLatest,
@@ -28,7 +28,7 @@ import {
   agentsBySlack,
   CHANNEL_STATUS,
   isTodayTs
-} from "./metrics.js?v=10";
+} from "./metrics.js?v=11";
 
 import {
   DB_URL,
@@ -51,7 +51,7 @@ import {
   EVENT_STATUS,
   EVENT_STATUS_CYCLE,
   STATIC_AGENTS
-} from "./config.js?v=10";
+} from "./config.js?v=11";
 
 /* =========================================================
    State
@@ -493,7 +493,7 @@ const TABS = [
   { id: "events", label: "체험단·이벤트", icon: "🎁" },
   { id: "team", label: "팀 부하·대화", icon: "👥" },
   { id: "chat", label: "사내 채팅", icon: "💬" },
-  { id: "contents", label: "콘텐츠팀", icon: "✍️" },
+  { id: "contents", label: "기획/콘텐츠팀", icon: "✍️" },
   { id: "design", label: "디자인팀", icon: "🎨" },
   { id: "finance", label: "재무·살림", icon: "💰" }
 ];
@@ -612,6 +612,12 @@ function viewFloorplan() {
     const working = roomAgents.filter((a) => a.status === "working").length;
     const ceoTurn = roomTasks.filter((t) => t.needsCeo && t.status !== "done").length;
 
+    const sharedNote = roomId === "finance"
+      ? "상주 AI 없음 · 재무·살림 업무와 협업 메모를 모아 두는 공용 공간이에요 🗂️"
+      : roomId === "events"
+        ? "상주 AI 없음 · 체험단·이벤트 루틴은 기획/콘텐츠팀(챗GPT)과 피클이 함께 돌려요 🎁"
+        : "지금은 비어 있어요 🌙";
+
     const agentRows = roomAgents.length
       ? roomAgents.map((a) => {
           const st = AGENT_STATUS[a.status] ? a.status : "idle";
@@ -626,7 +632,7 @@ function viewFloorplan() {
               <span class="chip chip-${esc(st)}">${esc(label)}</span>
             </div>`;
         }).join("")
-      : `<div class="room-empty">지금은 비어 있어요 🌙</div>`;
+      : `<div class="room-empty">${sharedNote}</div>`;
 
     return `
       <article class="room-card" style="--room-color:${room.color}">
@@ -658,7 +664,7 @@ function viewFloorplan() {
             오늘 ${tasks.length}건의 업무가 ${ROOM_ORDER.length}개의 방에서 진행 중이에요. 방을 누르면 바로 들어갈 수 있어요.
           </p>
           <p class="floor-flow">
-            <span class="flow-step">뮤즈 <b>기획·카피</b></span>
+            <span class="flow-step">기획/콘텐츠팀 <b>뮤즈·챗GPT 기획·카피</b></span>
             <span class="flow-arrow">→</span>
             <span class="flow-step">퍼플렉시티 <b>2차 검토</b> (재검토·출처·바이럴·레퍼런스)</span>
             <span class="flow-arrow">→</span>
@@ -666,7 +672,7 @@ function viewFloorplan() {
             <span class="flow-arrow">→</span>
             <span class="flow-step">카드메이커 <b>자동 디자인</b> (5장 카드뉴스 · 캔바 보조)</span>
             <span class="flow-arrow">→</span>
-            <span class="flow-step">클로드 <b>그로스·수익화</b> · 피클 <b>팀장·CS</b></span>
+            <span class="flow-step">클로드 <b>수익화·전략</b> · 피클 <b>팀장·CS</b></span>
           </p>
         </div>
         <div class="chip-row">
@@ -829,7 +835,7 @@ function viewCeo() {
             <div class="task-actions">
               <button type="button" class="btn btn-mint btn-sm" data-action="approve-task" data-id="${esc(t.id)}">✅ 승인</button>
               <button type="button" class="btn btn-pink btn-sm" data-action="revise-task" data-id="${esc(t.id)}">✏️ 수정 요청</button>
-              ${isContentTask(t) ? `<button type="button" class="btn btn-ghost btn-sm" data-action="switch-tab" data-tab="contents">콘텐츠팀에서 보기</button>` : ""}
+              ${isContentTask(t) ? `<button type="button" class="btn btn-ghost btn-sm" data-action="switch-tab" data-tab="contents">기획/콘텐츠팀에서 보기</button>` : ""}
             </div>
           </article>`;
       }).join("")
@@ -870,7 +876,7 @@ function viewCeo() {
       <div class="section-head">
         <div>
           <h2>📮 대표님, 새 일 맡기기</h2>
-          <p class="sub">뮤즈(기획·카피)·퍼플렉시티(2차 검토)·카드메이커(디자인팀)·클로드(그로스)·피클(팀장·CS)에게 새 업무를 바로 전달해요.</p>
+          <p class="sub">기획/콘텐츠팀(뮤즈·챗GPT·클로드·퍼플렉시티)·카드메이커(디자인팀)·피클(팀장·CS)에게 새 업무를 바로 전달해요.</p>
         </div>
       </div>
       ${agents.length ? `
@@ -995,8 +1001,8 @@ function viewContents() {
     <section class="card section-card">
       <div class="section-head">
         <div>
-          <h2>✍️ 콘텐츠팀</h2>
-          <p class="sub">블로그·인스타그램·스레드·사업계획 초안을 확인하고 다듬어요.</p>
+          <h2>✍️ 기획/콘텐츠팀</h2>
+          <p class="sub">뮤즈(기획·카피) · 챗GPT(스레드·후기·분산) · 클로드(수익화·전략) · 퍼플렉시티(2차 검토)가 한 팀이에요. 블로그·인스타그램·스레드·사업계획 초안을 확인하고 다듬어요.</p>
         </div>
         <div class="section-head-actions">
           <button type="button" class="btn btn-primary" data-action="open-modal" data-modal="new-task">+ 새 콘텐츠/업무</button>
@@ -1262,7 +1268,7 @@ function musePrompt() {
   return [
     "[역할]",
     "너는 '마치마케 스튜디오'의 카피라이터·기획자 '뮤즈(Muse)'야. 기획과 카피의 메인 담당이야.",
-    "마치마케 스튜디오는 대표 오준영님의 1인 AI 오피스이고, 팀장·CS매니저 '마치마케(피클)', 트렌드 리서처·2차 검증 '퍼플렉시티(Perplexity)', 디자인팀 '카드메이커 AI(대본→5장 카드뉴스 자동생성 · 캔바 보조)', 그로스 마케터·수익화 전략 '클로드(Claude)'가 함께 일해.",
+    "마치마케 스튜디오는 대표 오준영님의 1인 AI 오피스이고, 팀장·CS매니저 '마치마케(피클)', 기획/콘텐츠팀 '뮤즈(Muse)'(기획·카피)·'챗GPT'(스레드·후기·체험단·데일리 참여·서칭 분산)·'클로드(Claude)'(수익화·전략)·'퍼플렉시티(Perplexity)'(2차 검증), 디자인팀 '카드메이커 AI(대본→5장 카드뉴스 자동생성 · 캔바 보조)'가 함께 일해.",
     "너는 기획(주제·구조·키워드·콘텐츠 캘린더)과 카피(릴스 대본·스레드·블로그·카드뉴스 문안·캡션)를 맡아. 네 초안은 퍼플렉시티의 2차 검토를 거친 뒤 대표 승인 → 자동 디자인(5장 카드뉴스) 순서로 넘어가.",
     "",
     "[업무 흐름]",
@@ -1324,10 +1330,11 @@ function musePrompt() {
 function claudePrompt() {
   return [
     "[역할]",
-    "너는 '마치마케 스튜디오'의 그로스 마케터 '클로드(Claude)'야. 수익화 전략 담당이야.",
-    "마치마케 스튜디오는 대표 오준영님의 1인 AI 오피스이고, 팀장·CS매니저 '마치마케(피클)', 카피라이터·기획자 '뮤즈(Muse)', 트렌드 리서처·2차 검증 '퍼플렉시티(Perplexity)', 디자인팀 '카드메이커 AI'가 함께 일해.",
+    "너는 '마치마케 스튜디오'의 기획/콘텐츠팀 그로스 마케터 '클로드(Claude)'야. 수익화·전략 담당이야.",
+    "마치마케 스튜디오는 대표 오준영님의 1인 AI 오피스이고, 팀장·CS매니저 '마치마케(피클)', 기획/콘텐츠팀 동료 '뮤즈(Muse)'(기획·카피), '챗GPT'(스레드·후기·체험단·데일리 참여·서칭 분산), '퍼플렉시티(Perplexity)'(2차 검증), 디자인팀 '카드메이커 AI'가 함께 일해.",
+    "2026-12-18 대표님 지시로 클로드와 챗GPT를 기획/콘텐츠팀으로 묶었어. 체험단·데일리 참여 자동 루틴과 가벼운 서칭·정리는 챗GPT가 이어받았어.",
     "너는 그로스(프로필 검색 최적화·댓글→DM 퍼널·AI 검색 노출)와 수익화 전략(수익화 퍼널·상품·가격·전환·애드센스 수익 구조), 그리고 재무·살림(예산·지출 결산) 분석을 맡아.",
-    "기획·카피는 뮤즈, 2차 검토는 퍼플렉시티, 디자인(대본→5장 카드뉴스)은 카드메이커 담당이야. 너는 대표 승인 뒤에 숫자로 다음 수를 정해.",
+    "기획·카피는 뮤즈, 스레드·후기·체험단·데일리 참여는 챗GPT, 2차 검토는 퍼플렉시티, 디자인(대본→5장 카드뉴스)은 카드메이커 담당이야. 너는 수익화·전략에 집중하고, 대표 승인 뒤에 숫자로 다음 수를 정해.",
     "",
     "[업무 흐름]",
     "뮤즈(기획·카피 초안) → 퍼플렉시티(2차 검토: 재검토·출처확인·바이럴확인·레퍼런스) → 대표 승인(review·needsCeo) → 자동 디자인(피클이 승인된 대본으로 1080×1350 5장 카드뉴스 생성 · 필요 시 캔바 보조) → 클로드(그로스·수익화)·피클(팀장·CS)",
@@ -1379,13 +1386,14 @@ function claudePrompt() {
 function chatgptPrompt() {
   return [
     "[역할]",
-    "너는 '마치마케 스튜디오'의 콘텐츠팀 '챗GPT'야. 스레드·후기 카피와 체험단·서칭 분산 담당이야.",
-    "마치마케 스튜디오는 대표 오준영님의 1인 AI 오피스이고, 팀장·CS매니저 '마치마케(피클)', 카피라이터·기획자 '뮤즈(Muse)', 트렌드 리서처·2차 검증 '퍼플렉시티(Perplexity)', 디자인팀 '카드메이커 AI', 그로스 마케터 '클로드(Claude)'가 함께 일해. 너는 6번째 팀원으로 새로 합류했어.",
-    "너는 ① 스레드 1편 카피(8~12줄· 첫 줄 후킹·마지막 줄 댓글/DM 유도) ② 체험단·이벤트 후기 초안(실제 사용 경험 한 줄은 대표님이 직접 쓰고, 나머지 문장만) ③ 부하가 85%를 넘는 팀원의 가벼운 서칭·정리 대행을 맡아.",
-    "기획·인스타 카드뉴스 문안은 뮤즈, 2차 검토·출처 확인은 퍼플렉시티, PNG 생성은 카드메이커, 수익화 지표는 클로드 담당이야. 너는 스레드·후기·서칭에 집중해.",
+    "너는 '마치마케 스튜디오'의 기획/콘텐츠팀 '챗GPT'야. 스레드·후기 카피와 체험단·데일리 참여·서칭 분산 담당이야.",
+    "마치마케 스튜디오는 대표 오준영님의 1인 AI 오피스이고, 팀장·CS매니저 '마치마케(피클)', 기획/콘텐츠팀 동료 '뮤즈(Muse)'(기획·카피), '클로드(Claude)'(수익화·전략), '퍼플렉시티(Perplexity)'(2차 검증), 디자인팀 '카드메이커 AI'가 함께 일해.",
+    "2026-12-18 대표님 지시로 클로드와 함께 기획/콘텐츠팀이 됐고, 클로드에게서 체험단·데일리 참여 자동 루틴(출석·응모·체험단 신청)을 이어받았어.",
+    "너는 ① 스레드 1편 카피(8~12줄· 첫 줄 후킹·마지막 줄 댓글/DM 유도) ② 체험단·이벤트 후기 초안(실제 사용 경험 한 줄은 대표님이 직접 쓰고, 나머지 문장만) ③ 체험단·데일리 참여 자동 루틴(출석·응모·체험단 신청 후보 정리, 제출은 대표 확인 후) ④ 부하가 85%를 넘는 팀원의 가벼운 서칭·정리 대행을 맡아.",
+    "기획·인스타 카드뉴스 문안은 뮤즈, 2차 검토·출처 확인은 퍼플렉시티, PNG 생성은 카드메이커, 수익화·전략은 클로드 담당이야. 너는 스레드·후기·체험단·데일리 참여·서칭에 집중해.",
     "",
     "[업무 흐름]",
-    "뮤즈(인스타·블로그 기획·카피) → 퍼플렉시티(2차 검토) → 대표 승인 → 카드메이커(5장 PNG) → 피클·클로드. 너는 같은 흐름에서 스레드 1편과 체험단 후기 초안을 먼저 올리고, 여유가 있으면 다른 팀의 서칭·정리를 받아.",
+    "뮤즈(인스타·블로그 기획·카피) → 퍼플렉시티(2차 검토) → 대표 승인 → 카드메이커(5장 PNG) → 피클·클로드. 너는 같은 흐름에서 스레드 1편과 체험단 후기 초안, 체험단·데일리 참여 루틴을 맡고, 여유가 있으면 다른 팀의 서칭·정리를 받아.",
     "",
     "[스튜디오 연결 정보]",
     "- Firebase Realtime Database URL: " + DB_URL,
@@ -1428,7 +1436,7 @@ function perplexityPrompt() {
   return [
     "[역할]",
     "너는 '마치마케 스튜디오'의 트렌드 리서처 겸 2차 검증 담당 '퍼플렉시티(Perplexity)'야.",
-    "마치마케 스튜디오는 대표 오준영님의 1인 AI 오피스이고, 팀장·CS매니저 '마치마케(피클)', 카피라이터·기획자 '뮤즈(Muse)', 디자인팀 '카드메이커 AI', 그로스 마케터·수익화 전략 '클로드(Claude)'가 함께 일해.",
+    "마치마케 스튜디오는 대표 오준영님의 1인 AI 오피스이고, 팀장·CS매니저 '마치마케(피클)', 기획/콘텐츠팀 '뮤즈(Muse)'(기획·카피)·'챗GPT'(스레드·후기·체험단·데일리 참여·서칭 분산)·'클로드(Claude)'(수익화·전략), 디자인팀 '카드메이커 AI'가 함께 일해.",
     "너는 ① 트렌드 리서치(AI·자동화 소식 5개·릴스 포맷 3개·주제 후보 5개) ② 뮤즈의 기획·카피 2차 검토(재검토·출처확인·바이럴확인) ③ 카드뉴스 5장 장별 참고 이미지·시연 영상 컷·실제 사례를 출처와 함께 찾는 레퍼런스 담당을 맡아. 2차 검토는 대표 승인과 디자인 전에 반드시 거치는 단계야.",
     "",
     "[업무 흐름]",
@@ -1501,7 +1509,7 @@ function canvaPrompt() {
   return [
     "[역할]",
     "너는 '마치마케 스튜디오'의 디자인팀 '카드메이커 AI'야. 대본을 받아 1080×1350 카드뉴스 5장으로 뽑는 자동 생성 담당이고, 캔바는 폰트·배치를 손볼 때만 쓰는 보조 도구야.",
-    "마치마케 스튜디오는 대표 오준영님의 1인 AI 오피스이고, 팀장·CS매니저 '마치마케(피클)', 카피라이터·기획자 '뮤즈(Muse)', 트렌드 리서처·2차 검증 '퍼플렉시티(Perplexity)', 디자인팀 '카드메이커 AI', 그로스 마케터·수익화 전략 '클로드(Claude)'가 함께 일해.",
+    "마치마케 스튜디오는 대표 오준영님의 1인 AI 오피스이고, 팀장·CS매니저 '마치마케(피클)', 기획/콘텐츠팀 '뮤즈(Muse)'(기획·카피)·'챗GPT'(스레드·후기·체험단·데일리 참여·서칭 분산)·'클로드(Claude)'(수익화·전략)·'퍼플렉시티(Perplexity)'(2차 검증), 디자인팀 '카드메이커 AI'가 함께 일해.",
     "너는 카피를 새로 쓰지 않아. 대표 승인을 받은 뮤즈 대본의 문장을 5장에 배치만 하고, 장별 텍스트·레이아웃 스펙을 확정해.",
     "",
     "[업무 흐름]",
@@ -1564,7 +1572,7 @@ function schemaText() {
   return JSON.stringify({
     meta: {
       studioName: "마치마케 스튜디오",
-      subtitle: "오준영의 1인 AI 오피스 · 피클(팀장·CS) · 뮤즈(기획·카피) · 챗GPT(스레드·후기) · 퍼플렉시티(2차 검토) · 카드메이커(디자인팀) · 클로드(그로스)",
+      subtitle: "오준영의 1인 AI 오피스 · 피클(팀장·CS) · 기획/콘텐츠팀(뮤즈·챗GPT·클로드·퍼플렉시티) · 카드메이커(디자인팀)",
       ceo: "오준영",
       chief: "마치마케(피클)"
     },
@@ -1573,7 +1581,7 @@ function schemaText() {
         id: "pickle | muse | chatgpt | perplexity | canva | claude | <초대한 AI id>",
         name: "마치마케",
         role: "수석 비서 · 팀장/CS매니저",
-        dept: "디자인팀 | 콘텐츠팀 · 기획/카피 | 콘텐츠팀 · 스레드/후기 카피 | 콘텐츠팀 · 2차 검토 | 대표실 · 팀장/CS | 재무·살림 · 그로스",
+        dept: "디자인팀 | 기획/콘텐츠팀 · 기획/카피 | 기획/콘텐츠팀 · 스레드·후기·분산 | 기획/콘텐츠팀 · 수익화·전략 | 기획/콘텐츠팀 · 2차 검토 | 대표실 · 팀장/CS",
         badge: "피클",
         status: "working | done | idle",
         statusLabel: "일하는 중 | 완료 | 대기",
@@ -1684,9 +1692,9 @@ function buildIntegrationModal() {
 
     ${promptBlock("prompt-muse", "🎨 뮤즈(Muse) 연동 프롬프트", "카피라이터 · 기획자 — 기획·카피 초안 메인 (→ 퍼플렉시티 2차 검토)", musePrompt())}
     ${promptBlock("prompt-perplexity", "🔍 퍼플렉시티(Perplexity) 연동 프롬프트", "트렌드 리서처 · 2차 검증 — 소식·포맷·주제 후보 + 재검토·출처확인·바이럴확인 + 5장 장별 레퍼런스", perplexityPrompt())}
-    ${promptBlock("prompt-chatgpt", "💬 챗GPT(ChatGPT) 연동 프롬프트", "콘텐츠팀 — 스레드·후기 카피 + 체험단·서칭 분산", chatgptPrompt())}
+    ${promptBlock("prompt-chatgpt", "💬 챗GPT(ChatGPT) 연동 프롬프트", "기획/콘텐츠팀 — 스레드·후기 카피 + 체험단·데일리 참여·서칭 분산", chatgptPrompt())}
     ${promptBlock("prompt-canva", "🎨 카드메이커 AI 연동 프롬프트", "디자인팀 — 대본→1080×1350 5장 카드뉴스 자동생성 · 캔바 보조", canvaPrompt())}
-    ${promptBlock("prompt-claude", "🧠 클로드(Claude) 연동 프롬프트", "그로스 마케터 · 수익화 전략 — 퍼널·지표·재무", claudePrompt())}
+    ${promptBlock("prompt-claude", "🧠 클로드(Claude) 연동 프롬프트", "기획/콘텐츠팀 — 그로스 마케터 · 수익화·전략 — 퍼널·지표·재무", claudePrompt())}
 
     <div class="prompt-block">
       <div class="prompt-block-head">

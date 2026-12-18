@@ -17,7 +17,7 @@ export const CHAT_ROOM_LABEL = "# 마치마케-스튜디오";
 
 export const DEFAULT_META = {
   studioName: "마치마케 스튜디오",
-  subtitle: "오준영의 1인 AI 오피스 · 피클(팀장·CS) · 뮤즈(기획·카피) · 챗GPT(스레드·후기) · 퍼플렉시티(2차 검토) · 카드메이커(디자인팀) · 클로드(그로스)",
+  subtitle: "오준영의 1인 AI 오피스 · 피클(팀장·CS) · 기획/콘텐츠팀(뮤즈·챗GPT·클로드·퍼플렉시티) · 카드메이커(디자인팀)",
   ceo: "오준영",
   chief: "마치마케(피클)"
 };
@@ -34,10 +34,10 @@ export const STUDIO_ROOMS = {
   },
   contents: {
     id: "contents",
-    name: "콘텐츠팀",
+    name: "기획/콘텐츠팀",
     icon: "✍️",
     emoji: "📝",
-    tagline: "기획·카피 초안 → 2차 검토",
+    tagline: "기획·카피 → 2차 검토 · 수익화·전략",
     color: "#ff9fbe",
     tab: "contents"
   },
@@ -64,7 +64,7 @@ export const STUDIO_ROOMS = {
     name: "재무·살림",
     icon: "💰",
     emoji: "🧾",
-    tagline: "살림 예산과 협업 메모",
+    tagline: "재무 업무와 협업 메모 (공용 보드)",
     color: "#7fd6c2",
     tab: "finance"
   }
