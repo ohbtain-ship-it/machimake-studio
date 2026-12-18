@@ -3,8 +3,8 @@
 // 6명 전원의 출근 상태·부하·지금 하는 일을 첫 화면 한 판에 모은다.
 // =========================================================
 
-import { STUDIO_ROOMS } from "./config.js?v=11";
-import { shiftCard } from "./characters.js?v=11";
+import { STUDIO_ROOMS } from "./config.js?v=13";
+import { ISO_W, ISO_H, ISO_LAYOUT, ISO_ORDER } from "./isoffice.js?v=13";
 import {
   agentLoad,
   agentsBySlack,
@@ -13,7 +13,7 @@ import {
   eventStats,
   conversationStats,
   fmtClock
-} from "./metrics.js?v=11";
+} from "./metrics.js?v=13";
 
 const SHIFT_LABEL = {
   working: "출근 · 작업중",
@@ -74,26 +74,34 @@ export function viewOffice(S, H) {
   onShift.forEach((a) => { counts[[ "working", "done", "idle" ].includes(a.status) ? a.status : "idle"] += 1; });
   const offCount = agents.length - onShift.length;
 
-  const cards = agents.map((a) => {
-    const room = STUDIO_ROOMS[a.room || "ceo"] || STUDIO_ROOMS.ceo;
-    const st = ["working", "done", "idle"].includes(a.status) ? a.status : "idle";
-    return shiftCard(a, {
-      eid: esc,
-      roomColor: room.color,
-      roomName: room.name,
-      statusLabel: (a.shift || "on") === "off" ? "퇴근" : SHIFT_LABEL[st],
-      shortLabel: (a.shift || "on") === "off" ? "퇴근" : SHIFT_SHORT[st],
-      load: loads[a.id]
-    });
+  const reviewCount = Object.values(tasks).filter((t) => t && t.status === "review").length;
+
+  // 아이소메트릭 스테이지용 6명 캐릭터 (좌표·이름표·걷기 로직은 isoffice.js)
+  const isoAgents = ISO_ORDER.map((id) => {
+    const L = ISO_LAYOUT[id];
+    const a = agents.find((x) => x.id === id);
+    const st = a && ["working", "done", "idle"].includes(a.status) ? a.status : "idle";
+    const x = L.desk[0];
+    const y = L.desk[1];
+    return `
+      <button type="button" class="iso-agent" data-action="open-agent" data-id="${esc(id)}" data-iso="${esc(id)}"
+        data-state="${st === "working" ? "work" : "idle"}"
+        style="left:${(x / ISO_W * 100).toFixed(2)}%;top:${(y / ISO_H * 100).toFixed(2)}%;--c:${esc((a && a.color) || L.color)};--flip:1"
+        aria-label="${esc(L.label)} — ${esc(a ? (a.role || "팀원") : "팀원")} 상세 보기">
+        <span class="iso-bubble" data-iso-bubble></span>
+        <span class="iso-pill"><i aria-hidden="true"></i>${esc(L.label)}</span>
+        <span class="iso-figure"><img class="iso-sprite" src="assets/chars/${L.asset}.png" alt="" draggable="false" /></span>
+        <span class="iso-shadow" aria-hidden="true"></span>
+      </button>`;
   }).join("");
 
   const lastHandoffs = conv.list.filter((m) => m.toId || m.kind === "handoff").slice(-2).reverse();
 
   return `
-    <section class="shift-hero">
+    <section class="shift-hero iso-hero">
       <div class="shift-hero-text">
         <h2>🏢 한방에 출근현황</h2>
-        <p class="shift-sub">${esc(H.todayLabel())} · ${onShift.length}/${agents.length}명 출근${offCount ? ` (${offCount}명 퇴근)` : ""} · 카드를 누르면 상세</p>
+        <p class="shift-sub">${esc(H.todayLabel())} · 실시간 아이소메트릭 오피스 · ${onShift.length}/${agents.length}명 출근${offCount ? ` (${offCount}명 퇴근)` : ""} · 캐릭터를 누르면 상세</p>
       </div>
       <div class="shift-hero-stats">
         <span class="ss working"><b>${counts.working}</b><i>작업중</i></span>
@@ -104,12 +112,28 @@ export function viewOffice(S, H) {
       </div>
     </section>
 
-    <div class="shift-board" aria-label="팀 전원 출근 현황판">${cards}</div>
+    <div class="iso-stage" id="isoStage" role="group" aria-label="마치마케 스튜디오 아이소메트릭 오피스">
+      <img class="iso-bg" src="assets/office-bg.png" alt="마치마케 스튜디오 아이소메트릭 사무실" draggable="false" />
+      <div class="iso-world" id="isoWorld">${isoAgents}</div>
+      <span class="iso-live" aria-hidden="true"><i></i>LIVE</span>
+      <div class="iso-controls" role="group" aria-label="오피스 이동 제어">
+        <button type="button" class="iso-ctl" data-iso-ctl="focus" aria-pressed="false"><span aria-hidden="true">🎯</span> 전원 자리로 <b>OFF</b></button>
+        <button type="button" class="iso-ctl is-on" data-iso-ctl="roam" aria-pressed="true"><span aria-hidden="true">🚶</span> 자유 이동 <b>ON</b></button>
+      </div>
+    </div>
 
-    <div class="shift-strip">
-      <span class="shift-strip-label"><b>팀 전체 부하 ${totalPct}%</b><em>${totalPoints}/${totalLimit}</em></span>
-      <span class="shift-strip-bar"><i style="width:${totalPct}%"></i></span>
-      <span class="shift-strip-note">${busiest ? `가장 바쁜 사람 <b>${esc(busiest.agent.name)}</b> ${busiest.load.pct}%` : ""}</span>
+    <div class="iso-statusbar" aria-label="오피스 현황">
+      <div class="iso-sb-left">
+        <span class="iso-sb-chip working"><i></i>작업중 <b>${counts.working}</b></span>
+        <span class="iso-sb-chip review"><i></i>검토 대기 <b>${reviewCount}</b></span>
+        <span class="iso-sb-chip done"><i></i>완료 <b>${counts.done}</b></span>
+        <span class="iso-sb-chip idle"><i></i>대기 <b>${counts.idle}</b></span>
+        <span class="iso-sb-chip walk"><span aria-hidden="true">🚶</span> 이동 중 <b id="isoWalkCount">0</b></span>
+      </div>
+      <div class="iso-sb-right">
+        <span class="iso-sb-load">팀 부하 <b>${totalPct}%</b><span class="iso-sb-bar"><i style="width:${totalPct}%"></i></span><em>${totalPoints}/${totalLimit}</em></span>
+        <span class="iso-sb-note">${busiest ? `가장 바쁜 사람 <b>${esc(busiest.agent.name)}</b> ${busiest.load.pct}%` : ""}</span>
+      </div>
     </div>
 
     <div class="office-bottom">

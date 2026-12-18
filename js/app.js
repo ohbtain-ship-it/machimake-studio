@@ -15,10 +15,11 @@ import {
   updateDaily,
   saveAgent,
   updateAgent
-} from "./store.js?v=11";
+} from "./store.js?v=13";
 
-import { viewOffice, agentDetailHtml } from "./office.js?v=11";
-import { viewDaily, viewViral, viewTeam, viewEventsV2 } from "./views-daily.js?v=11";
+import { viewOffice, agentDetailHtml } from "./office.js?v=13";
+import { mountIsoStage } from "./isoffice.js?v=13";
+import { viewDaily, viewViral, viewTeam, viewEventsV2 } from "./views-daily.js?v=13";
 import {
   dailyStats,
   viralLatest,
@@ -28,7 +29,7 @@ import {
   agentsBySlack,
   CHANNEL_STATUS,
   isTodayTs
-} from "./metrics.js?v=11";
+} from "./metrics.js?v=13";
 
 import {
   DB_URL,
@@ -51,7 +52,7 @@ import {
   EVENT_STATUS,
   EVENT_STATUS_CYCLE,
   STATIC_AGENTS
-} from "./config.js?v=11";
+} from "./config.js?v=13";
 
 /* =========================================================
    State
@@ -587,6 +588,10 @@ function renderView() {
     default: html = viewOffice(state, H);
   }
   view.innerHTML = html;
+
+  if (activeTab === "office") {
+    mountIsoStage(view.querySelector("#isoStage"), state, H);
+  }
 
   if (activeTab === "chat") {
     const box = view.querySelector("#chatMessages");
