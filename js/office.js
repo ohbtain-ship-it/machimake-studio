@@ -3,8 +3,8 @@
 // 6명 전원의 출근 상태·부하·지금 하는 일을 첫 화면 한 판에 모은다.
 // =========================================================
 
-import { STUDIO_ROOMS } from "./config.js?v=15";
-import { ISO_LAYOUT, ISO_ORDER } from "./isoffice.js?v=15";
+import { STUDIO_ROOMS } from "./config.js?v=16";
+import { ISO_LAYOUT, ISO_ORDER, CEO_ID } from "./isoffice.js?v=16";
 import {
   agentLoad,
   agentsBySlack,
@@ -13,7 +13,7 @@ import {
   eventStats,
   conversationStats,
   fmtClock
-} from "./metrics.js?v=15";
+} from "./metrics.js?v=16";
 
 const SHIFT_LABEL = {
   working: "출근 · 작업중",
@@ -93,6 +93,20 @@ export function viewOffice(S, H) {
       </button>`;
   }).join("");
 
+  // 스테이지 속 대표(오준영 · 갑옷씨) — AI 팀원과 달리 클릭하면 대표실('내 차례')로 이동
+  const ceoL = ISO_LAYOUT[CEO_ID];
+  const ceoHtml = `
+      <button type="button" class="iso-agent iso-ceo" data-action="switch-tab" data-tab="ceo" data-iso="${esc(CEO_ID)}"
+        data-state="idle"
+        style="--c:${esc(ceoL.color)};--flip:1"
+        aria-label="👑 대표 오준영 — 대표실 내 차례 열기"
+        title="👑 대표실 · 내 차례 열기">
+        <span class="iso-bubble" data-iso-bubble></span>
+        <span class="iso-pill"><i aria-hidden="true"></i>${esc(ceoL.label)}</span>
+        <span class="iso-figure"><img class="iso-sprite" src="assets/chars/${esc(ceoL.asset)}.png" alt="" draggable="false" /></span>
+        <span class="iso-shadow" aria-hidden="true"></span>
+      </button>`;
+
   // 라이브 스테이지·상태 바 바로 아래: 6명이 지금 하는 일을 한 사람씩 카드로 구분 표기
   const isoCards = ISO_ORDER.map((id) => {
     const L = ISO_LAYOUT[id];
@@ -140,7 +154,7 @@ export function viewOffice(S, H) {
     <section class="shift-hero iso-hero">
       <div class="shift-hero-text">
         <h2>🏢 한방에 출근현황</h2>
-        <p class="shift-sub">${esc(H.todayLabel())} · 실시간 아이소메트릭 오피스 · ${onShift.length}/${agents.length}명 출근${offCount ? ` (${offCount}명 퇴근)` : ""} · 캐릭터를 누르면 상세</p>
+        <p class="shift-sub">${esc(H.todayLabel())} · 실시간 아이소메트릭 오피스 · 대표 + AI ${onShift.length}/${agents.length}명 출근${offCount ? ` (${offCount}명 퇴근)` : ""} · 캐릭터를 누르면 상세 (👑 대표는 대표실)</p>
       </div>
       <div class="shift-hero-stats">
         <span class="ss working"><b>${counts.working}</b><i>작업중</i></span>
@@ -152,8 +166,8 @@ export function viewOffice(S, H) {
     </section>
 
     <div class="iso-stage" id="isoStage" role="group" aria-label="마치마케 스튜디오 아이소메트릭 오피스">
-      <img class="iso-bg" src="assets/office-bg.png?v=15" alt="마치마케 스튜디오 아이소메트릭 사무실" draggable="false" />
-      <div class="iso-world" id="isoWorld">${isoAgents}</div>
+      <img class="iso-bg" src="assets/office-bg.png?v=16" alt="마치마케 스튜디오 아이소메트릭 사무실" draggable="false" />
+      <div class="iso-world" id="isoWorld">${isoAgents}${ceoHtml}</div>
       <span class="iso-live" aria-hidden="true"><i></i>LIVE</span>
       <div class="iso-controls" role="group" aria-label="오피스 이동 제어">
         <button type="button" class="iso-ctl" data-iso-ctl="focus" aria-pressed="false"><span aria-hidden="true">🎯</span> 전원 자리로 <b>OFF</b></button>
@@ -168,6 +182,7 @@ export function viewOffice(S, H) {
         <span class="iso-sb-chip done"><i></i>완료 <b>${counts.done}</b></span>
         <span class="iso-sb-chip idle"><i></i>대기 <b>${counts.idle}</b></span>
         <span class="iso-sb-chip walk"><span aria-hidden="true">🚶</span> 이동 중 <b id="isoWalkCount">0</b></span>
+        <span class="iso-sb-chip ceo" id="isoCeoState"><span aria-hidden="true">👑</span> 대표 <b>순찰 중</b></span>
       </div>
       <div class="iso-sb-right">
         <span class="iso-sb-load">팀 부하 <b>${totalPct}%</b><span class="iso-sb-bar"><i style="width:${totalPct}%"></i></span><em>${totalPoints}/${totalLimit}</em></span>
@@ -178,7 +193,7 @@ export function viewOffice(S, H) {
     <section class="iso-team" aria-label="팀원별 지금 하는 일">
       <header class="iso-team-head">
         <h3>👥 팀원별 지금 하는 일</h3>
-        <span class="iso-team-sub">6명 실시간 · 카드를 누르면 상세</span>
+        <span class="iso-team-sub">AI 6명 실시간 · 카드를 누르면 상세</span>
       </header>
       <div class="iso-cards">${isoCards}</div>
     </section>

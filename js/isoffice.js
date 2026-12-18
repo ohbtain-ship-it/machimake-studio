@@ -1,13 +1,14 @@
 // =========================================================
-// Machimake Studio — 아이소메트릭 라이브 오피스 (v15 · 2D 치이카와풍 배경)
-// office-bg.png(1055×785) 위에서 6명 캐릭터가 실제로 걸어 다니고 일한다.
+// Machimake Studio — 아이소메트릭 라이브 오피스 (v16 · 2D 치이카와풍 배경 + 대표 갑옷씨)
+// office-bg.png(1055×785) 위에서 AI 6명 캐릭터 + 대표(갑옷씨)가 실제로 걸어 다니고 일한다.
 // Firebase 실시간 상태(/studio/agents·tasks·messages)에 따라
 //  · working / 검토 대기 / 부하 높음 → 자기 책상에서 타이핑·집중
 //  · idle / done / 인수인계 발생     → 복도·정수기·소파·동료 자리로 이동
+//  · 대표(오준영 · 갑옷씨)           → 라운지 소파 자리에서 쉬거나 팀원 책상을 천천히 순찰
 // 좌표는 모두 배경 이미지(1055×785) 기준 발 위치(px).
 // =========================================================
 
-import { agentLoad } from "./metrics.js?v=15";
+import { agentLoad, dailyStats } from "./metrics.js?v=16";
 
 export const ISO_W = 1055;
 export const ISO_H = 785;
@@ -37,9 +38,17 @@ export const ISO_LAYOUT = {
   canva: {
     label: "카드메이커", asset: "canva", chii: "후루혼야", desk: [548, 680], color: "#8b3dff",
     workLines: ["카드뉴스 뽑는 중", "PNG 만드는 중", "커버 다듬는 중"]
+  },
+  // 대표(오준영 · 갑옷씨): AI 6명 부하 계산·카드에는 포함하지 않고 스테이지만 순찰한다.
+  ceo: {
+    label: "👑 대표", asset: "ceo", chii: "갑옷씨", desk: [900, 520], color: "#f0b429",
+    workLines: ["대표 자리에서 지켜보는 중 👑", "내 차례 확인 중 👑"]
   }
 };
 export const ISO_ORDER = ["pickle", "muse", "chatgpt", "claude", "perplexity", "canva"];
+export const CEO_ID = "ceo";
+// 스테이지에는 AI 6명 + 대표 1명이 서지만, 부하 계산·팀원 카드는 ISO_ORDER 6명 그대로다.
+export const ISO_STAGE_ORDER = [...ISO_ORDER, CEO_ID];
 
 /* -------------------- 걸어 다닐 수 있는 바닥 그래프 -------------------- */
 // 2D 사무실 배경(1055×785): 왼쪽 정수기·복합기 → 왼쪽 책상 2개 → 가운데 2개 → 오른쪽 라운지 구조.
@@ -49,7 +58,8 @@ const NODES = {
   cooler: [175, 525], printer: [235, 472], sofa: [878, 548], table: [790, 582],
   mid: [555, 500], front: [735, 612],
   H1: [203, 566], H2: [268, 614], H3: [338, 640],
-  H4: [525, 540], H5: [628, 472], H6: [725, 505]
+  H4: [525, 540], H5: [628, 472], H6: [725, 505],
+  ceo: [900, 520]
 };
 
 const EDGES = [
@@ -58,7 +68,8 @@ const EDGES = [
   ["claude", "mid"],
   ["mid", "H5"], ["H5", "perplexity"], ["H5", "H6"],
   ["H6", "front"], ["H6", "table"], ["table", "sofa"], ["front", "table"],
-  ["front", "chatgpt"], ["chatgpt", "canva"]
+  ["front", "chatgpt"], ["chatgpt", "canva"],
+  ["sofa", "ceo"]
 ];
 
 const ADJ = {};
@@ -109,8 +120,30 @@ const ROAM_PREFS = {
   chatgpt: ["front", "table", "printer", "cooler"],
   claude: ["sofa", "mid", "table", "cooler"],
   perplexity: ["table", "sofa", "mid", "printer"],
-  canva: ["front", "mid", "table", "printer"]
+  canva: ["front", "mid", "table", "printer"],
+  ceo: ["sofa", "table", "mid", "front", "cooler", "printer"]
 };
+
+// 대표 전용 이동 멘트(순찰·라운지)
+const CEO_SPOTS = {
+  sofa: { go: "🛋️ 대표 자리로 복귀", arrive: ["대표 자리에서 지켜보는 중 👀", "소파에서 생각 정리 중 🛋️"] },
+  table: { go: "☕ 커피 한 잔 가지러", arrive: ["커피 한 잔 ☕", "다과 타임 🍪"] },
+  mid: { go: "🚶 복도 순찰 나가는 길", arrive: ["복도 순찰 중 🚶", "다들 잘하고 있나 둘러보는 중 👀"] },
+  front: { go: "👀 앞줄 순찰", arrive: ["앞줄 구경 중 👀", "모니터 잘 돌아가나 확인 중 🖥️"] },
+  cooler: { go: "💧 정수기 가는 길", arrive: ["정수기에서 물 한 잔 💧"] },
+  printer: { go: "🖨️ 복합기 가는 길", arrive: ["출력물 확인 중 🖨️"] }
+};
+
+// 대표 말풍선: 대기 중인 승인 건이 있으면 그 수를, 없으면 1·1·1·순찰 멘트를 번갈아 보여 준다.
+function ceoLines(now) {
+  const n = ctl.ceoQueue || 0;
+  const pool = n > 0
+    ? [`승인할 거 ${n}건 있네`, `내 차례 ${n}건 확인해 볼까 👑`, `승인할 거 ${n}건 있네 — 대표실 가야지`]
+    : ["오늘 1·1·1 끝!", "다들 고생 많아요", "바이럴 체크 중", "순찰 한 바퀴 돌아볼까", "다들 잘하고 있나 👀"];
+  const slot = Math.floor(now / 7000);
+  const seed = n > 0 ? 0 : 1;
+  return pool[(slot + seed) % pool.length];
+}
 
 // 동료 자리를 찾아갈 때 옆에 서는 오프셋(px · 새 배경의 빈 바닥 기준)
 const VISIT_OFFSET = {
@@ -130,6 +163,7 @@ const ctl = {
   ag: {},
   roam: true,
   focus: false,
+  ceoQueue: 0,
   raf: 0,
   lastT: 0,
   lastMsgTs: null,
@@ -147,6 +181,7 @@ function ensureAgent(id) {
   const desk = ISO_LAYOUT[id].desk;
   ctl.ag[id] = {
     id,
+    isCEO: id === CEO_ID,
     exists: true,
     x: desk[0], y: desk[1],
     node: id,
@@ -181,8 +216,8 @@ export function mountIsoStage(stage, state, H) {
   ctl.world = stage.querySelector(".iso-world");
   ctl.reduced = prefersReduced();
 
-  // 1) DOM 요소 다시 묶기 (renderView 가 innerHTML 을 갈아끼울 때마다 호출됨)
-  for (const id of ISO_ORDER) {
+  // 1) DOM 요소 다시 묶기 (renderView 가 innerHTML 을 갈아끼울 때마다 호출됨) — AI 6명 + 대표
+  for (const id of ISO_STAGE_ORDER) {
     const el = stage.querySelector(`[data-iso="${id}"]`);
     const rt = ensureAgent(id);
     if (!el) { delete ctl.els[id]; continue; }
@@ -221,6 +256,13 @@ export function mountIsoStage(stage, state, H) {
     rt.deskBound = rt.off ? false : (rt.status === "working" || rt.over || rt.review > 0);
   }
 
+  // 2-b) 대표(갑옷씨) 런타임: Firebase 에이전트 기록과 무관하게 항상 출근 상태
+  const ceoRt = ensureAgent(CEO_ID);
+  ceoRt.exists = true;
+  ceoRt.off = false;
+  ceoRt.deskBound = false;
+  ctl.ceoQueue = ceoQueueCount(state);
+
   // 3) 새 인수인계 메시지 감지
   checkMessages(state, now);
 
@@ -252,11 +294,20 @@ function onStageClick(e) {
     ctl.roam = !ctl.roam;
     if (ctl.roam) ctl.focus = false;
   }
-  for (const id of ISO_ORDER) {
+  for (const id of ISO_STAGE_ORDER) {
     const rt = ctl.ag[id];
     if (rt && rt.queue.length === 0) rt.stopUntil = Math.min(rt.stopUntil, performance.now());
   }
   syncControls();
+}
+
+/* 대표가 결정할 것 = 승인 대기 업무 + 오늘 발행 대기 안건 (app.js ceoQueue 와 같은 기준) */
+function ceoQueueCount(state) {
+  const tasks = state.tasks || {};
+  const taskCount = Object.values(tasks).filter((t) => t && t.needsCeo && t.status !== "done").length;
+  let dailyReviews = 0;
+  try { dailyReviews = dailyStats(state.daily).rows.filter((r) => r.status === "review").length; } catch (_) { dailyReviews = 0; }
+  return taskCount + dailyReviews;
 }
 
 function syncControls() {
@@ -355,6 +406,24 @@ function arrive(id, now) {
   rt.walkPhrase = "";
 }
 
+// 대표 순찰: 팀원 책상을 더 자주 돌아보고, 나머지는 라운지·복도·창가 쪽 스팟을 돈다.
+function pickCeoRoam(id, now) {
+  const rt = ctl.ag[id];
+  const others = ISO_ORDER.filter((x) => ctl.ag[x] && ctl.ag[x].exists);
+  if (others.length && Math.random() < 0.55) {
+    const who = others[Math.floor(Math.random() * others.length)];
+    const offset = VISIT_OFFSET[who] || [40, 12];
+    const label = ISO_LAYOUT[who].label;
+    goTo(id, who, offset, `👀 ${label} 책상 순찰 중`, `${label}, 잘하고 있나? 👏`);
+    return;
+  }
+  const prefs = (ROAM_PREFS.ceo || ["sofa", "table", "mid"]).filter((k) => k !== rt.node);
+  const dest = prefs.length ? prefs[Math.floor(Math.random() * prefs.length)] : "sofa";
+  const spot = CEO_SPOTS[dest] || CEO_SPOTS.sofa;
+  const line = spot.arrive[Math.floor(Math.random() * spot.arrive.length)];
+  goTo(id, dest, null, spot.go, line);
+}
+
 function pickRoam(id, now) {
   const rt = ctl.ag[id];
   const prefs = (ROAM_PREFS[id] || ["cooler", "table", "mid"]).filter((k) => k !== rt.node);
@@ -397,7 +466,7 @@ function tick(now) {
 
   let walking = 0;
 
-  for (const id of ISO_ORDER) {
+  for (const id of ISO_STAGE_ORDER) {
     const rt = ctl.ag[id];
     const el = ctl.els[id];
     if (!rt || !el) continue;
@@ -424,7 +493,17 @@ function tick(now) {
       if (deskBound) {
         if (rt.node !== id) goTo(id, id, null, "", "");
       } else if (now >= rt.stopUntil) {
-        if (rt.node === id) {
+        if (rt.isCEO) {
+          // 대표는 대표 자리(라운지 소파)에서 조금 더 오래 쉬다가 천천히 순찰을 나선다
+          if (rt.node === id) {
+            if (Math.random() < 0.45) pickCeoRoam(id, now);
+            else rt.stopUntil = now + 5000 + Math.random() * 5000;
+          } else if (Math.random() < 0.35) {
+            goTo(id, id, null, "", "");
+          } else {
+            pickCeoRoam(id, now);
+          }
+        } else if (rt.node === id) {
           // 책상에서 쉬다가 62% 확률로 자리 이탈
           if (Math.random() < 0.62) {
             pickRoam(id, now);
@@ -446,7 +525,7 @@ function tick(now) {
       const dx = tx - rt.x;
       const dy = ty - rt.y;
       const dist = Math.hypot(dx, dy);
-      const step = speed * dt;
+      const step = speed * (rt.isCEO ? 0.72 : 1) * dt; // 대표는 천천히 순찰
       if (dist <= step) {
         rt.x = tx;
         rt.y = ty;
@@ -463,13 +542,19 @@ function tick(now) {
     applyDom(id, el, rt, k, now);
   }
 
-  // 상태바의 '이동 중' 숫자 (0.3초에 한 번만)
+  // 상태바의 '이동 중' 숫자 · '👑 대표 순찰 중/대표 자리' 표시 (0.3초에 한 번만)
   if (now - ctl.lastStatusPaint > 300) {
     ctl.lastStatusPaint = now;
     if (walking !== ctl.lastWalkCount) {
       ctl.lastWalkCount = walking;
       const wc = document.getElementById("isoWalkCount");
       if (wc) wc.textContent = String(walking);
+    }
+    const ceoTag = document.getElementById("isoCeoState");
+    if (ceoTag) {
+      const label = (ctl.focus || !ctl.roam) ? "대표 자리" : "순찰 중";
+      const b = ceoTag.querySelector("b");
+      if (b && b.textContent !== label) b.textContent = label;
     }
   }
 }
@@ -481,6 +566,25 @@ function computeView(id, rt, now) {
   const deskBound = rt.deskBound || wantFocus;
   let state = "idle";
   let bubble = "";
+
+  if (rt.isCEO) {
+    // 대표(갑옷씨): 걷는 중이면 순찰 멘트, 자리(라운지 소파)에 있으면 승인 건수·1·1·1 멘트
+    if (walking) {
+      state = "walk";
+      bubble = rt.walkPhrase || "순찰 나가는 길 🚶";
+    } else if (rt.node === CEO_ID) {
+      state = "idle";
+      bubble = ceoLines(now);
+    } else {
+      state = "rest";
+      bubble = now < rt.stopUntil ? (rt.bubble || ceoLines(now)) : "";
+    }
+    if (rt.bubbleOverride && now < rt.bubbleOverride.until) {
+      bubble = rt.bubbleOverride.text;
+      if (state !== "walk") state = "cheer";
+    }
+    return { state, bubble };
+  }
 
   if (rt.off) {
     state = "off";
@@ -544,7 +648,7 @@ function paintNow() {
   if (!root) return;
   const k = (root.clientWidth || ISO_W) / ISO_W;
   const now = performance.now();
-  for (const id of ISO_ORDER) {
+  for (const id of ISO_STAGE_ORDER) {
     const rt = ctl.ag[id];
     const el = ctl.els[id];
     if (!rt || !el) continue;
