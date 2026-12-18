@@ -246,7 +246,7 @@ function postsChart(items) {
               ${comments[c.i] > 0 ? `<b>${num(comments[c.i])}</b>` : ""}
             </span>`).join("")}
           </div>
-          <div class="an-xaxis an-xaxis-2">${cols.map((c) => `<span><i>${esc(c.meta.short)}</i><b>${esc(c.p.label || "")}</b></span>`).join("")}</div>
+          <div class="an-xaxis an-xaxis-2">${cols.map((c) => `<span><i>${escAttr(c.meta.short)}</i><b>${escAttr(c.p.label || "")}</b></span>`).join("")}</div>
         </div>
       </div>
       ${yAxisHtml(cTicks, (t) => num(Math.round(t)), "right")}
