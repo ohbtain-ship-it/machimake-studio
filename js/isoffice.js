@@ -557,7 +557,7 @@ function tick(now) {
     }
     const ceoTag = document.getElementById("isoCeoState");
     if (ceoTag) {
-      const label = (ctl.focus || !ctl.roam) ? "대표 자리" : "순찰 중";
+      const label = (ctl.focus || !ctl.roam) ? "대기 중" : "순찰 중";
       const b = ceoTag.querySelector("b");
       if (b && b.textContent !== label) b.textContent = label;
     }
