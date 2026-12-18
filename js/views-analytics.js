@@ -148,7 +148,8 @@ function revenueChart(days) {
   const usdVals = days.map((d) => (d.adsense && typeof d.adsense.revenueUsd === "number" ? d.adsense.revenueUsd : null));
   const krwVals = days.map((d) => (d.coupang && typeof d.coupang.revenueKrw === "number" ? d.coupang.revenueKrw : null));
   const usdMax = axisMaxMoney(Math.max(0, ...usdVals.filter((v) => v != null)));
-  const krwMax = axisMaxMoney(Math.max(0, ...krwVals.filter((v) => v != null)));
+  const krwBase = Math.max(0, ...krwVals.filter((v) => v != null));
+  const krwMax = krwBase <= 0 ? 1000 : axisMaxMoney(krwBase);
   const usdTicks = ticks5(usdMax);
   const krwTicks = ticks5(krwMax);
 
