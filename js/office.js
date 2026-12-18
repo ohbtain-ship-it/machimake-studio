@@ -3,8 +3,8 @@
 // 6명 전원의 출근 상태·부하·지금 하는 일을 첫 화면 한 판에 모은다.
 // =========================================================
 
-import { STUDIO_ROOMS } from "./config.js?v=14";
-import { ISO_LAYOUT, ISO_ORDER } from "./isoffice.js?v=14";
+import { STUDIO_ROOMS } from "./config.js?v=15";
+import { ISO_LAYOUT, ISO_ORDER } from "./isoffice.js?v=15";
 import {
   agentLoad,
   agentsBySlack,
@@ -13,7 +13,7 @@ import {
   eventStats,
   conversationStats,
   fmtClock
-} from "./metrics.js?v=14";
+} from "./metrics.js?v=15";
 
 const SHIFT_LABEL = {
   working: "출근 · 작업중",
@@ -93,6 +93,47 @@ export function viewOffice(S, H) {
       </button>`;
   }).join("");
 
+  // 라이브 스테이지·상태 바 바로 아래: 6명이 지금 하는 일을 한 사람씩 카드로 구분 표기
+  const isoCards = ISO_ORDER.map((id) => {
+    const L = ISO_LAYOUT[id];
+    const a = agents.find((x) => x.id === id) || null;
+    const load = loads[id] || (a ? agentLoad(a, tasks, S.routines) : { pct: 0, points: 0, limit: 10, level: "ok", openCount: 0, open: [] });
+    const st = a && ["working", "done", "idle"].includes(a.status) ? a.status : "idle";
+    const off = !a || (a.shift || "on") === "off";
+    const rev = Object.values(tasks).filter((t) => t && t.assigneeId === id && t.status === "review").length;
+    const open = load.open || [];
+    const focus = open.find((t) => t.status === "in_progress") || open.find((t) => t.status === "review") || open[0] || null;
+    const taskText = off
+      ? "퇴근했어요 🌙"
+      : (a && (a.currentTask || (focus && focus.title) || a.speech)) || "다음 일을 기다리는 중";
+    const badge = off
+      ? { label: "퇴근", tone: "idle" }
+      : st === "working"
+        ? { label: "작업중", tone: "working" }
+        : rev > 0
+          ? { label: "검토", tone: "review" }
+          : { label: "대기", tone: "idle" };
+    const role = a && a.role ? a.role : "팀원";
+    return `
+      <button type="button" class="iso-card is-${esc(badge.tone)} level-${esc(load.level)}" data-action="open-agent" data-id="${esc(id)}" data-card="${esc(id)}"
+        style="--c:${esc(L.color)}"
+        aria-label="${esc(L.label)} — ${esc(role)} · ${esc(badge.label)} · 부하 ${load.pct}% 상세 보기">
+        <span class="iso-card-top">
+          <span class="iso-card-ico"><img src="assets/chars/${esc(L.asset)}.png" alt="" draggable="false" /></span>
+          <span class="iso-card-id">
+            <b class="iso-card-name">${esc(L.label)}</b>
+            <small class="iso-card-role">${esc(role)}</small>
+          </span>
+          <span class="iso-card-badge ${esc(badge.tone)}"><i aria-hidden="true"></i>${esc(badge.label)}</span>
+        </span>
+        <span class="iso-card-task"><span class="iso-card-task-ico" aria-hidden="true">🖊</span> ${esc(taskText)}</span>
+        <span class="iso-card-load">
+          <span class="iso-card-gauge"><i style="width:${Math.min(100, load.pct)}%"></i></span>
+          <span class="iso-card-loadtext">부하 <b>${load.pct}%</b> <em>${load.points}/${load.limit}</em>${load.openCount ? ` · 일 ${load.openCount}건` : ""}${rev > 0 ? ` · 검토 ${rev}` : ""}</span>
+        </span>
+      </button>`;
+  }).join("");
+
   const lastHandoffs = conv.list.filter((m) => m.toId || m.kind === "handoff").slice(-2).reverse();
 
   return `
@@ -111,7 +152,7 @@ export function viewOffice(S, H) {
     </section>
 
     <div class="iso-stage" id="isoStage" role="group" aria-label="마치마케 스튜디오 아이소메트릭 오피스">
-      <img class="iso-bg" src="assets/office-bg.png" alt="마치마케 스튜디오 아이소메트릭 사무실" draggable="false" />
+      <img class="iso-bg" src="assets/office-bg.png?v=15" alt="마치마케 스튜디오 아이소메트릭 사무실" draggable="false" />
       <div class="iso-world" id="isoWorld">${isoAgents}</div>
       <span class="iso-live" aria-hidden="true"><i></i>LIVE</span>
       <div class="iso-controls" role="group" aria-label="오피스 이동 제어">
@@ -133,6 +174,14 @@ export function viewOffice(S, H) {
         <span class="iso-sb-note">${busiest ? `가장 바쁜 사람 <b>${esc(busiest.agent.name)}</b> ${busiest.load.pct}%` : ""}</span>
       </div>
     </div>
+
+    <section class="iso-team" aria-label="팀원별 지금 하는 일">
+      <header class="iso-team-head">
+        <h3>👥 팀원별 지금 하는 일</h3>
+        <span class="iso-team-sub">6명 실시간 · 카드를 누르면 상세</span>
+      </header>
+      <div class="iso-cards">${isoCards}</div>
+    </section>
 
     <div class="office-bottom">
       <section class="mini-card">

@@ -1,13 +1,13 @@
 // =========================================================
-// Machimake Studio — 아이소메트릭 라이브 오피스 (v13)
-// office-bg.png(1055×960) 위에서 6명 캐릭터가 실제로 걸어 다니고 일한다.
+// Machimake Studio — 아이소메트릭 라이브 오피스 (v15 · 2D 치이카와풍 배경)
+// office-bg.png(1055×785) 위에서 6명 캐릭터가 실제로 걸어 다니고 일한다.
 // Firebase 실시간 상태(/studio/agents·tasks·messages)에 따라
 //  · working / 검토 대기 / 부하 높음 → 자기 책상에서 타이핑·집중
 //  · idle / done / 인수인계 발생     → 복도·정수기·소파·동료 자리로 이동
 // 좌표는 모두 배경 이미지(1055×785) 기준 발 위치(px).
 // =========================================================
 
-import { agentLoad } from "./metrics.js?v=14";
+import { agentLoad } from "./metrics.js?v=15";
 
 export const ISO_W = 1055;
 export const ISO_H = 785;
@@ -15,49 +15,50 @@ export const ISO_H = 785;
 /* -------------------- 캐릭터·이름표·자리 -------------------- */
 export const ISO_LAYOUT = {
   pickle: {
-    label: "피클", asset: "pickle", chii: "치이카와", desk: [235, 413], color: "#b79cff",
+    label: "피클", asset: "pickle", chii: "치이카와", desk: [352, 578], color: "#b79cff",
     workLines: ["팀 점검 중", "대표 보고 정리 중", "일정 체크 중"]
   },
   muse: {
-    label: "뮤즈", asset: "muse", chii: "하치와레", desk: [345, 429], color: "#ff9fbe",
+    label: "뮤즈", asset: "muse", chii: "하치와레", desk: [462, 528], color: "#ff9fbe",
     workLines: ["대본 작성 중", "카피 다듬는 중", "초안 쓰는 중"]
   },
   chatgpt: {
-    label: "챗GPT", asset: "chatgpt", chii: "우사기", desk: [600, 555], color: "#10a37f",
+    label: "챗GPT", asset: "chatgpt", chii: "우사기", desk: [665, 630], color: "#10a37f",
     workLines: ["스레드 초안 중", "체험단 루틴 확인 중", "글 쓰는 중"]
   },
   claude: {
-    label: "클로드", asset: "claude", chii: "쿠리만쥬", desk: [430, 520], color: "#7fd6c2",
+    label: "클로드", asset: "claude", chii: "쿠리만쥬", desk: [505, 342], color: "#7fd6c2",
     workLines: ["수익화 구상 중", "전략 메모 중", "퍼널 설계 중"]
   },
   perplexity: {
-    label: "퍼플렉시티", asset: "perplexity", chii: "모몽가", desk: [762, 455], color: "#20b8cd",
+    label: "퍼플렉시티", asset: "perplexity", chii: "모몽가", desk: [665, 445], color: "#20b8cd",
     workLines: ["2차 검토 중", "출처 확인 중", "리서치 중"]
   },
   canva: {
-    label: "카드메이커", asset: "canva", chii: "후루혼야", desk: [610, 645], color: "#8b3dff",
+    label: "카드메이커", asset: "canva", chii: "후루혼야", desk: [548, 680], color: "#8b3dff",
     workLines: ["카드뉴스 뽑는 중", "PNG 만드는 중", "커버 다듬는 중"]
   }
 };
 export const ISO_ORDER = ["pickle", "muse", "chatgpt", "claude", "perplexity", "canva"];
 
 /* -------------------- 걸어 다닐 수 있는 바닥 그래프 -------------------- */
+// 2D 사무실 배경(1055×785): 왼쪽 정수기·복합기 → 왼쪽 책상 2개 → 가운데 2개 → 오른쪽 라운지 구조.
 const NODES = {
-  pickle: [235, 413], muse: [345, 429], claude: [430, 520], chatgpt: [600, 555],
-  perplexity: [762, 455], canva: [610, 645],
-  cooler: [160, 417], printer: [168, 497], sofa: [895, 555], table: [800, 545],
-  mid: [640, 585], front: [600, 680],
-  H1: [245, 419], H2: [530, 535], H3: [795, 493]
+  pickle: [352, 578], muse: [462, 528], claude: [505, 342], chatgpt: [665, 630],
+  perplexity: [665, 445], canva: [548, 680],
+  cooler: [175, 525], printer: [235, 472], sofa: [878, 548], table: [790, 582],
+  mid: [555, 500], front: [735, 612],
+  H1: [203, 566], H2: [268, 614], H3: [338, 640],
+  H4: [525, 540], H5: [628, 472], H6: [725, 505]
 };
 
 const EDGES = [
-  ["pickle", "H1"], ["pickle", "muse"], ["muse", "H1"], ["muse", "claude"],
-  ["H1", "cooler"], ["H1", "printer"], ["H1", "H2"], ["H1", "mid"],
-  ["claude", "H2"], ["H2", "chatgpt"], ["H2", "mid"],
-  ["chatgpt", "canva"], ["chatgpt", "mid"], ["chatgpt", "table"], ["chatgpt", "sofa"],
-  ["canva", "mid"], ["canva", "front"], ["canva", "H3"], ["canva", "table"],
-  ["mid", "front"], ["mid", "H3"], ["mid", "table"],
-  ["H3", "table"], ["H3", "sofa"], ["H3", "perplexity"], ["table", "sofa"]
+  ["pickle", "H3"], ["H3", "H2"], ["H2", "H1"], ["H1", "cooler"], ["cooler", "printer"],
+  ["pickle", "muse"], ["pickle", "H4"], ["muse", "H4"], ["muse", "mid"], ["H4", "mid"],
+  ["claude", "mid"],
+  ["mid", "H5"], ["H5", "perplexity"], ["H5", "H6"],
+  ["H6", "front"], ["H6", "table"], ["table", "sofa"], ["front", "table"],
+  ["front", "chatgpt"], ["chatgpt", "canva"]
 ];
 
 const ADJ = {};
@@ -103,18 +104,18 @@ const SPOTS = {
 };
 
 const ROAM_PREFS = {
-  pickle: ["cooler", "printer", "sofa", "mid", "table"],
-  muse: ["table", "cooler", "printer", "sofa"],
-  chatgpt: ["printer", "cooler", "front", "table"],
-  claude: ["sofa", "table", "mid", "cooler"],
-  perplexity: ["table", "sofa", "cooler", "printer"],
-  canva: ["printer", "cooler", "mid", "front"]
+  pickle: ["cooler", "printer", "mid", "table", "sofa"],
+  muse: ["mid", "table", "printer", "cooler"],
+  chatgpt: ["front", "table", "printer", "cooler"],
+  claude: ["sofa", "mid", "table", "cooler"],
+  perplexity: ["table", "sofa", "mid", "printer"],
+  canva: ["front", "mid", "table", "printer"]
 };
 
-// 동료 자리를 찾아갈 때 옆에 서는 오프셋(px)
+// 동료 자리를 찾아갈 때 옆에 서는 오프셋(px · 새 배경의 빈 바닥 기준)
 const VISIT_OFFSET = {
-  pickle: [46, 10], muse: [-46, 12], claude: [44, 12],
-  chatgpt: [-44, 14], perplexity: [40, 16], canva: [42, 14]
+  pickle: [48, 6], muse: [48, 10], claude: [32, 96],
+  chatgpt: [-48, 14], perplexity: [44, 16], canva: [46, 6]
 };
 
 const REST_LINES = ["잠깐 휴식 중 ☕", "생각 정리 중 💭", "다음 일 기다리는 중 ✨"];

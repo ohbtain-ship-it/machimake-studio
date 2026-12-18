@@ -810,6 +810,93 @@
 .iso-sb-note { font-size: 10.5px; color: var(--muted); font-weight: 700; white-space: nowrap; }
 .iso-sb-note b { color: var(--ink-soft); }
 
+/* ============================ 6인 업무 카드 그리드 (v15) ============================ */
+.iso-team {
+  max-width: 1000px;
+  margin: 12px auto 0;
+}
+.iso-team-head {
+  display: flex; align-items: baseline; gap: 8px;
+  margin: 0 4px 8px;
+}
+.iso-team-head h3 { margin: 0; font-size: 13.5px; letter-spacing: -0.02em; }
+.iso-team-sub { font-size: 10.5px; color: var(--muted); font-weight: 700; }
+.iso-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.iso-card {
+  position: relative;
+  display: flex; flex-direction: column; gap: 7px;
+  text-align: left; min-width: 0;
+  padding: 11px 12px 10px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #ffffff 0%, color-mix(in srgb, var(--c, #b79cff) 9%, #fff) 100%);
+  border: 1px solid color-mix(in srgb, var(--c, #b79cff) 30%, #fff);
+  box-shadow: 0 3px 12px rgba(122, 98, 190, 0.09);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  cursor: pointer;
+}
+.iso-card:hover { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(122, 98, 190, 0.16); }
+.iso-card:focus-visible { outline: 3px solid var(--lav-400); outline-offset: 2px; }
+.iso-card.level-warn { border-color: #ffcf8f; }
+.iso-card.level-over { border-color: rgba(255, 111, 142, 0.55); }
+.iso-card.is-working { box-shadow: 0 0 0 2px rgba(95, 208, 184, 0.22), 0 4px 14px rgba(95, 208, 184, 0.12); }
+.iso-card-top { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.iso-card-ico {
+  flex: 0 0 auto; width: 42px; height: 42px; border-radius: 14px;
+  display: grid; place-items: center; overflow: hidden;
+  background: color-mix(in srgb, var(--c, #b79cff) 20%, #fff);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c, #b79cff) 32%, #fff);
+}
+.iso-card-ico img { width: 36px; height: 36px; object-fit: contain; display: block; }
+.iso-card-id { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
+.iso-card-name {
+  font-size: 13px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); line-height: 1.2;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.iso-card-role {
+  font-size: 9.5px; font-weight: 600; color: var(--muted); line-height: 1.3;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.iso-card-badge {
+  margin-left: auto; flex: 0 0 auto;
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 2px 7px; border-radius: 999px;
+  font-size: 9.5px; font-weight: 800; white-space: nowrap;
+  background: #f1f0f6; color: #77738e;
+}
+.iso-card-badge i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.iso-card-badge.working { background: var(--mint-100); color: #1f7a66; }
+.iso-card-badge.review { background: var(--peach-100); color: #a7631f; }
+.iso-card-badge.idle { background: #f1f0f6; color: #77738e; }
+.iso-card-task {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  min-height: 30px;
+  font-size: 11px; font-weight: 700; line-height: 1.38; color: var(--ink-soft);
+  word-break: keep-all;
+}
+.iso-card-task-ico { margin-right: 2px; font-size: 10px; }
+.iso-card-load { display: flex; flex-direction: column; gap: 3px; margin-top: auto; }
+.iso-card-gauge { display: block; height: 6px; border-radius: 999px; background: #efe9f8; overflow: hidden; }
+.iso-card-gauge > i {
+  display: block; height: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, #8fe3cf, #5fd0b8);
+  transition: width 0.4s ease;
+}
+.iso-card.level-warn .iso-card-gauge > i { background: linear-gradient(90deg, #ffd28a, #ffb054); }
+.iso-card.level-over .iso-card-gauge > i { background: linear-gradient(90deg, #ffa9bf, #ff6f8e); }
+.iso-card-loadtext {
+  font-size: 9.5px; color: var(--muted); font-weight: 700; line-height: 1.3;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.iso-card-loadtext b { color: var(--ink-soft); font-size: 10px; }
+.iso-card-loadtext em { font-style: normal; font-weight: 600; opacity: 0.82; }
+
+@media (max-width: 900px) {
+  .iso-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 720px) {
   .iso-stage { border-radius: 16px; }
   .iso-controls { right: 6px; bottom: 6px; gap: 4px; }
@@ -825,6 +912,23 @@
   .iso-sb-bar { width: 56px; }
   .iso-sb-note { display: none; }
   .iso-sb-right { flex: 1 1 100%; margin-left: 0; }
+  .iso-team { margin-top: 9px; }
+  .iso-team-head { margin: 0 2px 6px; gap: 6px; }
+  .iso-team-head h3 { font-size: 12.5px; }
+  .iso-team-sub { font-size: 9px; }
+  .iso-cards { gap: 7px; }
+  .iso-card { padding: 8px 8px 7px; border-radius: 14px; gap: 5px; }
+  .iso-card-top { gap: 6px; }
+  .iso-card-ico { width: 30px; height: 30px; border-radius: 10px; }
+  .iso-card-ico img { width: 26px; height: 26px; }
+  .iso-card-name { font-size: 11.5px; }
+  .iso-card-role { font-size: 8.5px; }
+  .iso-card-badge { font-size: 8px; padding: 1px 5px; gap: 2px; }
+  .iso-card-badge i { width: 4px; height: 4px; }
+  .iso-card-task { font-size: 9.5px; line-height: 1.32; min-height: 25px; }
+  .iso-card-gauge { height: 5px; }
+  .iso-card-loadtext { font-size: 8.5px; }
+  .iso-card-loadtext b { font-size: 9px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .iso-sprite, .iso-shadow, .iso-live i { animation: none !important; }
