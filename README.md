@@ -126,6 +126,7 @@ machimake-studio/
 
 - 일별 `status`: `verified`(확정 실측) | `partial`(당일 잠정) | `pending`(집계 전, 값은 `null`) | `noData`(보고서에 행 없음, 값은 `null`)
 - 게시물 `views`: 확인하지 못하면 `0`으로 두지 말고 `null` + `viewsStatus: "pending"` + `viewsNote`(사유). 화면은 '측정 전'으로 표시합니다.
+- Firebase RTDB는 `null` 값을 저장하지 않아 키가 빠집니다(예: 측정 전 게시물의 `views`, `noData` 일자의 `impressions`). 웹앱은 키가 없거나 `null`이면 '측정 전/기록 없음'으로 처리하므로, 루틴도 모르는 값은 `null`로 두거나 키를 지우면 됩니다(절대 `0`으로 채우지 않기).
 - `posts.items[].channel`: `instagram` | `threads` | `tistory` | `naverblog`
 - 새 게시물을 추가할 때마다 `items` 배열에 항목을 추가하고 `updatedAt`·`measuredAt`을 갱신합니다.
 
