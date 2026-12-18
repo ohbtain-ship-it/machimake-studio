@@ -4,38 +4,38 @@
 // Firebase 실시간 상태(/studio/agents·tasks·messages)에 따라
 //  · working / 검토 대기 / 부하 높음 → 자기 책상에서 타이핑·집중
 //  · idle / done / 인수인계 발생     → 복도·정수기·소파·동료 자리로 이동
-// 좌표는 모두 배경 이미지(1055×960) 기준 발 위치(px).
+// 좌표는 모두 배경 이미지(1055×785) 기준 발 위치(px).
 // =========================================================
 
-import { agentLoad } from "./metrics.js?v=13";
+import { agentLoad } from "./metrics.js?v=14";
 
 export const ISO_W = 1055;
-export const ISO_H = 960;
+export const ISO_H = 785;
 
 /* -------------------- 캐릭터·이름표·자리 -------------------- */
 export const ISO_LAYOUT = {
   pickle: {
-    label: "피클", asset: "pickle", chii: "치이카와", desk: [235, 468], color: "#b79cff",
+    label: "피클", asset: "pickle", chii: "치이카와", desk: [235, 413], color: "#b79cff",
     workLines: ["팀 점검 중", "대표 보고 정리 중", "일정 체크 중"]
   },
   muse: {
-    label: "뮤즈", asset: "muse", chii: "하치와레", desk: [345, 484], color: "#ff9fbe",
+    label: "뮤즈", asset: "muse", chii: "하치와레", desk: [345, 429], color: "#ff9fbe",
     workLines: ["대본 작성 중", "카피 다듬는 중", "초안 쓰는 중"]
   },
   chatgpt: {
-    label: "챗GPT", asset: "chatgpt", chii: "우사기", desk: [600, 610], color: "#10a37f",
+    label: "챗GPT", asset: "chatgpt", chii: "우사기", desk: [600, 555], color: "#10a37f",
     workLines: ["스레드 초안 중", "체험단 루틴 확인 중", "글 쓰는 중"]
   },
   claude: {
-    label: "클로드", asset: "claude", chii: "쿠리만쥬", desk: [430, 575], color: "#7fd6c2",
+    label: "클로드", asset: "claude", chii: "쿠리만쥬", desk: [430, 520], color: "#7fd6c2",
     workLines: ["수익화 구상 중", "전략 메모 중", "퍼널 설계 중"]
   },
   perplexity: {
-    label: "퍼플렉시티", asset: "perplexity", chii: "모몽가", desk: [762, 510], color: "#20b8cd",
+    label: "퍼플렉시티", asset: "perplexity", chii: "모몽가", desk: [762, 455], color: "#20b8cd",
     workLines: ["2차 검토 중", "출처 확인 중", "리서치 중"]
   },
   canva: {
-    label: "카드메이커", asset: "canva", chii: "후루혼야", desk: [610, 700], color: "#8b3dff",
+    label: "카드메이커", asset: "canva", chii: "후루혼야", desk: [610, 645], color: "#8b3dff",
     workLines: ["카드뉴스 뽑는 중", "PNG 만드는 중", "커버 다듬는 중"]
   }
 };
@@ -43,11 +43,11 @@ export const ISO_ORDER = ["pickle", "muse", "chatgpt", "claude", "perplexity", "
 
 /* -------------------- 걸어 다닐 수 있는 바닥 그래프 -------------------- */
 const NODES = {
-  pickle: [235, 468], muse: [345, 484], claude: [430, 575], chatgpt: [600, 610],
-  perplexity: [762, 510], canva: [610, 700],
-  cooler: [160, 472], printer: [168, 552], sofa: [895, 610], table: [800, 600],
-  mid: [640, 640], front: [600, 735],
-  H1: [245, 474], H2: [530, 590], H3: [795, 548]
+  pickle: [235, 413], muse: [345, 429], claude: [430, 520], chatgpt: [600, 555],
+  perplexity: [762, 455], canva: [610, 645],
+  cooler: [160, 417], printer: [168, 497], sofa: [895, 555], table: [800, 545],
+  mid: [640, 585], front: [600, 680],
+  H1: [245, 419], H2: [530, 535], H3: [795, 493]
 };
 
 const EDGES = [

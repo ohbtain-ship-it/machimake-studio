@@ -15,11 +15,11 @@ import {
   updateDaily,
   saveAgent,
   updateAgent
-} from "./store.js?v=13";
+} from "./store.js?v=14";
 
-import { viewOffice, agentDetailHtml } from "./office.js?v=13";
-import { mountIsoStage } from "./isoffice.js?v=13";
-import { viewDaily, viewViral, viewTeam, viewEventsV2 } from "./views-daily.js?v=13";
+import { viewOffice, agentDetailHtml } from "./office.js?v=14";
+import { mountIsoStage } from "./isoffice.js?v=14";
+import { viewDaily, viewViral, viewTeam, viewEventsV2 } from "./views-daily.js?v=14";
 import {
   dailyStats,
   viralLatest,
@@ -29,7 +29,7 @@ import {
   agentsBySlack,
   CHANNEL_STATUS,
   isTodayTs
-} from "./metrics.js?v=13";
+} from "./metrics.js?v=14";
 
 import {
   DB_URL,
@@ -52,7 +52,7 @@ import {
   EVENT_STATUS,
   EVENT_STATUS_CYCLE,
   STATIC_AGENTS
-} from "./config.js?v=13";
+} from "./config.js?v=14";
 
 /* =========================================================
    State

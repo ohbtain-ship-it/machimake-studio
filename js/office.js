@@ -3,8 +3,8 @@
 // 6명 전원의 출근 상태·부하·지금 하는 일을 첫 화면 한 판에 모은다.
 // =========================================================
 
-import { STUDIO_ROOMS } from "./config.js?v=13";
-import { ISO_W, ISO_H, ISO_LAYOUT, ISO_ORDER } from "./isoffice.js?v=13";
+import { STUDIO_ROOMS } from "./config.js?v=14";
+import { ISO_LAYOUT, ISO_ORDER } from "./isoffice.js?v=14";
 import {
   agentLoad,
   agentsBySlack,
@@ -13,7 +13,7 @@ import {
   eventStats,
   conversationStats,
   fmtClock
-} from "./metrics.js?v=13";
+} from "./metrics.js?v=14";
 
 const SHIFT_LABEL = {
   working: "출근 · 작업중",
@@ -81,12 +81,10 @@ export function viewOffice(S, H) {
     const L = ISO_LAYOUT[id];
     const a = agents.find((x) => x.id === id);
     const st = a && ["working", "done", "idle"].includes(a.status) ? a.status : "idle";
-    const x = L.desk[0];
-    const y = L.desk[1];
     return `
       <button type="button" class="iso-agent" data-action="open-agent" data-id="${esc(id)}" data-iso="${esc(id)}"
         data-state="${st === "working" ? "work" : "idle"}"
-        style="left:${(x / ISO_W * 100).toFixed(2)}%;top:${(y / ISO_H * 100).toFixed(2)}%;--c:${esc((a && a.color) || L.color)};--flip:1"
+        style="--c:${esc((a && a.color) || L.color)};--flip:1"
         aria-label="${esc(L.label)} — ${esc(a ? (a.role || "팀원") : "팀원")} 상세 보기">
         <span class="iso-bubble" data-iso-bubble></span>
         <span class="iso-pill"><i aria-hidden="true"></i>${esc(L.label)}</span>
