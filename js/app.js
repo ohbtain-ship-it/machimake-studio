@@ -15,11 +15,12 @@ import {
   updateDaily,
   saveAgent,
   updateAgent
-} from "./store.js?v=16";
+} from "./store.js?v=17";
 
-import { viewOffice, agentDetailHtml } from "./office.js?v=16";
-import { mountIsoStage } from "./isoffice.js?v=16";
-import { viewDaily, viewViral, viewTeam, viewEventsV2 } from "./views-daily.js?v=16";
+import { viewOffice, agentDetailHtml } from "./office.js?v=17";
+import { mountIsoStage } from "./isoffice.js?v=17";
+import { viewDaily, viewViral, viewTeam, viewEventsV2 } from "./views-daily.js?v=17";
+import { viewAnalytics } from "./views-analytics.js?v=17";
 import {
   dailyStats,
   viralLatest,
@@ -29,7 +30,7 @@ import {
   agentsBySlack,
   CHANNEL_STATUS,
   isTodayTs
-} from "./metrics.js?v=16";
+} from "./metrics.js?v=17";
 
 import {
   DB_URL,
@@ -52,7 +53,7 @@ import {
   EVENT_STATUS,
   EVENT_STATUS_CYCLE,
   STATIC_AGENTS
-} from "./config.js?v=16";
+} from "./config.js?v=17";
 
 /* =========================================================
    State
@@ -67,6 +68,7 @@ const state = {
   viral: {},
   routines: {},
   accounts: {},
+  analytics: {},
   connected: false,
   loaded: false,
   error: null
@@ -74,6 +76,7 @@ const state = {
 
 let activeTab = "office";
 let contentFilter = "전체";
+let analyticsChannel = "all";
 let chatSender = "ceo";
 let forceChatScroll = false;
 let modalName = null;
@@ -491,6 +494,7 @@ const TABS = [
   { id: "daily", label: "오늘 1·1·1", icon: "🎯" },
   { id: "ceo", label: "내 차례", icon: "👑" },
   { id: "viral", label: "바이럴 리포트", icon: "📊" },
+  { id: "analytics", label: "수익·지표", icon: "📈" },
   { id: "events", label: "체험단·이벤트", icon: "🎁" },
   { id: "team", label: "팀 부하·대화", icon: "👥" },
   { id: "chat", label: "사내 채팅", icon: "💬" },
@@ -577,6 +581,7 @@ function renderView() {
     case "office": html = viewOffice(state, H); break;
     case "daily": html = viewDaily(state, H); break;
     case "viral": html = viewViral(state, H); break;
+    case "analytics": html = viewAnalytics(state, H, analyticsChannel); break;
     case "team": html = viewTeam(state, H); break;
     case "floorplan": html = viewFloorplan(); break;
     case "chat": html = viewChat(); break;
@@ -2186,6 +2191,11 @@ document.addEventListener("click", (e) => {
       renderAll();
       break;
 
+    case "set-analytics-filter":
+      analyticsChannel = target.dataset.channel || "all";
+      renderAll();
+      break;
+
     case "toggle-task-expand":
       if (expandedTasks.has(id)) expandedTasks.delete(id);
       else expandedTasks.add(id);
@@ -2652,6 +2662,7 @@ subscribeStudio(
     state.viral = data.viral || {};
     state.routines = data.routines || {};
     state.accounts = data.accounts || {};
+    state.analytics = data.analytics || {};
     state.loaded = true;
     state.error = null;
     renderAll();

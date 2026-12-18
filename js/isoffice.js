@@ -8,7 +8,7 @@
 // 좌표는 모두 배경 이미지(1055×785) 기준 발 위치(px).
 // =========================================================
 
-import { agentLoad, dailyStats } from "./metrics.js?v=16";
+import { agentLoad, dailyStats } from "./metrics.js?v=17";
 
 export const ISO_W = 1055;
 export const ISO_H = 785;

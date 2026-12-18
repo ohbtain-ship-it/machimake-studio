@@ -37,6 +37,7 @@
 | 디자인팀 | 카드뉴스·썸네일·커버 업무 — 대본→5장 카드뉴스 생성 결과 보기·편집, 상태 변경, 대표 승인 요청 (담당: 카드메이커 AI) |
 | 이벤트·체험단 | 응모 대기 / 응모 완료 / 당첨 트래커, 새 이벤트 추가, 응모 상태 변경 |
 | 재무·살림 | 살림·예산 업무 완료/삭제, 협업 메모 추가·완료·삭제 |
+| 📈 수익·지표 | `/studio/analytics` 실시간 구독 — ① 애드센스·쿠팡파트너스 노출/클릭/수익 그래프(막대 + 꺾은선, 채널 비교 카드) ② 게시물별 조회수(막대)·댓글수(꺾은선) 그래프 + 채널 필터(전체/인스타/스레드/티스토리/네이버블로그) + 원문 링크. 집계 전·비공개 값은 `null` + `pending`으로 두고 '측정 전'으로 표시 |
 
 ## 기술 스택
 
@@ -79,6 +80,54 @@ machimake-studio/
 - 퍼플렉시티 2차 검토 결과는 `verifyNote`(`verifiedAt`)에 남습니다.
 - 이벤트·체험단 업무는 `eventStatus`: `waiting` | `applied` | `won` 를 함께 사용
 - 대표가 수정 요청을 하면 `revisionNote`, 승인하면 `approvedAt` 이 추가됩니다.
+
+## 수익·지표 스키마 (`/studio/analytics`)
+
+`📈 수익·지표` 탭이 구독하는 경로입니다. 매일 08:30 루틴은 **하위 경로에만** PATCH/PUT 합니다(예: `/studio/analytics/revenue.json`, `/studio/analytics/posts.json`, `/studio/analytics.json`). `PATCH /studio.json` 금지.
+
+```json
+{
+  "updatedAt": 1797594960000,
+  "measuredAt": "2026-12-18T20:56:00+09:00",
+  "version": 1,
+  "revenue": {
+    "period": { "from": "2026-12-01", "to": "2026-12-18" },
+    "channels": {
+      "adsense": { "label": "구글 애드센스", "publisherId": "pub-…", "status": "verified",
+        "periodFrom": "2026-12-01", "periodTo": "2026-12-18",
+        "totals": { "impressions": 26, "clicks": 0, "pageviews": 947, "revenueUsd": 0, "currency": "USD" },
+        "balanceUsd": 10.24, "lastPaymentUsd": 100.56, "note": "…" },
+      "coupang": { "label": "쿠팡 파트너스", "status": "verified",
+        "periodFrom": "2026-12-01", "periodTo": "2026-12-17",
+        "totals": { "clicks": 1, "purchases": 0, "revenueKrw": 0, "conversionRate": 0, "impressions": null, "currency": "KRW" },
+        "pendingDates": ["2026-12-18"], "note": "…" }
+    },
+    "days": [
+      { "date": "2026-12-01",
+        "adsense": { "pageviews": 1, "impressions": 0, "clicks": 0, "revenueUsd": 0, "status": "verified" },
+        "coupang": { "clicks": 0, "purchases": 0, "revenueKrw": 0, "status": "verified" } },
+      { "date": "2026-12-18",
+        "adsense": { "pageviews": 204, "impressions": 5, "clicks": 0, "revenueUsd": 0, "status": "partial" },
+        "coupang": { "clicks": null, "purchases": null, "revenueKrw": null, "status": "pending" } }
+    ]
+  },
+  "posts": {
+    "channels": [ { "id": "all", "label": "전체", "icon": "📊" }, { "id": "instagram", … }, { "id": "threads", … }, { "id": "tistory", … }, { "id": "naverblog", … } ],
+    "items": [
+      { "id": "th-1", "channel": "threads", "channelLabel": "스레드", "account": "@machimake.ai", "label": "1호",
+        "title": "…", "url": "https://www.threads.com/@machimake.ai/post/DhEMPmXkjtp", "publishedAt": "2026-12-18T06:56:49+09:00",
+        "views": 71, "viewsStatus": "verified", "viewsNote": "…",
+        "comments": 3, "commentsNote": "자체 연결 답글 3 · 외부 댓글 0", "likes": 0, "status": "verified", "measuredAt": "…" }
+    ]
+  },
+  "sources": [ { "key": "adsense", "label": "…", "url": "…", "checkedAt": "…", "evidence": "…" } ]
+}
+```
+
+- 일별 `status`: `verified`(확정 실측) | `partial`(당일 잠정) | `pending`(집계 전, 값은 `null`) | `noData`(보고서에 행 없음, 값은 `null`)
+- 게시물 `views`: 확인하지 못하면 `0`으로 두지 말고 `null` + `viewsStatus: "pending"` + `viewsNote`(사유). 화면은 '측정 전'으로 표시합니다.
+- `posts.items[].channel`: `instagram` | `threads` | `tistory` | `naverblog`
+- 새 게시물을 추가할 때마다 `items` 배열에 항목을 추가하고 `updatedAt`·`measuredAt`을 갱신합니다.
 
 ## 샘플 데이터 다시 넣기
 
