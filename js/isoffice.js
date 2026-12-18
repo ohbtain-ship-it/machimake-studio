@@ -1,6 +1,6 @@
 // =========================================================
 // Machimake Studio — 아이소메트릭 라이브 오피스 (v16 · 2D 치이카와풍 배경 + 대표 갑옷씨)
-// office-bg.png(1055×785) 위에서 AI 6명 캐릭터 + 대표(갑옷씨)가 실제로 걸어 다니고 일한다.
+// office-bg.png(1055×785) 위에서 AI 7명 캐릭터 + 대표(갑옷씨)가 실제로 걸어 다니고 일한다.
 // Firebase 실시간 상태(/studio/agents·tasks·messages)에 따라
 //  · working / 검토 대기 / 부하 높음 → 자기 책상에서 타이핑·집중
 //  · idle / done / 인수인계 발생     → 복도·정수기·소파·동료 자리로 이동
@@ -8,7 +8,7 @@
 // 좌표는 모두 배경 이미지(1055×785) 기준 발 위치(px).
 // =========================================================
 
-import { agentLoad, dailyStats } from "./metrics.js?v=20";
+import { agentLoad, dailyStats } from "./metrics.js?v=21";
 
 export const ISO_W = 1055;
 export const ISO_H = 785;
@@ -39,22 +39,28 @@ export const ISO_LAYOUT = {
     label: "카드메이커", asset: "canva", chii: "후루혼야", desk: [548, 680], color: "#8b3dff",
     workLines: ["카드뉴스 뽑는 중", "PNG 만드는 중", "커버 다듬는 중"]
   },
-  // 대표(오준영 · 갑옷씨): AI 6명 부하 계산·카드에는 포함하지 않고 스테이지만 순찰한다.
+  // 버드AI(Bard · Gemini): 백업·지원 — 전담 책상 없이 앞줄 대기 자리([430, 672])에서 대기하고,
+  // 부하 80% 초과 팀원이 생기면 백업·서칭·대체 초안을 맡는다.
+  bard: {
+    label: "버드AI", asset: "bard", chii: "시사", desk: [430, 672], color: "#4285f4",
+    workLines: ["백업 대기 중", "부하 체크 중", "대체 초안 준비 중"]
+  },
+  // 대표(오준영 · 갑옷씨): AI 7명 부하 계산·카드에는 포함하지 않고 스테이지만 순찰한다.
   ceo: {
     label: "👑 대표", asset: "ceo", chii: "갑옷씨", desk: [900, 520], color: "#f0b429",
     workLines: ["대표 자리에서 지켜보는 중 👑", "내 차례 확인 중 👑"]
   }
 };
-export const ISO_ORDER = ["pickle", "muse", "chatgpt", "claude", "perplexity", "canva"];
+export const ISO_ORDER = ["pickle", "muse", "chatgpt", "claude", "perplexity", "canva", "bard"];
 export const CEO_ID = "ceo";
-// 스테이지에는 AI 6명 + 대표 1명이 서지만, 부하 계산·팀원 카드는 ISO_ORDER 6명 그대로다.
+// 스테이지에는 AI 7명 + 대표 1명이 서지만, 부하 계산·팀원 카드는 ISO_ORDER 7명 그대로다.
 export const ISO_STAGE_ORDER = [...ISO_ORDER, CEO_ID];
 
 /* -------------------- 걸어 다닐 수 있는 바닥 그래프 -------------------- */
 // 2D 사무실 배경(1055×785): 왼쪽 정수기·복합기 → 왼쪽 책상 2개 → 가운데 2개 → 오른쪽 라운지 구조.
 const NODES = {
   pickle: [352, 578], muse: [462, 528], claude: [505, 342], chatgpt: [665, 630],
-  perplexity: [665, 445], canva: [548, 680],
+  perplexity: [665, 445], canva: [548, 680], bard: [430, 672],
   cooler: [175, 525], printer: [235, 472], sofa: [878, 548], table: [790, 582],
   mid: [555, 500], front: [735, 612],
   H1: [203, 566], H2: [268, 614], H3: [338, 640],
@@ -69,6 +75,7 @@ const EDGES = [
   ["mid", "H5"], ["H5", "perplexity"], ["H5", "H6"],
   ["H6", "front"], ["H6", "table"], ["table", "sofa"], ["front", "table"],
   ["front", "chatgpt"], ["chatgpt", "canva"],
+  ["H3", "bard"],
   ["sofa", "ceo"]
 ];
 
@@ -121,6 +128,7 @@ const ROAM_PREFS = {
   claude: ["sofa", "mid", "table", "cooler"],
   perplexity: ["table", "sofa", "mid", "printer"],
   canva: ["front", "mid", "table", "printer"],
+  bard: ["mid", "table", "printer", "cooler", "sofa"],
   ceo: ["sofa", "table", "mid", "front", "cooler", "printer"]
 };
 
@@ -153,7 +161,7 @@ function ceoLines(now, mode) {
 // 동료 자리를 찾아갈 때 옆에 서는 오프셋(px · 새 배경의 빈 바닥 기준)
 const VISIT_OFFSET = {
   pickle: [48, 6], muse: [48, 10], claude: [32, 96],
-  chatgpt: [-48, 14], perplexity: [44, 16], canva: [46, 6]
+  chatgpt: [-48, 14], perplexity: [44, 16], canva: [46, 6], bard: [-46, -2]
 };
 
 const REST_LINES = ["잠깐 휴식 중 ☕", "생각 정리 중 💭", "다음 일 기다리는 중 ✨"];
@@ -221,7 +229,7 @@ export function mountIsoStage(stage, state, H) {
   ctl.world = stage.querySelector(".iso-world");
   ctl.reduced = prefersReduced();
 
-  // 1) DOM 요소 다시 묶기 (renderView 가 innerHTML 을 갈아끼울 때마다 호출됨) — AI 6명 + 대표
+  // 1) DOM 요소 다시 묶기 (renderView 가 innerHTML 을 갈아끼울 때마다 호출됨) — AI 7명 + 대표
   for (const id of ISO_STAGE_ORDER) {
     const el = stage.querySelector(`[data-iso="${id}"]`);
     const rt = ensureAgent(id);

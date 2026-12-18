@@ -1,10 +1,10 @@
 // =========================================================
 // Machimake Studio v3 — 한방에 출근현황 오피스 뷰
-// 6명 전원의 출근 상태·부하·지금 하는 일을 첫 화면 한 판에 모은다.
+// 7명 전원의 출근 상태·부하·지금 하는 일을 첫 화면 한 판에 모은다.
 // =========================================================
 
-import { STUDIO_ROOMS } from "./config.js?v=20";
-import { ISO_LAYOUT, ISO_ORDER, CEO_ID } from "./isoffice.js?v=20";
+import { STUDIO_ROOMS } from "./config.js?v=21";
+import { ISO_LAYOUT, ISO_ORDER, CEO_ID } from "./isoffice.js?v=21";
 import {
   agentLoad,
   agentsBySlack,
@@ -13,7 +13,7 @@ import {
   eventStats,
   conversationStats,
   fmtClock
-} from "./metrics.js?v=20";
+} from "./metrics.js?v=21";
 
 const SHIFT_LABEL = {
   working: "출근 · 작업중",
@@ -76,7 +76,7 @@ export function viewOffice(S, H) {
 
   const reviewCount = Object.values(tasks).filter((t) => t && t.status === "review").length;
 
-  // 아이소메트릭 스테이지용 6명 캐릭터 (좌표·이름표·걷기 로직은 isoffice.js)
+  // 아이소메트릭 스테이지용 7명 캐릭터 (좌표·이름표·걷기 로직은 isoffice.js)
   const isoAgents = ISO_ORDER.map((id) => {
     const L = ISO_LAYOUT[id];
     const a = agents.find((x) => x.id === id);
@@ -107,7 +107,7 @@ export function viewOffice(S, H) {
         <span class="iso-shadow" aria-hidden="true"></span>
       </button>`;
 
-  // 라이브 스테이지·상태 바 바로 아래: 6명이 지금 하는 일을 한 사람씩 카드로 구분 표기
+  // 라이브 스테이지·상태 바 바로 아래: 7명이 지금 하는 일을 한 사람씩 카드로 구분 표기
   const isoCards = ISO_ORDER.map((id) => {
     const L = ISO_LAYOUT[id];
     const a = agents.find((x) => x.id === id) || null;
@@ -166,7 +166,7 @@ export function viewOffice(S, H) {
     </section>
 
     <div class="iso-stage" id="isoStage" role="group" aria-label="마치마케 스튜디오 아이소메트릭 오피스">
-      <img class="iso-bg" src="assets/office-bg.png?v=20" alt="마치마케 스튜디오 아이소메트릭 사무실" draggable="false" />
+      <img class="iso-bg" src="assets/office-bg.png?v=21" alt="마치마케 스튜디오 아이소메트릭 사무실" draggable="false" />
       <div class="iso-world" id="isoWorld">${isoAgents}${ceoHtml}</div>
       <span class="iso-live" aria-hidden="true"><i></i>LIVE</span>
       <div class="iso-controls" role="group" aria-label="오피스 이동 제어">
@@ -193,7 +193,7 @@ export function viewOffice(S, H) {
     <section class="iso-team" aria-label="팀원별 지금 하는 일">
       <header class="iso-team-head">
         <h3>👥 팀원별 지금 하는 일</h3>
-        <span class="iso-team-sub">AI 6명 실시간 · 카드를 누르면 상세</span>
+        <span class="iso-team-sub">AI ${ISO_ORDER.length}명 실시간 · 카드를 누르면 상세</span>
       </header>
       <div class="iso-cards">${isoCards}</div>
     </section>

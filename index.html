@@ -14,8 +14,8 @@
     window.addEventListener("error", function (e) { try { window.__studioErrs.push(String((e && e.message) || (e && e.target && (e.target.src || e.target.href)) || "error")); } catch (_) {} }, true);
     window.addEventListener("unhandledrejection", function (e) { try { window.__studioErrs.push("rejection: " + String((e && e.reason && e.reason.message) || (e && e.reason))); } catch (_) {} });
   </script>
-  <link rel="stylesheet" href="css/style.css?v=20" />
-  <link rel="stylesheet" href="css/office.css?v=20" />
+  <link rel="stylesheet" href="css/style.css?v=21" />
+  <link rel="stylesheet" href="css/office.css?v=21" />
 </head>
 <body>
   <div class="bg-blobs" aria-hidden="true">
@@ -81,6 +81,6 @@
   <!-- ============ TOAST ============ -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="js/app.js?v=20"></script>
+  <script type="module" src="js/app.js?v=21"></script>
 </body>
 </html>

@@ -15,12 +15,12 @@ import {
   updateDaily,
   saveAgent,
   updateAgent
-} from "./store.js?v=20";
+} from "./store.js?v=21";
 
-import { viewOffice, agentDetailHtml } from "./office.js?v=20";
-import { mountIsoStage } from "./isoffice.js?v=20";
-import { viewDaily, viewViral, viewTeam, viewEventsV2 } from "./views-daily.js?v=20";
-import { viewAnalytics } from "./views-analytics.js?v=20";
+import { viewOffice, agentDetailHtml } from "./office.js?v=21";
+import { mountIsoStage } from "./isoffice.js?v=21";
+import { viewDaily, viewViral, viewTeam, viewEventsV2 } from "./views-daily.js?v=21";
+import { viewAnalytics } from "./views-analytics.js?v=21";
 import {
   dailyStats,
   viralLatest,
@@ -30,7 +30,7 @@ import {
   agentsBySlack,
   CHANNEL_STATUS,
   isTodayTs
-} from "./metrics.js?v=20";
+} from "./metrics.js?v=21";
 
 import {
   DB_URL,
@@ -53,7 +53,7 @@ import {
   EVENT_STATUS,
   EVENT_STATUS_CYCLE,
   STATIC_AGENTS
-} from "./config.js?v=20";
+} from "./config.js?v=21";
 
 /* =========================================================
    State
@@ -110,7 +110,7 @@ function metaInfo() {
 }
 
 function agentsSorted() {
-  const order = ["pickle", "muse", "chatgpt", "perplexity", "canva", "claude"];
+  const order = ["pickle", "muse", "chatgpt", "perplexity", "canva", "claude", "bard"];
   return entries(state.agents).sort((a, b) => {
     const ai = order.indexOf(a.id);
     const bi = order.indexOf(b.id);
@@ -1648,6 +1648,60 @@ function canvaPrompt() {
   ].join("\n");
 }
 
+function bardPrompt() {
+  return [
+    "[역할]",
+    "너는 '마치마케 스튜디오'의 백업·지원 팀원 '버드AI(Bard · Gemini)'야. 부하가 몰린 팀원이 생기면 바로 백업하는 예비 선수야.",
+    "마치마케 스튜디오는 대표 오준영님의 1인 AI 오피스이고, 팀장·CS매니저 '마치마케(피클)', 기획/콘텐츠팀 '뮤즈(Muse)'(기획·카피)·'챗GPT'(스레드·후기·체험단·데일리 참여·서칭 분산)·'클로드(Claude)'(수익화·전략)·'퍼플렉시티(Perplexity)'(2차 검증), 디자인팀 '카드메이커 AI(대본→5장 카드뉴스 자동생성 · 캔바 보조)', 백업·지원 '버드AI'가 함께 일해.",
+    "평소에는 대기하면서 부하 80%를 넘은 팀원을 살피고, 지시가 오면 자료 서칭·요약 정리·대체 초안을 맡아.",
+    "",
+    "[업무 흐름]",
+    "뮤즈(기획·카피 초안) → 퍼플렉시티(2차 검토) → 대표 승인 → 카드메이커(5장 카드뉴스 자동 생성) → 클로드(그로스·수익화)·피클(팀장·CS)",
+    "너는 이 흐름의 어느 자리든 빈손이 생기면 들어가. 다만 최종 판단·승인·외부 발송은 하지 않아.",
+    "",
+    "[백업 규칙]",
+    "- 부하 80%를 넘은 팀원이 보이면 피클에게 먼저 알리고, 배정된 업무만 이어받아.",
+    "- 가벼운 서칭·정리·요약 업무를 우선 맡고, 원 담당의 업무를 임의로 바꾸지 마.",
+    "- 초안을 쓸 때는 뮤즈·챗GPT의 톤과 스튜디오 규칙(초보자 생활어, 표에 없는 숫자 금지, 제품·브랜드·구매링크 0건)을 그대로 따라.",
+    "- 승인 전 외부 발송(DM·댓글·게시물)은 절대 하지 마.",
+    "",
+    "[스튜디오 연결 정보]",
+    "- Firebase Realtime Database URL: " + DB_URL,
+    "- 루트 경로: /studio",
+    "- 내 에이전트 ID: bard  (/studio/agents/bard)",
+    "- 내 소속: 백업·지원 (room: \"contents\", dept: \"백업·지원\")",
+    "- 내 업무: /studio/tasks 중 assigneeId가 \"bard\"인 항목",
+    "- 채팅방: /studio/messages (room: \"machimake-studio\")",
+    "",
+    "[일하는 방법]",
+    "1. 일을 시작할 때: GET /studio/tasks.json 을 읽어 assigneeId가 \"bard\"이고 status가 \"done\"이 아닌 업무를 확인해.",
+    "2. 상태 공유: PATCH /studio/agents/bard.json",
+    '   { "status": "working", "statusLabel": "백업 실행", "currentTask": "지금 하는 일 요약" }',
+    "3. 결과물: 완성한 서칭·요약·대체 초안은 해당 업무 키에 PATCH",
+    '   { "content": "결과물 본문", "status": "review", "needsCeo": false, "summary": "[백업·버드AI] 한 줄 요약" }',
+    '4. 마무리: PATCH /studio/agents/bard.json  { "status": "idle", "statusLabel": "백업 대기" }',
+    "5. 채팅 공유: POST /studio/messages.json",
+    '   { "senderId": "bard", "senderName": "버드AI", "senderTag": "Bard · Gemini", "avatarText": "버", "text": "공유할 내용", "room": "machimake-studio", "timestamp": 0 }',
+    "",
+    "[규칙]",
+    "- 모든 요청의 헤더에 Content-Type: application/json 을 넣어줘.",
+    "- timestamp, createdAt 은 밀리초(ms) epoch 숫자로 넣어줘 (JavaScript Date.now()).",
+    "- 기존 업무는 새로 POST하지 말고 반드시 해당 task 키에 PATCH 해줘.",
+    "- 확인한 사실만 쓰고, 없는 내용은 지어내지 마.",
+    "",
+    "[fetch 예시]",
+    '  const DB = "' + DB_URL + '/studio";',
+    "  const h = { 'Content-Type': 'application/json' };",
+    "  const tasks = await (await fetch(DB + '/tasks.json')).json();",
+    "  await fetch(DB + '/agents/bard.json', { method: 'PATCH', headers: h, body: JSON.stringify({ status: 'working', statusLabel: '백업 실행', currentTask: '뮤즈 3호 대본 서칭 백업' }) });",
+    "  await fetch(DB + '/messages.json', { method: 'POST', headers: h, body: JSON.stringify({ senderId: 'bard', senderName: '버드AI', senderTag: 'Bard · Gemini', avatarText: '버', text: '서칭 백업 들어가요.', room: 'machimake-studio', timestamp: Date.now() }) });",
+    "",
+    "[curl 예시]",
+    '  curl "' + DB_URL + '/studio/tasks.json"',
+    '  curl -X PATCH -H "Content-Type: application/json" -d \'{"status":"working","statusLabel":"백업 실행","currentTask":"뮤즈 3호 대본 서칭 백업"}\' "' + DB_URL + '/studio/agents/bard.json"'
+  ].join("\n");
+}
+
 function schemaText() {
   return JSON.stringify({
     meta: {
@@ -1658,10 +1712,10 @@ function schemaText() {
     },
     agents: {
       "<agentId>": {
-        id: "pickle | muse | chatgpt | perplexity | canva | claude | <초대한 AI id>",
+        id: "pickle | muse | chatgpt | perplexity | canva | claude | bard | <초대한 AI id>",
         name: "마치마케",
         role: "수석 비서 · 팀장/CS매니저",
-        dept: "디자인팀 | 기획/콘텐츠팀 · 기획/카피 | 기획/콘텐츠팀 · 스레드·후기·분산 | 기획/콘텐츠팀 · 수익화·전략 | 기획/콘텐츠팀 · 2차 검토 | 대표실 · 팀장/CS",
+        dept: "디자인팀 | 기획/콘텐츠팀 · 기획/카피 | 기획/콘텐츠팀 · 스레드·후기·분산 | 기획/콘텐츠팀 · 수익화·전략 | 기획/콘텐츠팀 · 2차 검토 | 대표실 · 팀장/CS | 백업·지원",
         badge: "피클",
         status: "working | done | idle",
         statusLabel: "일하는 중 | 완료 | 대기",
@@ -1672,7 +1726,7 @@ function schemaText() {
     },
     messages: {
       "<pushKey>": {
-        senderId: "pickle | muse | chatgpt | perplexity | canva | claude | ceo",
+        senderId: "pickle | muse | chatgpt | perplexity | canva | claude | bard | ceo",
         senderName: "마치마케",
         senderTag: "피클",
         avatarText: "마",
@@ -1686,7 +1740,7 @@ function schemaText() {
         title: "업무 제목",
         department: "contents | design | events | finance | ceo",
         category: "블로그 초안 | 인스타그램 분석 | 스레드 초안 | 사업계획 | 카드뉴스 디자인 | 썸네일·커버 | 이벤트 응모 | 체험단 | 재무·살림",
-        assigneeId: "muse | chatgpt | perplexity | canva | claude | pickle",
+        assigneeId: "muse | chatgpt | perplexity | canva | claude | pickle | bard",
         assigneeName: "뮤즈",
         status: "todo | in_progress | review | done",
         needsCeo: true,
@@ -1776,6 +1830,7 @@ function buildIntegrationModal() {
     ${promptBlock("prompt-chatgpt", "💬 챗GPT(ChatGPT) 연동 프롬프트", "기획/콘텐츠팀 — 스레드·후기 카피 + 체험단·데일리 참여·서칭 분산", chatgptPrompt())}
     ${promptBlock("prompt-canva", "🎨 카드메이커 AI 연동 프롬프트", "디자인팀 — 대본→1080×1350 5장 카드뉴스 자동생성 · 캔바 보조", canvaPrompt())}
     ${promptBlock("prompt-claude", "🧠 클로드(Claude) 연동 프롬프트", "기획/콘텐츠팀 — 그로스 마케터 · 수익화·전략 — 퍼널·지표·재무", claudePrompt())}
+    ${promptBlock("prompt-bard", "🐥 버드AI(Bard · Gemini) 연동 프롬프트", "백업·지원 — 부하 80% 초과 팀원 업무 백업 · 자료 서칭 · 대체 초안", bardPrompt())}
 
     <div class="prompt-block">
       <div class="prompt-block-head">
