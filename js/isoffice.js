@@ -135,11 +135,16 @@ const CEO_SPOTS = {
 };
 
 // 대표 말풍선: 대기 중인 승인 건이 있으면 그 수를, 없으면 1·1·1·순찰 멘트를 번갈아 보여 준다.
-function ceoLines(now) {
+function ceoLines(now, mode) {
   const n = ctl.ceoQueue || 0;
-  const pool = n > 0
-    ? [`승인할 거 ${n}건 있네`, `내 차례 ${n}건 확인해 볼까 👑`, `승인할 거 ${n}건 있네 — 대표실 가야지`]
-    : ["오늘 1·1·1 끝!", "다들 고생 많아요", "바이럴 체크 중", "순찰 한 바퀴 돌아볼까", "다들 잘하고 있나 👀"];
+  let pool;
+  if (n > 0) {
+    pool = [`승인할 거 ${n}건 있네`, `내 차례 ${n}건 확인해 볼까 👑`, `승인할 거 ${n}건 있네 — 대표실 가야지`];
+  } else if (mode === "focus") {
+    pool = ["오늘 1·1·1 끝!", "다들 고생 많아요", "바이럴 체크 중", "대표 자리에서 지켜보는 중 👑"];
+  } else {
+    pool = ["오늘 1·1·1 끝!", "다들 고생 많아요", "바이럴 체크 중", "순찰 한 바퀴 돌아볼까", "다들 잘하고 있나 👀"];
+  }
   const slot = Math.floor(now / 7000);
   const seed = n > 0 ? 0 : 1;
   return pool[(slot + seed) % pool.length];
@@ -569,15 +574,16 @@ function computeView(id, rt, now) {
 
   if (rt.isCEO) {
     // 대표(갑옷씨): 걷는 중이면 순찰 멘트, 자리(라운지 소파)에 있으면 승인 건수·1·1·1 멘트
+    const seatMode = (ctl.focus || !ctl.roam) ? "focus" : "roam";
     if (walking) {
       state = "walk";
-      bubble = rt.walkPhrase || "순찰 나가는 길 🚶";
+      bubble = rt.walkPhrase || (seatMode === "focus" ? "대표 자리로 복귀 🛋️" : "순찰 나가는 길 🚶");
     } else if (rt.node === CEO_ID) {
       state = "idle";
-      bubble = ceoLines(now);
+      bubble = ceoLines(now, seatMode);
     } else {
       state = "rest";
-      bubble = now < rt.stopUntil ? (rt.bubble || ceoLines(now)) : "";
+      bubble = now < rt.stopUntil ? (rt.bubble || ceoLines(now, "roam")) : "";
     }
     if (rt.bubbleOverride && now < rt.bubbleOverride.until) {
       bubble = rt.bubbleOverride.text;
