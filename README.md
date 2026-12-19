@@ -39,7 +39,7 @@
 | 이벤트·체험단 | 응모 대기 / 응모 완료 / 당첨 트래커, 새 이벤트 추가, 응모 상태 변경 |
 | 재무·살림 | 살림·예산 업무 완료/삭제, 협업 메모 추가·완료·삭제 |
 | 📈 수익·지표 | `/studio/analytics` 실시간 구독 — ① 애드센스·쿠팡파트너스 노출/클릭/수익 그래프(막대 + 꺾은선, 채널 비교 카드) ② 게시물별 조회수(막대·채널 색)·댓글수(꺾은선) 그래프 + 채널 필터(전체/인스타/릴스/스레드/유튜브/틱톡/티스토리/네이버) + 채널 색 범례 + 원문 링크. 집계 전·비공개 값은 `null` + `pending`으로 두고 '측정 전'으로 표시 |
-| 오늘 1·1·1 | 오늘의 카드 3장(인스타·스레드·블로그) 위에 **⏱ 매일 자동 스케줄** 타임라인(08:00 / 10:00[금~일]·17:00[월~목] / 12:00) 표시. 슬롯별 완료·진행중·대기, 완료 시각, 발행 URL을 보여준다. `/studio/daily/<date>/schedule`이 있으면 그 값을 쓰고, 없으면 그날 `channels`(blog·shorts·instagram·threads) 상태로 자동 계산 |
+| 오늘 1·1·1 | 오늘의 카드 6장(인스타·스레드·블로그 + 인스타 릴스·유튜브 쇼츠·틱톡) 위에 **⏱ 매일 자동 스케줄** 타임라인(08:00 / 10:00[금~일]·17:00[월~목] / 12:00) 표시. 슬롯별 완료·진행중·대기, 완료 시각, 발행 URL을 보여준다. `/studio/daily/<date>/schedule`이 있으면 그 값을 쓰고, 없으면 그날 `channels`(blog·shorts·reels·youtube·tiktok·instagram·threads) 상태로 자동 계산. 숏폼 3장은 `channels.reels`·`youtube`·`tiktok` 노드가 있으면 우선 쓰고, 없으면 `channels.shorts`에서 자동 생성 |
 
 ## 기술 스택
 
@@ -109,6 +109,21 @@ machimake-studio/
 - `status`: `done` | `working` | `review` | `hold` | `idle` — 빼면 `channels`로 자동 계산한 값을 씁니다.
 - `links[].at`, `completedAt`: ISO 문자열 또는 ms 숫자 — 화면에 KST `HH:MM`으로 표시됩니다. 없으면 링크 시각만 생략.
 - `schedule` 노드가 없는 날은 `channels`만으로 계산되므로 08:00·12:00 루틴이 `channels`를 갱신하면 타임라인이 따라 바뀝니다.
+
+### 오늘의 1·1·1 채널 카드 (`/studio/daily/<date>/channels`)
+
+`오늘 1·1·1` 탭의 발행 상태 카드 6장과 진행 바(`6/6 발행`), 상단 핵심 바 숫자가 읽는 값입니다.
+
+| 카드 | 읽는 노드 |
+| --- | --- |
+| 인스타 · 스레드 · 블로그 | `channels.instagram` · `channels.threads` · `channels.blog` |
+| 인스타 릴스 (@machimake.ai) | `channels.reels` → 없으면 `channels.shorts.instagramUrl`(뒤에 `urls.instagram`) |
+| 유튜브 쇼츠 (@machimake_ai) | `channels.youtube` → 없으면 `channels.shorts.youtubeUrl`(뒤에 `urls.youtube`) |
+| 틱톡 (@machimake1) | `channels.tiktok` → 없으면 `channels.shorts.tiktokUrl`(뒤에 `urls.tiktok`) |
+
+- 채널별 노드(`reels`·`youtube`·`tiktok`)가 있으면 그 값을 우선 씁니다: `status`, `title`, `note`, `url`, `publishedAt`, `ownerId`, `taskId`, `account`.
+- 노드가 없으면 `channels.shorts` 하나로 기록된 값에서 3장을 자동으로 만듭니다: `status` · `title`(「 — 」 앞부분) · `publishedAt` · `ownerId` · `taskId` · `urls.*`.
+- 자동 생성 카드의 발행 시각은 `schedule.slots.upload.links`에서 같은 URL의 `at`을 우선 쓰고(없으면 `shorts.publishedAt`), `shorts.note`의 플랫폼별 괄호 메모(예: `AI 레이블 추가 ON · 9:16 원본 비율…`)를 카드 메모로 붙입니다.
 
 ## 수익·지표 스키마 (`/studio/analytics`)
 

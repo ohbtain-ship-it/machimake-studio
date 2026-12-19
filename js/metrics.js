@@ -8,8 +8,15 @@ const STATUS_POINTS = { todo: 2, in_progress: 3, review: 3, done: 0 };
 export const DAILY_CHANNELS = [
   { id: "instagram", label: "인스타", icon: "📸", hint: "카드뉴스 5장" },
   { id: "threads", label: "스레드", icon: "🧵", hint: "8~12줄" },
-  { id: "blog", label: "블로그", icon: "📝", hint: "티스토리 1편" }
+  { id: "blog", label: "블로그", icon: "📝", hint: "티스토리 1편" },
+  /* 숏폼 1편은 3곳에 나뉘어 올라간다 — channels/reels·youtube·tiktok 노드가 있으면 그걸 쓰고,
+     없으면 channels/shorts 하나로 기록된 값을 3장의 카드로 나눠 보여준다. */
+  { id: "reels", label: "인스타 릴스", icon: "🎬", hint: "9:16 릴스", account: "@machimake.ai", shortform: "instagram", labels: ["인스타 릴스", "릴스"] },
+  { id: "youtube", label: "유튜브 쇼츠", icon: "📺", hint: "쇼츠", account: "@machimake_ai", shortform: "youtube", labels: ["유튜브 쇼츠", "쇼츠"] },
+  { id: "tiktok", label: "틱톡", icon: "🎵", hint: "틱톡", account: "@machimake1", shortform: "tiktok", labels: ["틱톡"] }
 ];
+
+export const SHORTFORM_IDS = ["reels", "youtube", "tiktok"];
 
 export const CHANNEL_STATUS = {
   todo: { label: "대기", icon: "⚪", tone: "idle" },
@@ -89,17 +96,91 @@ export function dailyFor(daily, key) {
   return { key: last, day: all[last], isToday: last === today };
 }
 
+/* KST HH:MM — ms 숫자·ISO 문자열 모두 허용 */
+export function kstClock(v) {
+  if (v == null || v === "") return "";
+  const d = new Date(v);
+  if (isNaN(d.getTime())) return "";
+  try {
+    return new Intl.DateTimeFormat("ko-KR", {
+      timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hour12: false
+    }).format(d);
+  } catch (e) { return ""; }
+}
+
+function shortformUrl(shorts, key) {
+  if (!shorts) return "";
+  const u = shorts.urls || {};
+  const field = { instagram: "instagramUrl", youtube: "youtubeUrl", tiktok: "tiktokUrl" }[key];
+  return (field && shorts[field]) || u[key] || "";
+}
+
+/* shorts.note 안에서 해당 플랫폼 이름 뒤 첫 괄호 메모를 꺼낸다. 예) "인스타 릴스 @…: URL (AI 레이블 추가 ON · …)" */
+function shortformMemo(note, labels) {
+  const s = String(note || "");
+  for (const label of labels || []) {
+    const i = s.indexOf(label);
+    if (i < 0) continue;
+    const rest = s.slice(i + label.length);
+    const open = rest.indexOf("(");
+    if (open < 0) continue;
+    const close = rest.indexOf(")", open + 1);
+    if (close < 0) continue;
+    return rest.slice(open + 1, close).trim();
+  }
+  return "";
+}
+
+function shortenText(text, max) {
+  const t = String(text || "").trim();
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max);
+  const sp = Math.max(cut.lastIndexOf(" · "), cut.lastIndexOf(", "), cut.lastIndexOf(" — "));
+  return (sp > max * 0.5 ? cut.slice(0, sp) : cut).replace(/[\s·,—-]+$/, "") + "…";
+}
+
+/** channels/shorts 하나로 기록된 숏폼을 릴스·쇼츠·틱톡 카드 3장으로 나눈다 */
+function shortformChannel(c, shorts, uploadLinks) {
+  if (!shorts || typeof shorts !== "object") return null;
+  const url = shortformUrl(shorts, c.shortform);
+  if (!url && !shorts.status && !shorts.title) return null;
+  const match = uploadLinks.find((l) => l && url && l.url === url)
+    || uploadLinks.find((l) => l && l.label && (c.labels || []).some((x) => String(l.label).includes(x)));
+  const at = (match && match.at) || shorts.publishedAt || null;
+  const clock = at ? kstClock(at) : "";
+  const memo = shortenText(
+    shortformMemo(shorts.note, c.labels).replace(/\b\d{1,2}:\d{2}\s*KST\b\s*/g, ""),
+    58
+  );
+  const note = [clock ? `${clock} KST` : "", memo].filter(Boolean).join(" · ");
+  return {
+    status: shorts.status || (url ? "done" : "todo"),
+    title: String(shorts.title || "").split(/\s+—\s+/)[0].trim(),
+    note,
+    url,
+    publishedAt: at,
+    ownerId: shorts.ownerId || "",
+    taskId: shorts.taskId || "",
+    account: c.account || ""
+  };
+}
+
 export function dailyStats(daily, key) {
   const { key: k, day, isToday } = dailyFor(daily, key);
   const channels = day && day.channels ? day.channels : {};
+  const shorts = channels.shorts && typeof channels.shorts === "object" ? channels.shorts : null;
+  const uploadSlot = (((day || {}).schedule || {}).slots || {}).upload;
+  const uploadLinks = uploadSlot && Array.isArray(uploadSlot.links) ? uploadSlot.links : [];
   const rows = DAILY_CHANNELS.map((c) => {
-    const ch = channels[c.id] || { status: "todo" };
+    let ch = channels[c.id];
+    if ((!ch || typeof ch !== "object") && c.shortform) ch = shortformChannel(c, shorts, uploadLinks);
+    if (!ch || typeof ch !== "object") ch = { status: "todo" };
     const st = CHANNEL_STATUS[ch.status] ? ch.status : "todo";
     return { ...c, ...ch, status: st, meta: CHANNEL_STATUS[st] };
   });
   const done = rows.filter((r) => r.status === "done").length;
   const review = rows.filter((r) => r.status === "review").length;
-  const total = DAILY_CHANNELS.length;
+  const total = rows.length;
   return { key: k, day, isToday, rows, done, review, total, pct: widthPercent(done, total) };
 }
 
@@ -179,6 +260,8 @@ export function dailySchedule(daily, key) {
   const th = ch.threads || null;
   const explicit = (day && day.schedule && day.schedule.slots) || {};
   const st = (x) => (x && CHANNEL_STATUS[x.status] ? x.status : null);
+  const hasTrio = (x) => !!(x && typeof x === "object" && (x.status || x.url || x.title || x.publishedAt));
+  const trio = SHORTFORM_IDS.map((id) => ch[id]).filter(hasTrio);
 
   const deriveStatus = {
     morning() {
@@ -190,6 +273,13 @@ export function dailySchedule(daily, key) {
       return "idle";
     },
     upload() {
+      /* 채널별 노드(reels·youtube·tiktok)가 있으면 셋 다 done 일 때 완료, 아니면 진행 중 */
+      if (trio.length) {
+        const trioSt = trio.map((x) => st(x) || "todo");
+        if (trioSt.includes("hold")) return "hold";
+        if (trioSt.every((x) => x === "done")) return "done";
+        if (trioSt.some((x) => x !== "todo")) return "working";
+      }
       const s = shorts && shorts.status;
       if (s === "done") return "done";
       if (s === "hold") return "hold";
@@ -215,6 +305,13 @@ export function dailySchedule(daily, key) {
       return parts.join(" · ");
     },
     upload() {
+      const parts = [];
+      SHORTFORM_IDS.forEach((id) => {
+        if (!hasTrio(ch[id])) return;
+        const meta = DAILY_CHANNELS.find((c) => c.id === id);
+        parts.push(`${meta ? meta.label : id} ${CHANNEL_STATUS[st(ch[id]) || "todo"].label}`);
+      });
+      if (parts.length) return parts.join(" · ");
       if (!shorts) return "승인된 숏폼이 아직 없어요.";
       return `숏폼 ${CHANNEL_STATUS[st(shorts) || "todo"].label}`;
     },
@@ -231,16 +328,24 @@ export function dailySchedule(daily, key) {
       return arr;
     },
     upload() {
-      if (!shorts) return [];
-      const u = shorts.urls || {};
-      const at = shorts.publishedAt || null;
       const arr = [];
-      const igr = u.instagram || shorts.instagramUrl;
-      const yt = u.youtube || shorts.youtubeUrl;
-      const tk = u.tiktok || shorts.tiktokUrl;
-      if (igr) arr.push({ label: "인스타 릴스", url: igr, at });
-      if (yt) arr.push({ label: "유튜브 쇼츠", url: yt, at });
-      if (tk) arr.push({ label: "틱톡", url: tk, at });
+      const seen = new Set();
+      const push = (label, url, at) => {
+        if (!url || seen.has(url)) return;
+        seen.add(url);
+        arr.push({ label, url, at: at || null });
+      };
+      const at = shorts ? shorts.publishedAt || null : null;
+      SHORTFORM_IDS.forEach((id) => {
+        if (!hasTrio(ch[id]) || !ch[id].url) return;
+        const meta = DAILY_CHANNELS.find((c) => c.id === id);
+        push(meta ? meta.label : id, ch[id].url, ch[id].publishedAt || at);
+      });
+      if (shorts) {
+        push("인스타 릴스", shortformUrl(shorts, "instagram"), at);
+        push("유튜브 쇼츠", shortformUrl(shorts, "youtube"), at);
+        push("틱톡", shortformUrl(shorts, "tiktok"), at);
+      }
       return arr;
     },
     noon() {

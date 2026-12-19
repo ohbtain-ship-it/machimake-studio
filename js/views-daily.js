@@ -2,7 +2,7 @@
 // Machimake Studio — 오늘의 1·1·1 / 바이럴 리포트 / 팀 부하·대화 / 체험단·이벤트
 // =========================================================
 
-import { STUDIO_ROOMS } from "./config.js?v=23";
+import { STUDIO_ROOMS } from "./config.js?v=24";
 import {
   agentLoad,
   agentsBySlack,
@@ -15,20 +15,9 @@ import {
   ACCOUNT_STATUS,
   CHANNEL_STATUS,
   fmtClock,
-  isTodayTs
-} from "./metrics.js?v=23";
-
-/* 매일 자동 스케줄 — 완료/발행 시각을 KST HH:MM 으로 표기 (ms 숫자·ISO 문자열 모두 허용) */
-function kstClock(v) {
-  if (v == null || v === "") return "";
-  const d = new Date(v);
-  if (isNaN(d.getTime())) return "";
-  try {
-    return new Intl.DateTimeFormat("ko-KR", {
-      timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hour12: false
-    }).format(d);
-  } catch (e) { return ""; }
-}
+  isTodayTs,
+  kstClock
+} from "./metrics.js?v=24";
 
 const WEEKDAY_KO = ["일", "월", "화", "수", "목", "금", "토"];
 function weekdayKo(key) {
@@ -148,7 +137,7 @@ export function viewDaily(S, H) {
       <div class="day-grid">${cards}</div>
 
       <div class="rule-note">
-        <b>규칙</b> 매일 인스타 1 · 스레드 1 · 블로그 1. 순서는 <b>바이럴 리포트 → 기획·카피 → 2차 검토 → (필요 시) 5장 PNG → 대표 최종 확인 → 발행 결정</b>.
+        <b>규칙</b> 매일 인스타 1 · 스레드 1 · 블로그 1, 그리고 숏폼 1편을 <b>인스타 릴스 · 유튜브 쇼츠 · 틱톡</b> 3곳에 올립니다. 순서는 <b>바이럴 리포트 → 기획·카피 → 2차 검토 → (필요 시) 5장 PNG → 대표 최종 확인 → 발행 결정</b>.
         ${viral.report ? `오늘의 근거는 <b>${esc(String(viral.report.title || "").slice(0, 40))}</b> 리포트입니다.` : ""}
       </div>
     </section>
