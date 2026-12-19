@@ -2,7 +2,7 @@
 // Machimake Studio — 오늘의 1·1·1 / 바이럴 리포트 / 팀 부하·대화 / 체험단·이벤트
 // =========================================================
 
-import { STUDIO_ROOMS } from "./config.js?v=24";
+import { STUDIO_ROOMS } from "./config.js?v=25";
 import {
   agentLoad,
   agentsBySlack,
@@ -17,7 +17,7 @@ import {
   fmtClock,
   isTodayTs,
   kstClock
-} from "./metrics.js?v=24";
+} from "./metrics.js?v=25";
 
 const WEEKDAY_KO = ["일", "월", "화", "수", "목", "금", "토"];
 function weekdayKo(key) {

@@ -336,15 +336,17 @@ export function dailySchedule(daily, key) {
         arr.push({ label, url, at: at || null });
       };
       const at = shorts ? shorts.publishedAt || null : null;
+      const covered = new Set();
       SHORTFORM_IDS.forEach((id) => {
         if (!hasTrio(ch[id]) || !ch[id].url) return;
         const meta = DAILY_CHANNELS.find((c) => c.id === id);
         push(meta ? meta.label : id, ch[id].url, ch[id].publishedAt || at);
+        if (meta && meta.shortform) covered.add(meta.shortform);
       });
       if (shorts) {
-        push("인스타 릴스", shortformUrl(shorts, "instagram"), at);
-        push("유튜브 쇼츠", shortformUrl(shorts, "youtube"), at);
-        push("틱톡", shortformUrl(shorts, "tiktok"), at);
+        if (!covered.has("instagram")) push("인스타 릴스", shortformUrl(shorts, "instagram"), at);
+        if (!covered.has("youtube")) push("유튜브 쇼츠", shortformUrl(shorts, "youtube"), at);
+        if (!covered.has("tiktok")) push("틱톡", shortformUrl(shorts, "tiktok"), at);
       }
       return arr;
     },
