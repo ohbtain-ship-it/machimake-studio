@@ -2,11 +2,12 @@
 // Machimake Studio — 오늘의 1·1·1 / 바이럴 리포트 / 팀 부하·대화 / 체험단·이벤트
 // =========================================================
 
-import { STUDIO_ROOMS } from "./config.js?v=21";
+import { STUDIO_ROOMS } from "./config.js?v=22";
 import {
   agentLoad,
   agentsBySlack,
   dailyStats,
+  dailySchedule,
   viralList,
   viralLatest,
   eventStats,
@@ -15,7 +16,26 @@ import {
   CHANNEL_STATUS,
   fmtClock,
   isTodayTs
-} from "./metrics.js?v=21";
+} from "./metrics.js?v=22";
+
+/* 매일 자동 스케줄 — 완료/발행 시각을 KST HH:MM 으로 표기 (ms 숫자·ISO 문자열 모두 허용) */
+function kstClock(v) {
+  if (v == null || v === "") return "";
+  const d = new Date(v);
+  if (isNaN(d.getTime())) return "";
+  try {
+    return new Intl.DateTimeFormat("ko-KR", {
+      timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hour12: false
+    }).format(d);
+  } catch (e) { return ""; }
+}
+
+const WEEKDAY_KO = ["일", "월", "화", "수", "목", "금", "토"];
+function weekdayKo(key) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(key || ""));
+  if (!m) return "";
+  return WEEKDAY_KO[new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12).getDay()];
+}
 
 const EVENT_STATUS_LABEL = {
   waiting: { label: "응모 대기", icon: "⏳" },
@@ -29,6 +49,30 @@ export function viewDaily(S, H) {
   const d = dailyStats(S.daily);
   const agents = H.agentsSorted();
   const viral = viralLatest(S.viral);
+  const sched = dailySchedule(S.daily, d.key);
+  const wd = weekdayKo(sched.key);
+
+  const schedRows = sched.slots.map((s, i) => {
+    const links = (s.links || []).map((l) => {
+      const at = l.at ? kstClock(l.at) : "";
+      return `<a class="sched-link" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}${at ? `<small>${esc(at)}</small>` : ""}</a>`;
+    }).join("");
+    const doneAt = s.completedAt ? kstClock(s.completedAt) : "";
+    return `
+      <li class="sched-row tone-${esc(s.meta.tone)}">
+        <span class="sched-node" aria-hidden="true">${s.status === "done" ? "✓" : esc(String(i + 1))}</span>
+        <div class="sched-main">
+          <div class="sched-top">
+            <span class="sched-time">${esc(s.time)}</span>
+            ${s.id === "upload" ? `<span class="sched-when">${esc(s.timeNote || "")}</span>` : ""}
+            <span class="sched-chip ${esc(s.meta.tone)}">${esc(s.meta.icon)} ${esc(s.meta.label)}${doneAt ? ` · ${esc(doneAt)}` : ""}</span>
+          </div>
+          <b class="sched-title">${esc(s.title)}</b>
+          ${s.note ? `<p class="sched-note">${esc(s.note)}</p>` : ""}
+          ${links ? `<div class="sched-links">${links}</div>` : ""}
+        </div>
+      </li>`;
+  }).join("");
 
   const cards = d.rows.map((r) => {
     const owner = agents.find((a) => a.id === r.ownerId);
@@ -91,6 +135,14 @@ export function viewDaily(S, H) {
           <b>${d.done}/${d.total} 발행</b>
           <span>${d.review ? `대표 확인 ${d.review}건 · ` : ""}${d.done === d.total ? "오늘 목표 달성 🎉" : "남은 편집은 팀이 이어서 합니다"}</span>
         </div>
+      </div>
+
+      <div class="sched-box" aria-label="매일 자동 스케줄 진행 현황">
+        <div class="sched-head">
+          <h3>⏱ 매일 자동 스케줄 <span class="queue-count">${sched.done}/${sched.total} 완료</span></h3>
+          <span class="sched-date">${esc(sched.key)}${wd ? ` (${esc(wd)})` : ""}${sched.isToday ? " · 오늘" : " · 최근 기록"}</span>
+        </div>
+        <ol class="sched-list">${schedRows}</ol>
       </div>
 
       <div class="day-grid">${cards}</div>

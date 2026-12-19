@@ -1,17 +1,32 @@
 // =========================================================
 // Machimake Studio — 📈 수익·게시물 지표 그래프
 //  ① 애드센스 · 쿠팡파트너스 노출/클릭/수익 (막대 + 꺾은선)
-//  ② 게시물별 조회수(막대) · 댓글수(꺾은선) — 인스타·스레드·티스토리·네이버블로그
+//  ② 게시물별 조회수(막대) · 댓글수(꺾은선) — 인스타·릴스·스레드·유튜브·틱톡·티스토리·네이버
 // 데이터: /studio/analytics (Firebase Realtime DB) — 없으면 '측정 전' 안내만 표시
 // 모든 그래프는 HTML/CSS + tiny SVG(선 오버레이) — 외부 라이브러리 없음
 // =========================================================
 
 const CHANNEL_META = {
   instagram: { short: "인스타", icon: "📸", color: "#b06cf0" },
+  reels: { short: "릴스", icon: "🎬", color: "#e1306c" },
   threads: { short: "스레드", icon: "🧵", color: "#5a5a6e" },
+  youtube: { short: "유튜브", icon: "▶️", color: "#ff2b2b" },
+  tiktok: { short: "틱톡", icon: "🎵", color: "#00a3b5" },
   tistory: { short: "티스토리", icon: "📝", color: "#ff8c42" },
   naverblog: { short: "네이버", icon: "🅝", color: "#2fbf71" }
 };
+
+/* 채널 필터 — 이 순서대로 항상 표시 (게시물이 없는 채널도 0으로 보임) */
+const DEFAULT_FILTERS = [
+  { id: "all", label: "전체", icon: "📊" },
+  { id: "instagram", label: "인스타", icon: "📸" },
+  { id: "reels", label: "릴스", icon: "🎬" },
+  { id: "threads", label: "스레드", icon: "🧵" },
+  { id: "youtube", label: "유튜브", icon: "▶️" },
+  { id: "tiktok", label: "틱톡", icon: "🎵" },
+  { id: "tistory", label: "티스토리", icon: "📝" },
+  { id: "naverblog", label: "네이버", icon: "🅝" }
+];
 
 const STATUS_LABEL = {
   verified: "확인",
@@ -22,6 +37,13 @@ const STATUS_LABEL = {
 
 /* ------------------------------ formatting ------------------------------ */
 const num = (n) => (typeof n === "number" && isFinite(n) ? n.toLocaleString("ko-KR") : "—");
+/* 막대 위 라벨용 짧은 숫자 — 좁은 칸(모바일 13개 게시물)에서도 겹치지 않게 */
+const shortNum = (n) => {
+  if (typeof n !== "number" || !isFinite(n)) return "—";
+  if (n >= 10000) return `${(n / 10000).toFixed(1).replace(/\.0$/, "")}만`;
+  if (n >= 1000) return `${(n / 1000).toFixed(1).replace(/\.0$/, "")}천`;
+  return num(n);
+};
 const usd = (n) => (typeof n === "number" && isFinite(n) ? `$${n.toFixed(2)}` : "—");
 const krw = (n) => (typeof n === "number" && isFinite(n) ? `₩${Math.round(n).toLocaleString("ko-KR")}` : "—");
 
@@ -75,7 +97,15 @@ function gridHtml(ticks) {
 /* =========================================================
    Chart 1 — 일별 노출·클릭 (묶은 막대)
    ========================================================= */
+function daysRangeLabel(days) {
+  if (!days || !days.length) return "";
+  const fmt = (s) => `${Number(String(s).slice(5, 7))}월 ${Number(String(s).slice(8, 10))}일`;
+  const a = days[0].date, b = days[days.length - 1].date;
+  return a === b ? fmt(a) : `${fmt(a)}부터 ${fmt(b)}까지`;
+}
+
 function activityChart(days) {
+  const rangeLabel = daysRangeLabel(days);
   const imp = days.map((d) => (d.adsense ? d.adsense.impressions : null));
   const clk = days.map((d) => (d.coupang ? d.coupang.clicks : null));
   const maxVal = Math.max(1, ...days.map((d) => {
@@ -128,7 +158,7 @@ function activityChart(days) {
   }).join("");
 
   return `
-    <div class="an-chart" role="img" aria-label="12월 1일부터 18일까지 일별 애드센스 노출수와 쿠팡파트너스 클릭수 막대그래프">
+    <div class="an-chart" role="img" aria-label="${escAttr(rangeLabel ? rangeLabel + " " : "")}일별 애드센스 노출수와 쿠팡파트너스 클릭수 막대그래프">
       ${yAxisHtml(ticks, (t) => num(Math.round(t)))}
       <div class="an-plotcol">
         <div class="an-plot">
@@ -144,6 +174,7 @@ function activityChart(days) {
    Chart 2 — 일별 수익 (꺾은선, 좌 US$ · 우 ₩)
    ========================================================= */
 function revenueChart(days) {
+  const rangeLabel = daysRangeLabel(days);
   const n = days.length;
   const usdVals = days.map((d) => (d.adsense && typeof d.adsense.revenueUsd === "number" ? d.adsense.revenueUsd : null));
   const krwVals = days.map((d) => (d.coupang && typeof d.coupang.revenueKrw === "number" ? d.coupang.revenueKrw : null));
@@ -181,7 +212,7 @@ function revenueChart(days) {
   const noRevenue = !usdMax || usdMax <= 1 && Math.max(0, ...usdVals.filter((v) => v != null)) === 0;
 
   return `
-    <div class="an-chart an-chart-line" role="img" aria-label="12월 1일부터 18일까지 일별 애드센스 예상 수입과 쿠팡파트너스 수익 꺾은선그래프">
+    <div class="an-chart an-chart-line" role="img" aria-label="${escAttr(rangeLabel ? rangeLabel + " " : "")}일별 애드센스 예상 수입과 쿠팡파트너스 수익 꺾은선그래프">
       ${yAxisHtml(usdTicks, fmtUsd)}
       <div class="an-plotcol">
         <div class="an-plot">
@@ -217,9 +248,11 @@ function postsChart(items) {
   const cTicks = ticks5(cMax);
   const pts = comments.map((v, i) => [((i + 0.5) / n) * 100, 100 - (v / cMax) * 100]);
   const poly = pts.map((p) => `${p[0].toFixed(2)},${p[1].toFixed(2)}`).join(" ");
+  /* 게시물이 9개 이상이면 모바일에서 칸이 좁아져 — 채널명 대신 채널 아이콘·짧은 라벨로 바꾼다 */
+  const crowded = n > 8;
 
   const cols = items.map((p, i) => {
-    const meta = CHANNEL_META[p.channel] || { short: p.channelLabel || p.channel, icon: "📄" };
+    const meta = CHANNEL_META[p.channel] || { short: p.channelLabel || p.channel, icon: "📄", color: "#8f7bff" };
     const v = views[i];
     const tip = [
       `${meta.short} ${p.label || ""} · ${p.title || ""}`,
@@ -227,13 +260,13 @@ function postsChart(items) {
       `댓글 ${num(comments[i])}${p.commentsNote ? " (" + p.commentsNote + ")" : ""}`
     ].join(" · ");
     const bar = v == null
-      ? `<div class="an-barcol"><span class="an-ghostlabel">측정 전</span><div class="an-ghost" style="height:16%" title="조회수 측정 전"></div></div>`
-      : `<div class="an-barcol">${v > 0 ? `<span class="an-bval">${num(v)}</span>` : ""}<div class="an-bar views" style="height:${Math.max(0, Math.min(94, (v / vMax) * 100))}%"></div></div>`;
+      ? `<div class="an-barcol"><span class="an-ghostlabel"><span class="gl-full">측정 전</span><span class="gl-mini">—</span></span><div class="an-ghost" style="height:16%" title="조회수 측정 전"></div></div>`
+      : `<div class="an-barcol">${v > 0 ? `<span class="an-bval" style="color:${meta.color}">${shortNum(v)}</span>` : ""}<div class="an-bar views" style="height:${Math.max(0, Math.min(94, (v / vMax) * 100))}%;--ch:${meta.color}"></div></div>`;
     return { col: `<div class="an-col" title="${escAttr(tip)}"><div class="an-bars single">${bar}</div></div>`, p, meta, i };
   });
 
   return `
-    <div class="an-chart an-postchart" role="img" aria-label="게시물별 조회수 막대와 댓글수 꺾은선 그래프">
+    <div class="an-chart an-postchart${crowded ? " is-crowded" : ""}" role="img" aria-label="채널별 색상의 게시물별 조회수 막대와 댓글수 꺾은선 그래프">
       ${yAxisHtml(vTicks, (t) => num(Math.round(t)))}
       <div class="an-plotcol">
         <div class="an-plot">
@@ -247,7 +280,7 @@ function postsChart(items) {
               ${comments[c.i] > 0 ? `<b>${num(comments[c.i])}</b>` : ""}
             </span>`).join("")}
           </div>
-          <div class="an-xaxis an-xaxis-2">${cols.map((c) => `<span><i>${escAttr(c.meta.short)}</i><b>${escAttr(c.p.label || "")}</b></span>`).join("")}</div>
+          <div class="an-xaxis an-xaxis-2">${cols.map((c) => `<span><i class="x-full">${escAttr(c.meta.short)}</i><i class="x-mini" aria-hidden="true">${escAttr(c.meta.icon)}</i><b>${escAttr(c.p.label || "")}</b></span>`).join("")}</div>
         </div>
       </div>
       ${yAxisHtml(cTicks, (t) => num(Math.round(t)), "right")}
@@ -281,21 +314,22 @@ export function viewAnalytics(S, H, channelFilter = "all") {
   /* ---------- summary ---------- */
   const totalClicks = (adsT.clicks || 0) + (couT.clicks || 0);
   const measured = kstShort(A.measuredAt || rev.measuredAt);
+  const measuredRev = kstShort(rev.measuredAt || A.measuredAt);
 
-  /* ---------- posts filter ---------- */
-  const posts = A.posts.items || [];
-  const filterDefs = (A.posts.channels && A.posts.channels.length ? A.posts.channels : [
-    { id: "all", label: "전체", icon: "📊" },
-    { id: "instagram", label: "인스타", icon: "📸" },
-    { id: "threads", label: "스레드", icon: "🧵" },
-    { id: "tistory", label: "티스토리", icon: "📝" },
-    { id: "naverblog", label: "네이버블로그", icon: "🅝" }
-  ]).map((c) => ({
+  /* ---------- posts filter — 발행 시각 오름차순(왼쪽=먼저, 오른쪽=최신) ---------- */
+  const posts = (A.posts.items || []).slice().sort((a, b) => String(a.publishedAt || "").localeCompare(String(b.publishedAt || "")));
+  const filterDefs = DEFAULT_FILTERS.map((c) => ({
     ...c,
+    color: CHANNEL_META[c.id] ? CHANNEL_META[c.id].color : null,
     count: c.id === "all" ? posts.length : posts.filter((p) => p.channel === c.id).length
   }));
   const active = filterDefs.some((c) => c.id === channelFilter) ? channelFilter : "all";
   const filtered = active === "all" ? posts : posts.filter((p) => p.channel === active);
+  const presentChannels = Object.keys(CHANNEL_META).filter((id) => filtered.some((p) => p.channel === id));
+  const chLegend = presentChannels.map((id) => {
+    const m = CHANNEL_META[id];
+    return `<span><i class="sw" style="background:${m.color}"></i>${m.icon} ${esc(m.short)}</span>`;
+  }).join("");
 
   const viewsKnown = filtered.filter((p) => typeof p.views === "number");
   const viewsPending = filtered.length - viewsKnown.length;
@@ -308,7 +342,7 @@ export function viewAnalytics(S, H, channelFilter = "all") {
       ? `<span class="an-metric"><i>👁 조회수</i><b>${num(p.views)}</b></span>`
       : `<span class="an-metric pending"><i>👁 조회수</i><b>측정 전</b></span>`;
     return `
-      <article class="an-post">
+      <article class="an-post" style="--ch:${meta.color}">
         <div class="an-post-top">
           <span class="an-ch-badge" style="--ch:${meta.color}">${meta.icon} ${esc(meta.short)}${p.label ? ` · ${esc(p.label)}` : ""}</span>
           <span class="an-post-account">${esc(p.account || "")}</span>
@@ -340,7 +374,7 @@ export function viewAnalytics(S, H, channelFilter = "all") {
           <p class="sub">각 대시보드에서 직접 읽은 값만 표시합니다 · 집계 전·비공개 항목은 <b>측정 전</b>으로 구분해요.</p>
         </div>
         <div class="section-head-actions">
-          <span class="chip chip-mint">🕒 최종 실측 ${esc(measured)}</span>
+          <span class="chip chip-mint">🕒 수익 실측 ${esc(measuredRev)}</span>
         </div>
       </div>
 
@@ -362,8 +396,8 @@ export function viewAnalytics(S, H, channelFilter = "all") {
         </div>
         <div class="an-stat">
           <span class="an-stat-label">🕒 최종 실측 일시</span>
-          <span class="an-stat-value an-stat-date">${esc(measured)}</span>
-          <span class="an-stat-sub">애드센스 12/18 당일 잠정 · 쿠팡파트너스 12/17까지(12/18 집계 전)</span>
+          <span class="an-stat-value an-stat-date">${esc(measuredRev)}</span>
+          <span class="an-stat-sub">애드센스 ${esc(ads.periodFrom || "")}~${esc(ads.periodTo || "")} · 쿠팡파트너스 ${esc(cou.periodFrom || "")}~${esc(cou.periodTo || "")}${(cou.pendingDates || []).length ? ` (${esc((cou.pendingDates || []).join(", "))} 집계 전)` : ""}</span>
         </div>
       </div>
 
@@ -406,7 +440,7 @@ export function viewAnalytics(S, H, channelFilter = "all") {
             </div>
           </div>
           ${activityChart(days)}
-          <p class="an-chart-note">단위: 회 · 12월 1일~18일 · 선명한 막대=확정, 연한 막대=당일 잠정(애드센스 12/18), 점선 자리=집계 전(쿠팡 12/18)</p>
+          <p class="an-chart-note">단위: 회 · ${esc(daysRangeLabel(days).replace("부터 ", "~").replace("까지", ""))} · 선명한 막대=확정, 연한 막대=당일 잠정(애드센스 ${esc(ads.periodTo || "")}), 점선 자리=집계 전(쿠팡 ${esc((cou.pendingDates || []).join(", ") || "—")})</p>
         </div>
         <div class="an-chart-card">
           <div class="an-chart-head">
@@ -427,18 +461,19 @@ export function viewAnalytics(S, H, channelFilter = "all") {
       <div class="section-head">
         <div>
           <h2>📊 게시물별 조회수 · 댓글 현황 <span class="queue-count">${filtered.length}개 게시물</span></h2>
-          <p class="sub">막대 = 조회수(왼쪽 눈금) · 꺾은선 = 댓글수(오른쪽 눈금) · 조회수를 확인하지 못한 게시물은 <b>측정 전</b>으로 표시합니다.</p>
+          <p class="sub">막대 = 조회수(왼쪽 눈금 · 채널별 색상) · 꺾은선 = 댓글수(오른쪽 눈금) · 조회수를 확인하지 못한 게시물은 <b>측정 전</b>으로 표시합니다.</p>
         </div>
         <div class="section-head-actions">
           <span class="chip chip-mint">합계 조회 ${num(sumViews)}${viewsPending ? ` · 측정 전 ${viewsPending}` : ""}</span>
           <span class="chip chip-pink">합계 댓글 ${num(sumComments)}</span>
+          <span class="chip">🕒 게시물 실측 ${esc(measured)}</span>
         </div>
       </div>
 
       <div class="chip-row an-filters" role="tablist" aria-label="채널 필터">
         ${filterDefs.map((c) => `
-          <button type="button" class="filter-chip ${active === c.id ? "active" : ""}" data-action="set-analytics-filter" data-channel="${esc(c.id)}" aria-pressed="${active === c.id}">
-            ${esc(c.icon || "")} ${esc(c.label)}<span class="n">${c.count}</span>
+          <button type="button" class="filter-chip an-fchip ${active === c.id ? "active" : ""}" ${c.color ? `style="--ch:${c.color}"` : ""} data-action="set-analytics-filter" data-channel="${esc(c.id)}" aria-pressed="${active === c.id}">
+            ${c.color ? `<i class="an-fdot" aria-hidden="true"></i>` : ""}${esc(c.icon || "")} ${esc(c.label)}<span class="n">${c.count}</span>
           </button>`).join("")}
       </div>
 
@@ -450,6 +485,7 @@ export function viewAnalytics(S, H, channelFilter = "all") {
           <span><i class="sw ghost"></i>측정 전</span>
         </div>
       </div>
+      ${chLegend ? `<div class="an-legend an-ch-legend" aria-label="채널 색상 범례">${chLegend}</div>` : ""}
       ${postsChart(filtered)}
 
       <div class="an-post-list">

@@ -103,6 +103,180 @@ export function dailyStats(daily, key) {
   return { key: k, day, isToday, rows, done, review, total, pct: widthPercent(done, total) };
 }
 
+/* ---------------------------- 매일 자동 스케줄 ---------------------------- */
+/* 2026-12-19 대표님 확정 — 매일 08:00 / 10:00(금~일)·17:00(월~목) / 12:00 */
+export const SCHEDULE_SLOTS = [
+  {
+    id: "morning",
+    time: "08:00",
+    timeNote: "매일",
+    title: "참고 사이트 4곳 분석 → 숏폼 후보 5개 컨펌 + 블로그 1편(티스토리·네이버용) 제작",
+    short: "4곳 분석 · 후보 5개 컨펌 · 블로그 1편"
+  },
+  {
+    id: "upload",
+    time: "10:00",
+    altTime: "17:00",
+    timeNote: "금~일 10:00 · 월~목 17:00",
+    title: "승인된 숏폼 3곳(인스타 릴스·유튜브 쇼츠·틱톡) 업로드",
+    short: "승인 숏폼 3곳 업로드"
+  },
+  {
+    id: "noon",
+    time: "12:00",
+    timeNote: "매일",
+    title: "당일 영상 제작법 연계 인스타 카드뉴스 5장·스레드 작성 및 발행",
+    short: "영상 연계 카드뉴스 5장·스레드"
+  }
+];
+
+export const SCHEDULE_STATUS = {
+  done: { label: "완료", icon: "✅", tone: "done" },
+  working: { label: "진행중", icon: "🔄", tone: "working" },
+  review: { label: "대표 확인", icon: "👀", tone: "review" },
+  hold: { label: "보류", icon: "⏸", tone: "hold" },
+  idle: { label: "대기", icon: "⏳", tone: "idle" }
+};
+
+function scheduleTsMs(v) {
+  if (typeof v === "number" && isFinite(v)) return v;
+  if (typeof v === "string" && v) {
+    const t = Date.parse(v);
+    if (!isNaN(t)) return t;
+  }
+  return null;
+}
+
+function weekdayOfKey(key) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(key || ""));
+  if (!m) return null;
+  return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12).getDay();
+}
+
+/** 업로드 슬롯 시각 — 금~일 10:00, 월~목 17:00 */
+export function scheduleSlotTime(slot, key) {
+  if (!slot) return "";
+  if (slot.id !== "upload") return slot.time;
+  const wd = weekdayOfKey(key);
+  if (wd == null) return slot.time;
+  return (wd === 0 || wd === 5 || wd === 6) ? "10:00" : "17:00";
+}
+
+/**
+ * 그날의 매일 자동 스케줄 3슬롯 상태.
+ * ① /studio/daily/<date>/schedule.slots.<slotId> 가 있으면 그 값을 우선 사용(루틴이 직접 기록)
+ * ② 없으면 /studio/daily/<date>/channels 의 blog·shorts·instagram·threads 상태로 자동 계산
+ *    - morning: 블로그 발행 완료 + 숏폼 존재 → done / 일부 진행 → working
+ *    - upload : shorts.status === "done" → done / shorts 존재 → working
+ *    - noon   : instagram·threads 모두 done → done / 하나라도 진행 → working
+ */
+export function dailySchedule(daily, key) {
+  const { key: k, day, isToday } = dailyFor(daily, key);
+  const ch = (day && day.channels) || {};
+  const blog = ch.blog || null;
+  const shorts = ch.shorts || null;
+  const ig = ch.instagram || null;
+  const th = ch.threads || null;
+  const explicit = (day && day.schedule && day.schedule.slots) || {};
+  const st = (x) => (x && CHANNEL_STATUS[x.status] ? x.status : null);
+
+  const deriveStatus = {
+    morning() {
+      const b = st(blog);
+      const hasShorts = !!(shorts && (shorts.status || shorts.title || shorts.taskId || shorts.url));
+      if (b === "done" && hasShorts) return "done";
+      if (b === "hold" || (shorts && shorts.status === "hold")) return "hold";
+      if ((b && b !== "todo") || hasShorts) return "working";
+      return "idle";
+    },
+    upload() {
+      const s = shorts && shorts.status;
+      if (s === "done") return "done";
+      if (s === "hold") return "hold";
+      if (s) return "working";
+      return "idle";
+    },
+    noon() {
+      const i = st(ig);
+      const t = st(th);
+      if (i === "done" && t === "done") return "done";
+      if (i === "hold" || t === "hold") return "hold";
+      if ((i && i !== "todo") || (t && t !== "todo")) return "working";
+      return "idle";
+    }
+  };
+
+  const deriveNote = {
+    morning() {
+      if (!blog && !shorts) return "아직 시작 전 — 08:00 루틴이 참고 사이트 4곳과 숏폼 후보·블로그를 준비합니다.";
+      const parts = [];
+      if (blog) parts.push(`블로그 ${CHANNEL_STATUS[st(blog) || "todo"].label}`);
+      if (shorts) parts.push(`숏폼 ${CHANNEL_STATUS[st(shorts) || "todo"].label}`);
+      return parts.join(" · ");
+    },
+    upload() {
+      if (!shorts) return "승인된 숏폼이 아직 없어요.";
+      return `숏폼 ${CHANNEL_STATUS[st(shorts) || "todo"].label}`;
+    },
+    noon() {
+      if (!ig && !th) return "아직 시작 전 — 12:00 루틴이 영상 연계 인스타·스레드를 준비합니다.";
+      return `인스타 ${CHANNEL_STATUS[st(ig) || "todo"].label} · 스레드 ${CHANNEL_STATUS[st(th) || "todo"].label}`;
+    }
+  };
+
+  const deriveLinks = {
+    morning() {
+      const arr = [];
+      if (blog && blog.url) arr.push({ label: "블로그", url: blog.url, at: blog.publishedAt || null });
+      return arr;
+    },
+    upload() {
+      if (!shorts) return [];
+      const u = shorts.urls || {};
+      const at = shorts.publishedAt || null;
+      const arr = [];
+      const igr = u.instagram || shorts.instagramUrl;
+      const yt = u.youtube || shorts.youtubeUrl;
+      const tk = u.tiktok || shorts.tiktokUrl;
+      if (igr) arr.push({ label: "인스타 릴스", url: igr, at });
+      if (yt) arr.push({ label: "유튜브 쇼츠", url: yt, at });
+      if (tk) arr.push({ label: "틱톡", url: tk, at });
+      return arr;
+    },
+    noon() {
+      const arr = [];
+      if (ig && ig.url) arr.push({ label: "인스타", url: ig.url, at: ig.publishedAt || null });
+      if (th && th.url) arr.push({ label: "스레드", url: th.url, at: th.publishedAt || null });
+      return arr;
+    }
+  };
+
+  const slots = SCHEDULE_SLOTS.map((slot) => {
+    const ex = explicit[slot.id] || {};
+    const derived = deriveStatus[slot.id]();
+    const status = ex.status && SCHEDULE_STATUS[ex.status] ? ex.status : derived;
+    const exLinks = Array.isArray(ex.links) ? ex.links.filter((l) => l && l.url) : [];
+    const links = exLinks.length ? exLinks : deriveLinks[slot.id]();
+    let completedAt = ex.completedAt || null;
+    if (!completedAt && status === "done") {
+      const ts = links.map((l) => scheduleTsMs(l.at)).filter((n) => n != null);
+      if (ts.length) completedAt = Math.max(...ts);
+    }
+    return {
+      ...slot,
+      time: scheduleSlotTime(slot, k),
+      status,
+      meta: SCHEDULE_STATUS[status] || SCHEDULE_STATUS.idle,
+      note: ex.note || deriveNote[slot.id](),
+      links,
+      completedAt
+    };
+  });
+
+  const done = slots.filter((s) => s.status === "done").length;
+  return { key: k, day, isToday, slots, done, total: slots.length };
+}
+
 /* ---------------------------- 바이럴 리포트 ---------------------------- */
 export function viralLatest(viral) {
   const reports = (viral && viral.reports) || {};

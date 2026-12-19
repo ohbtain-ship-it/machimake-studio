@@ -38,7 +38,8 @@
 | 디자인팀 | 카드뉴스·썸네일·커버 업무 — 대본→5장 카드뉴스 생성 결과 보기·편집, 상태 변경, 대표 승인 요청 (담당: 카드메이커 AI) |
 | 이벤트·체험단 | 응모 대기 / 응모 완료 / 당첨 트래커, 새 이벤트 추가, 응모 상태 변경 |
 | 재무·살림 | 살림·예산 업무 완료/삭제, 협업 메모 추가·완료·삭제 |
-| 📈 수익·지표 | `/studio/analytics` 실시간 구독 — ① 애드센스·쿠팡파트너스 노출/클릭/수익 그래프(막대 + 꺾은선, 채널 비교 카드) ② 게시물별 조회수(막대)·댓글수(꺾은선) 그래프 + 채널 필터(전체/인스타/스레드/티스토리/네이버블로그) + 원문 링크. 집계 전·비공개 값은 `null` + `pending`으로 두고 '측정 전'으로 표시 |
+| 📈 수익·지표 | `/studio/analytics` 실시간 구독 — ① 애드센스·쿠팡파트너스 노출/클릭/수익 그래프(막대 + 꺾은선, 채널 비교 카드) ② 게시물별 조회수(막대·채널 색)·댓글수(꺾은선) 그래프 + 채널 필터(전체/인스타/릴스/스레드/유튜브/틱톡/티스토리/네이버) + 채널 색 범례 + 원문 링크. 집계 전·비공개 값은 `null` + `pending`으로 두고 '측정 전'으로 표시 |
+| 오늘 1·1·1 | 오늘의 카드 3장(인스타·스레드·블로그) 위에 **⏱ 매일 자동 스케줄** 타임라인(08:00 / 10:00[금~일]·17:00[월~목] / 12:00) 표시. 슬롯별 완료·진행중·대기, 완료 시각, 발행 URL을 보여준다. `/studio/daily/<date>/schedule`이 있으면 그 값을 쓰고, 없으면 그날 `channels`(blog·shorts·instagram·threads) 상태로 자동 계산 |
 
 ## 기술 스택
 
@@ -82,6 +83,33 @@ machimake-studio/
 - 이벤트·체험단 업무는 `eventStatus`: `waiting` | `applied` | `won` 를 함께 사용
 - 대표가 수정 요청을 하면 `revisionNote`, 승인하면 `approvedAt` 이 추가됩니다.
 
+### 매일 자동 스케줄 (`/studio/daily/<YYYY-MM-DD>/schedule`)
+
+`오늘 1·1·1` 탭의 타임라인 3슬롯(`morning` 08:00 · `upload` 10:00[금~일]/17:00[월~목] · `noon` 12:00)이 읽는 값입니다. 루틴이 적어 주지 않아도 그날의 `daily/<date>/channels` 로 자동 계산합니다:
+
+| 슬롯 | 자동 판정 (`schedule` 없을 때) |
+| --- | --- |
+| `morning` | `channels.blog.status === "done"` 이고 `channels.shorts`가 있으면 `done`, 일부 진행이면 `working`, 그 외 `idle` |
+| `upload` | `channels.shorts.status === "done"` → `done`, `shorts`가 있으면 `working`, 없으면 `idle` |
+| `noon` | `channels.instagram.status === "done"` + `channels.threads.status === "done"` → `done`, 하나라도 진행이면 `working`, 없으면 `idle` |
+
+```json
+{
+  "date": "2026-12-19",
+  "updatedAt": 1797681900000,
+  "slots": {
+    "morning": { "status": "done", "completedAt": "2026-12-19T13:36:53+09:00", "note": "…",
+      "links": [ { "label": "티스토리 319호", "url": "https://ohbtain.tistory.com/319", "at": "2026-12-19T13:36:53+09:00" } ] },
+    "upload": { "status": "done", "completedAt": "2026-12-19T13:44:52+09:00", "links": [ … ] },
+    "noon": { "status": "done", "completedAt": "2026-12-19T15:27:46+09:00", "links": [ … ] }
+  }
+}
+```
+
+- `status`: `done` | `working` | `review` | `hold` | `idle` — 빼면 `channels`로 자동 계산한 값을 씁니다.
+- `links[].at`, `completedAt`: ISO 문자열 또는 ms 숫자 — 화면에 KST `HH:MM`으로 표시됩니다. 없으면 링크 시각만 생략.
+- `schedule` 노드가 없는 날은 `channels`만으로 계산되므로 08:00·12:00 루틴이 `channels`를 갱신하면 타임라인이 따라 바뀝니다.
+
 ## 수익·지표 스키마 (`/studio/analytics`)
 
 `📈 수익·지표` 탭이 구독하는 경로입니다. 매일 08:30 루틴은 **하위 경로에만** PATCH/PUT 합니다(예: `/studio/analytics/revenue.json`, `/studio/analytics/posts.json`, `/studio/analytics.json`). `PATCH /studio.json` 금지.
@@ -113,7 +141,7 @@ machimake-studio/
     ]
   },
   "posts": {
-    "channels": [ { "id": "all", "label": "전체", "icon": "📊" }, { "id": "instagram", … }, { "id": "threads", … }, { "id": "tistory", … }, { "id": "naverblog", … } ],
+    "channels": [ { "id": "all", "label": "전체", "icon": "📊" }, { "id": "instagram", … }, { "id": "reels", … }, { "id": "threads", … }, { "id": "youtube", … }, { "id": "tiktok", … }, { "id": "tistory", … }, { "id": "naverblog", … } ],
     "items": [
       { "id": "th-1", "channel": "threads", "channelLabel": "스레드", "account": "@machimake.ai", "label": "1호",
         "title": "…", "url": "https://www.threads.com/@machimake.ai/post/DhEMPmXkjtp", "publishedAt": "2026-12-18T06:56:49+09:00",
@@ -128,7 +156,8 @@ machimake-studio/
 - 일별 `status`: `verified`(확정 실측) | `partial`(당일 잠정) | `pending`(집계 전, 값은 `null`) | `noData`(보고서에 행 없음, 값은 `null`)
 - 게시물 `views`: 확인하지 못하면 `0`으로 두지 말고 `null` + `viewsStatus: "pending"` + `viewsNote`(사유). 화면은 '측정 전'으로 표시합니다.
 - Firebase RTDB는 `null` 값을 저장하지 않아 키가 빠집니다(예: 측정 전 게시물의 `views`, `noData` 일자의 `impressions`). 웹앱은 키가 없거나 `null`이면 '측정 전/기록 없음'으로 처리하므로, 루틴도 모르는 값은 `null`로 두거나 키를 지우면 됩니다(절대 `0`으로 채우지 않기).
-- `posts.items[].channel`: `instagram` | `threads` | `tistory` | `naverblog`
+- `posts.items[].channel`: `instagram`(카드뉴스) | `reels`(인스타 릴스) | `threads` | `youtube`(유튜브 쇼츠) | `tiktok` | `tistory` | `naverblog` — 채널별 색은 웹앱 `CHANNEL_META`(인스타 #b06cf0 · 릴스 #e1306c · 스레드 #5a5a6e · 유튜브 #ff2b2b · 틱톡 #00a3b5 · 티스토리 #ff8c42 · 네이버 #2fbf71)이 정합니다.
+- 게시물 그래프·필터는 `posts.items`를 `publishedAt` 오름차순으로 정렬해 표시합니다(왼쪽=먼저, 오른쪽=최신).
 - 새 게시물을 추가할 때마다 `items` 배열에 항목을 추가하고 `updatedAt`·`measuredAt`을 갱신합니다.
 
 ## 샘플 데이터 다시 넣기

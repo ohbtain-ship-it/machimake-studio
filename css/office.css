@@ -964,6 +964,63 @@
 }
 
 /* =========================================================
+   ⏱ 매일 자동 스케줄 타임라인 — v22
+   ========================================================= */
+.sched-box {
+  margin: 0 0 14px; padding: 13px 15px 14px; border-radius: 18px;
+  border: 1px solid var(--line); background: linear-gradient(160deg, #ffffff 0%, #faf7ff 100%);
+}
+.sched-head { display: flex; align-items: center; justify-content: space-between; gap: 6px 10px; flex-wrap: wrap; margin-bottom: 9px; }
+.sched-head h3 { margin: 0; font-size: 13.5px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.sched-date { font-size: 11px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.sched-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+.sched-row {
+  display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px;
+  border-radius: 14px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.82);
+}
+.sched-row.tone-done { border-color: rgba(95, 208, 184, 0.45); background: linear-gradient(180deg, #f2fdf9, #fff); }
+.sched-row.tone-working { border-color: rgba(183, 156, 255, 0.5); background: linear-gradient(180deg, #f7f2ff, #fff); }
+.sched-row.tone-review { border-color: rgba(255, 192, 122, 0.55); background: linear-gradient(180deg, #fff8ee, #fff); }
+.sched-row.tone-hold { border-color: rgba(255, 150, 150, 0.45); background: linear-gradient(180deg, #fff5f5, #fff); }
+.sched-node {
+  flex: 0 0 24px; width: 24px; height: 24px; border-radius: 50%; margin-top: 1px;
+  display: inline-grid; place-items: center; font-size: 11.5px; font-weight: 800;
+  background: #efe9f8; color: #6b55b8;
+}
+.sched-row.tone-done .sched-node { background: #c9f2e6; color: #1d7a66; }
+.sched-row.tone-working .sched-node { background: #e3d9ff; color: #5a45a8; }
+.sched-row.tone-review .sched-node { background: #ffe8c9; color: #a7631f; }
+.sched-row.tone-hold .sched-node { background: #ffdada; color: #c04545; }
+.sched-main { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.sched-top { display: flex; align-items: baseline; gap: 5px 8px; flex-wrap: wrap; }
+.sched-time { font-size: 14px; font-weight: 800; letter-spacing: -0.01em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.sched-when { font-size: 10px; font-weight: 700; color: var(--muted); }
+.sched-chip {
+  display: inline-flex; align-items: center; gap: 3px; margin-left: auto;
+  padding: 2px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 800; white-space: nowrap;
+}
+.sched-chip.done { background: #d7f5ec; color: #1d7a66; }
+.sched-chip.working { background: var(--lav-100); color: #6b55b8; }
+.sched-chip.review { background: #fff0dc; color: #a7631f; }
+.sched-chip.hold { background: #fff0f0; color: #c04545; }
+.sched-chip.idle { background: #f1f0f6; color: #77738e; }
+.sched-title { font-size: 12.5px; font-weight: 800; line-height: 1.42; color: var(--ink); letter-spacing: -0.01em; }
+.sched-note { margin: 0; font-size: 11px; color: var(--ink-soft); line-height: 1.45; }
+.sched-links { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 1px; }
+.sched-link {
+  display: inline-flex; align-items: center; gap: 4px; max-width: 100%;
+  padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); background: #fff;
+  font-size: 10.5px; font-weight: 700; color: var(--lav-500); text-decoration: none; white-space: nowrap;
+}
+.sched-link small { font-size: 9.5px; font-weight: 700; color: var(--muted); }
+.sched-link:hover { border-color: var(--lav-400); text-decoration: underline; }
+@media (max-width: 640px) {
+  .sched-box { padding: 11px 11px 12px; border-radius: 16px; }
+  .sched-row { padding: 9px 10px; gap: 8px; }
+  .sched-chip { margin-left: 0; }
+}
+
+/* =========================================================
    📈 수익·게시물 지표 그래프 (analytics) — v17
    순수 HTML/CSS 막대 + tiny SVG 꺾은선 (외부 라이브러리 없음)
    ========================================================= */
@@ -1007,7 +1064,7 @@
 .an-legend .sw { display: inline-block; width: 9px; height: 9px; border-radius: 3px; flex: 0 0 9px; background: #ccc; }
 .an-legend .sw.adsense { background: #9a7bf5; }
 .an-legend .sw.coupang { background: #ffb057; }
-.an-legend .sw.views { background: #8f7bff; }
+.an-legend .sw.views { background: linear-gradient(90deg, #b06cf0 0 14%, #e1306c 14% 28%, #5a5a6e 28% 42%, #ff2b2b 42% 56%, #00a3b5 56% 70%, #ff8c42 70% 85%, #2fbf71 85% 100%); }
 .an-legend .sw.ghost { width: 12px; flex-basis: 12px; background: repeating-linear-gradient(135deg, rgba(183, 156, 255, 0.45) 0 2px, rgba(255, 255, 255, 0.6) 2px 4px); border: 1px dashed #c9a6f0; }
 .an-legend .sw.line { width: 13px; flex-basis: 13px; height: 0; background: transparent; border-radius: 0; border-top: 3px solid #9a7bf5; }
 .an-legend .sw.line.coupang { border-top-color: #ff9e4a; border-top-style: dashed; }
@@ -1036,7 +1093,7 @@
 .an-bar.adsense { background: linear-gradient(180deg, #ad92ff 0%, #8b6cf6 100%); }
 .an-bar.adsense.partial { opacity: 0.5; }
 .an-bar.coupang { background: linear-gradient(180deg, #ffc680 0%, #ff9e4a 100%); }
-.an-bar.views { background: linear-gradient(180deg, #a99bff 0%, #7f6bf5 100%); }
+.an-bar.views { background: var(--ch, #7f6bf5); background: linear-gradient(180deg, color-mix(in srgb, var(--ch, #a99bff) 68%, #fff) 0%, var(--ch, #7f6bf5) 100%); }
 .an-bval { flex: 0 0 auto; margin-bottom: 2px; font-size: 8.5px; font-weight: 800; color: #6b55b8; white-space: nowrap; line-height: 1; }
 .an-bval.coupang { color: #b2692f; }
 .an-ghost {
@@ -1075,7 +1132,18 @@
 .an-xaxis-2 span { display: flex; flex-direction: column; align-items: center; gap: 1px; line-height: 1.15; }
 .an-xaxis-2 span i { font-style: normal; font-size: 8px; font-weight: 700; color: var(--muted); }
 .an-xaxis-2 span b { font-size: 9.5px; font-weight: 800; color: var(--ink-soft); }
+.an-xaxis-2 span i.x-mini { display: none; font-size: 10px; line-height: 1.1; font-weight: 400; }
+.an-ghostlabel .gl-mini { display: none; }
 .an-chart-note { margin: 8px 0 0; font-size: 10.5px; color: var(--muted); line-height: 1.45; }
+
+/* ---- v22: 채널 필터 색상 점 · 채널 범례 · 게시물 카드 상단 채널 색 ---- */
+.an-fchip { display: inline-flex; align-items: center; gap: 5px; }
+.an-fchip .an-fdot { width: 8px; height: 8px; border-radius: 50%; background: var(--ch, #b79cff); flex: 0 0 8px; box-shadow: 0 0 0 2px color-mix(in srgb, var(--ch, #b79cff) 22%, #fff); }
+.an-fchip.active { border-color: var(--ch, var(--lav-400)); color: var(--ink); }
+.an-ch-legend { margin: -4px 0 10px; gap: 4px 10px; }
+.an-ch-legend span { font-weight: 700; }
+.an-ch-legend .sw { width: 10px; height: 10px; flex-basis: 10px; border-radius: 3px; }
+.an-post-list .an-post { border-top: 3px solid var(--ch, var(--line)); }
 
 /* ---- 게시물 필터 + 비교 차트 + 상세 카드 ---- */
 .an-filters { margin-bottom: 12px; }
@@ -1103,6 +1171,12 @@
   .an-charts { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 720px) {
+  .an-postchart.is-crowded .x-full { display: none; }
+  .an-postchart.is-crowded .x-mini { display: block; }
+  .an-postchart.is-crowded .gl-full { display: none; }
+  .an-postchart.is-crowded .gl-mini { display: inline; }
+  .an-postchart.is-crowded .an-bval { font-size: 8px; letter-spacing: -0.03em; }
+  .an-postchart.is-crowded .an-col { padding: 0; }
   .an-summary { gap: 7px; }
   .an-stat { padding: 10px 11px; border-radius: 14px; }
   .an-stat-value { font-size: 20px; }
