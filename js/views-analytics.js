@@ -261,7 +261,7 @@ function postsChart(items) {
     ].join(" · ");
     const bar = v == null
       ? `<div class="an-barcol"><span class="an-ghostlabel"><span class="gl-full">측정 전</span><span class="gl-mini">—</span></span><div class="an-ghost" style="height:16%" title="조회수 측정 전"></div></div>`
-      : `<div class="an-barcol">${v > 0 ? `<span class="an-bval" style="color:${meta.color}">${shortNum(v)}</span>` : ""}<div class="an-bar views" style="height:${Math.max(0, Math.min(94, (v / vMax) * 100))}%;--ch:${meta.color}"></div></div>`;
+      : `<div class="an-barcol">${v >= 0 ? `<span class="an-bval" style="color:${meta.color}">${shortNum(v)}</span>` : ""}<div class="an-bar views" style="height:${Math.max(0, Math.min(94, (v / vMax) * 100))}%;--ch:${meta.color}"></div></div>`;
     return { col: `<div class="an-col" title="${escAttr(tip)}"><div class="an-bars single">${bar}</div></div>`, p, meta, i };
   });
 
