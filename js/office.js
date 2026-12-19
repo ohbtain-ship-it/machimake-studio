@@ -3,8 +3,8 @@
 // 7명 전원의 출근 상태·부하·지금 하는 일을 첫 화면 한 판에 모은다.
 // =========================================================
 
-import { STUDIO_ROOMS } from "./config.js?v=22";
-import { ISO_LAYOUT, ISO_ORDER, CEO_ID } from "./isoffice.js?v=22";
+import { STUDIO_ROOMS } from "./config.js?v=23";
+import { ISO_LAYOUT, ISO_ORDER, CEO_ID } from "./isoffice.js?v=23";
 import {
   agentLoad,
   agentsBySlack,
@@ -13,7 +13,7 @@ import {
   eventStats,
   conversationStats,
   fmtClock
-} from "./metrics.js?v=22";
+} from "./metrics.js?v=23";
 
 const SHIFT_LABEL = {
   working: "출근 · 작업중",
@@ -166,7 +166,7 @@ export function viewOffice(S, H) {
     </section>
 
     <div class="iso-stage" id="isoStage" role="group" aria-label="마치마케 스튜디오 아이소메트릭 오피스">
-      <img class="iso-bg" src="assets/office-bg.png?v=22" alt="마치마케 스튜디오 아이소메트릭 사무실" draggable="false" />
+      <img class="iso-bg" src="assets/office-bg.png?v=23" alt="마치마케 스튜디오 아이소메트릭 사무실" draggable="false" />
       <div class="iso-world" id="isoWorld">${isoAgents}${ceoHtml}</div>
       <span class="iso-live" aria-hidden="true"><i></i>LIVE</span>
       <div class="iso-controls" role="group" aria-label="오피스 이동 제어">

@@ -2,7 +2,7 @@
 // Machimake Studio — 오늘의 1·1·1 / 바이럴 리포트 / 팀 부하·대화 / 체험단·이벤트
 // =========================================================
 
-import { STUDIO_ROOMS } from "./config.js?v=22";
+import { STUDIO_ROOMS } from "./config.js?v=23";
 import {
   agentLoad,
   agentsBySlack,
@@ -16,7 +16,7 @@ import {
   CHANNEL_STATUS,
   fmtClock,
   isTodayTs
-} from "./metrics.js?v=22";
+} from "./metrics.js?v=23";
 
 /* 매일 자동 스케줄 — 완료/발행 시각을 KST HH:MM 으로 표기 (ms 숫자·ISO 문자열 모두 허용) */
 function kstClock(v) {
