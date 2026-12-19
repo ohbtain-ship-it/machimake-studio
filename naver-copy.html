@@ -21,23 +21,26 @@ window.addEventListener("unhandledrejection", function (e) { try { window.__copy
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:linear-gradient(180deg,#f4efff 0%,#faf8ff 42%,#ffffff 100%);color:var(--ink);
   font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
-  font-size:16px;line-height:1.6;padding-bottom:calc(104px + env(safe-area-inset-bottom, 0px));}
+  font-size:16px;line-height:1.6;padding-bottom:calc(160px + env(safe-area-inset-bottom, 0px));}
 .wrap{max-width:460px;margin:0 auto;padding:12px 14px 0}
 .hero{padding:8px 4px 14px}
 .kicker{display:inline-flex;align-items:center;background:var(--brand-l);color:var(--brand-d);
   font-weight:800;font-size:12.5px;letter-spacing:.01em;padding:6px 11px;border-radius:999px;margin:0 0 10px}
 .hero h1{margin:0 0 6px;font-size:23px;line-height:1.3;letter-spacing:-.02em;word-break:keep-all}
-.hero p{margin:0;color:var(--sub);font-size:13.5px;line-height:1.55}
+.hero p{margin:0;color:var(--sub);font-size:13.5px;line-height:1.55;word-break:keep-all}
+.hero p b{color:#4a3d77}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 15px;margin:0 0 14px;box-shadow:var(--shadow)}
 .card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;flex-wrap:wrap}
 .sec-title{margin:0;font-size:17px;font-weight:800;letter-spacing:-.02em}
 .sec-title .cnt{font-size:12.5px;color:var(--sub);font-weight:700;margin-left:4px}
 .badge{font-size:11.5px;font-weight:800;color:var(--brand-d);background:var(--brand-l);padding:4px 9px;border-radius:999px;white-space:nowrap}
 .steps ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.steps li{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.55}
+.steps li{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.55;word-break:keep-all}
+.steps li small{font-size:12px;color:var(--sub);font-weight:600}
 .steps b{font-weight:800}
 .step-n{flex:0 0 24px;height:24px;border-radius:50%;background:var(--brand);color:#fff;font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px}
 .steps .tip{margin:12px 0 0;padding:10px 12px;background:#fff8e6;border:1px solid #f3d38a;border-radius:12px;font-size:12.5px;color:#7a5200;line-height:1.5}
+.steps .tip b{color:#5f3f00}
 .thumb{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);
   -webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
 .note{margin:9px 0 0;font-size:12.5px;color:var(--sub);line-height:1.55}
@@ -55,26 +58,45 @@ body{margin:0;background:linear-gradient(180deg,#f4efff 0%,#faf8ff 42%,#ffffff 1
 .post-body h2{margin:26px 0 10px}
 .post-body table{display:table}
 .post-body img{max-width:100%;height:auto}
-.mini-btn{margin-top:10px;border:1px solid #cfc0f5;background:#fff;color:var(--brand-d);border-radius:12px;
-  padding:9px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.body-actions{display:flex;gap:8px;flex-wrap:wrap}
+.mini-btn{flex:1 1 140px;margin-top:10px;border:1px solid #cfc0f5;background:#fff;color:var(--brand-d);border-radius:12px;
+  padding:11px 10px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;touch-action:manipulation;line-height:1.3}
+.mini-btn.primary{background:linear-gradient(135deg,#6b47d6,#8b63ee);border-color:#6b47d6;color:#fff}
 .mini-btn:active{transform:scale(.97)}
+.mini-btn.done{background:#e7f8f0;border-color:#15a36d;color:#0f7a52}
+.mini-btn.fail{background:#fff1f0;border-color:#e5484d;color:#b42318}
+.photo-grid{display:grid;gap:12px;margin-top:10px}
+.photo-card{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
+.photo-head{display:flex;align-items:center;gap:8px;padding:10px 12px 8px}
+.photo-no{flex:0 0 auto;font-size:12px;font-weight:800;color:#fff;background:var(--brand);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.photo-name{flex:1;min-width:0;font-size:13px;font-weight:800;color:var(--ink);line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
+.photo-card img{display:block;width:100%;height:auto;background:#f6f4fb;
+  -webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+.photo-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px 10px}
+.photo-hint{font-size:12px;color:var(--sub)}
+.save-btn{flex:0 0 auto;border:1px solid #cfc0f5;background:#faf8ff;color:var(--brand-d);border-radius:999px;
+  padding:7px 12px;font-size:12.5px;font-weight:800;text-decoration:none;white-space:nowrap}
+.save-btn:active{transform:scale(.96)}
 .foot{text-align:center;color:var(--sub);font-size:12px;line-height:1.65;padding:4px 6px 16px}
 .foot a{color:var(--brand-d);font-weight:800;text-decoration:none}
-.dock{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:100%;max-width:460px;z-index:50;display:flex;gap:8px;
-  padding:10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
-  background:rgba(255,255,255,.94);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);
+.dock{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:100%;max-width:460px;z-index:50;display:flex;flex-direction:column;gap:6px;
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+  background:rgba(255,255,255,.95);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);
   border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;box-shadow:0 -8px 24px rgba(60,36,140,.10)}
-.dock-btn{flex:1;min-width:0;min-height:60px;border-radius:16px;border:2px solid var(--brand);background:#fff;color:var(--brand-d);
-  font:inherit;font-weight:800;letter-spacing:-.02em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+.dock-row{display:flex;gap:6px}
+.dock-btn{flex:1;min-width:0;min-height:48px;border-radius:14px;border:2px solid var(--brand);background:#fff;color:var(--brand-d);
+  font:inherit;font-weight:800;letter-spacing:-.02em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
   cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation;padding:4px 4px;transition:transform .08s ease, background .15s ease, border-color .15s ease, color .15s ease}
-.dock-btn .dock-ico{font-size:11px;line-height:1;opacity:.9;font-weight:800}
-.dock-btn .dock-tx{font-size:14.5px;line-height:1.15;white-space:nowrap}
-.dock-btn.primary{flex:1.5;background:linear-gradient(135deg,#6b47d6,#8b63ee);border-color:#6b47d6;color:#fff;box-shadow:0 8px 18px rgba(107,71,214,.32)}
-.dock-btn.primary .dock-tx{font-size:15px}
+.dock-btn .dock-ico{font-size:10.5px;line-height:1.1;opacity:.85;font-weight:800;white-space:nowrap}
+.dock-btn .dock-tx{font-size:13.5px;line-height:1.15;white-space:nowrap}
+.dock-btn.primary{flex:1.3;background:linear-gradient(135deg,#6b47d6,#8b63ee);border-color:#6b47d6;color:#fff;box-shadow:0 8px 18px rgba(107,71,214,.32)}
+.dock-btn.primary .dock-ico{opacity:.92}
+.dock-btn.small{min-height:42px;border-width:1px;border-color:#cfc0f5}
+.dock-btn.small .dock-tx{font-size:13px}
 .dock-btn:active{transform:scale(.96)}
 .dock-btn.done{background:#e7f8f0!important;border-color:#15a36d!important;color:#0f7a52!important;box-shadow:none!important}
 .dock-btn.fail{background:#fff1f0!important;border-color:#e5484d!important;color:#b42318!important;box-shadow:none!important}
-.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom, 0px));transform:translate(-50%,10px);
+.toast{position:fixed;left:50%;bottom:calc(156px + env(safe-area-inset-bottom, 0px));transform:translate(-50%,10px);
   max-width:calc(100vw - 28px);background:#1f1a33;color:#fff;font-size:13.5px;font-weight:700;line-height:1.4;
   padding:10px 15px;border-radius:14px;box-shadow:0 10px 26px rgba(0,0,0,.25);opacity:0;pointer-events:none;
   transition:opacity .18s ease, transform .18s ease;text-align:center;z-index:60}
@@ -87,34 +109,37 @@ body{margin:0;background:linear-gradient(180deg,#f4efff 0%,#faf8ff 42%,#ffffff 1
 <div class="wrap">
   <header class="hero">
     <div class="kicker">네이버 블로그 업로드 · 319호</div>
-    <h1>버튼 4번으로<br>네이버 블로그에 붙여넣기</h1>
-    <p>티스토리 원고에서 광고·전용 코드를 뺀 <b>네이버용 복붙 세트</b>예요. 아래 고정 버튼 ①②③만 누르면 돼요.</p>
+    <h1>네이버 블로그에<br>가장 깔끔하게 붙여넣기</h1>
+    <p>PC는 <b>① 서식 포함 복사</b>, 휴대폰은 <b>② 텍스트 복사</b> + 아래 <b>사진 1~7</b> 순서대로 넣기.</p>
   </header>
 
-  <section class="card steps" aria-label="올리는 순서">
-    <h2 class="sec-title" style="margin-bottom:10px">올리는 순서</h2>
+  <section class="card steps" aria-label="가장 깔끔한 방법">
+    <h2 class="sec-title" style="margin-bottom:10px">가장 깔끔한 방법</h2>
     <ol>
-      <li><span class="step-n">1</span><div><b>제목</b> — 네이버 블로그 앱에서 <b>글쓰기</b> → 제목 칸을 누르고 <b>아래 ① 제목 복사</b> → 길게 눌러 <b>붙여넣기</b></div></li>
-      <li><span class="step-n">2</span><div><b>썸네일</b> — 아래 사진을 <b>길게 눌러 '사진첩에 저장'</b> → 본문 맨 위에 사진으로 추가</div></li>
-      <li><span class="step-n">3</span><div><b>본문</b> — <b>아래 ② 본문 전체 복사</b> → 본문 칸에 붙여넣기 <small>(굵게·표·링크까지 그대로)</small></div></li>
-      <li><span class="step-n">4</span><div><b>태그</b> — <b>아래 ③ 태그 복사</b> → 태그 칸에 붙여넣기. 안 되면 아래 태그 칩을 하나씩 눌러 복사</div></li>
+      <li><span class="step-n">1</span><div><b>PC(또는 사파리 '데스크탑 보기')</b>에서 <b>blog.naver.com 글쓰기</b>를 열고 <b>① 서식 포함 복사</b> → 본문에 붙여넣기 <small>(소제목·강조·표·이미지·링크 유지)</small></div></li>
+      <li><span class="step-n">2</span><div><b>모바일 앱</b>에서는 <b>② 텍스트 복사</b> → 붙여넣기 <small>(쿠팡 링크는 단독 줄, 사진 자리는 [사진 1]~[사진 7] 표시)</small></div></li>
+      <li><span class="step-n">3</span><div>아래 <b>사진 1~7</b>을 순서대로 <b>길게 눌러 저장</b>해 본문의 <b>[사진 N]</b> 자리에 넣기 <small>(썸네일은 본문 맨 위)</small></div></li>
     </ol>
-    <p class="tip">처음 붙여넣을 때 아이폰이 <b>'붙여넣기 허용'</b>을 물으면 허용을 누르세요.</p>
+    <p class="tip">제목·태그는 아래 <b>③ 제목 복사</b>·<b>④ 태그 복사</b>로. 처음 붙여넣을 때 아이폰이 <b>'붙여넣기 허용'</b>을 물으면 허용을 누르세요.</p>
   </section>
 
   <section class="card" id="thumb-card">
     <div class="card-head">
-      <h2 class="sec-title">썸네일</h2>
+      <h2 class="sec-title">썸네일 <span class="cnt">본문 맨 위</span></h2>
       <span class="badge">길게 눌러 → 사진첩에 저장</span>
     </div>
-    <img class="thumb" id="thumb" src="assets/thumb-post3.png" alt="전기요·전기장판, 3가지만 보면 됩니다 — 소비전력·자동 꺼짐·KC 인증 (12월 19일 4종 가격 비교)" width="1200" height="800">
-    <p class="note">사진을 꾹 누르면 <b>'사진첩에 저장'</b> 메뉴가 떠요. 저장한 사진은 네이버 본문 <b>맨 위</b>에 넣어 주세요.</p>
+    <img class="thumb" id="thumb" src="https://ohbtain-ship-it.github.io/machimake-studio/assets/naver-319/00-thumb.png" alt="전기요·전기장판, 3가지만 보면 됩니다 — 소비전력·자동 꺼짐·KC 인증 (12월 19일 4종 가격 비교)" width="1200" height="800">
+    <div class="photo-foot" style="padding:8px 0 0">
+      <span class="photo-hint">길게 눌러 '사진첩에 저장' 또는</span>
+      <a class="save-btn" href="https://ohbtain-ship-it.github.io/machimake-studio/assets/naver-319/00-thumb.png" download="naver-post-3-00-thumb.png">다운로드</a>
+    </div>
+    <p class="note">저장한 사진은 네이버 본문 <b>맨 위</b> 대표 이미지로 넣어 주세요.</p>
   </section>
 
   <section class="card" id="title-card">
     <div class="card-head">
       <h2 class="sec-title">제목</h2>
-      <span class="badge">① 제목 복사로 복사</span>
+      <span class="badge">③ 제목 복사로 복사</span>
     </div>
     <div class="title-box" id="titlePreview">전기요·전기장판, 3가지만 보면 됩니다 — 소비전력·자동 꺼짐·KC 인증 (12월 19일 4종 가격 비교)</div>
   </section>
@@ -122,9 +147,9 @@ body{margin:0;background:linear-gradient(180deg,#f4efff 0%,#faf8ff 42%,#ffffff 1
   <section class="card" id="body-card">
     <div class="card-head">
       <h2 class="sec-title">본문 미리보기</h2>
-      <span class="badge">② 본문 전체 복사로 복사</span>
+      <span class="badge">① PC 서식 / ② 모바일 텍스트</span>
     </div>
-    <p class="note">아래 미리보기가 그대로 복사돼요. <b>본문을 길게 눌러 전체 선택하지 말고</b> 아래 ② 버튼만 누르세요.</p>
+    <p class="note"><b>① 서식 포함 복사</b>는 PC·사파리 '데스크탑 보기'의 blog.naver.com 글쓰기에 붙여넣는 용도(이미지는 GitHub Pages 절대 주소로 들어가요). <b>② 텍스트 복사</b>는 모바일 앱용 평문이에요. <b>본문을 길게 눌러 전체 선택하지 말고</b> 아래 버튼을 누르세요.</p>
     <div class="post-shell">
       <div id="postBody" class="post-body"><div style="font-size:16px;line-height:1.85;color:#222;letter-spacing:-0.2px;">
 <div style="margin:0 0 20px;background:#fff8e1;border:2px solid #f0b429;border-radius:10px;padding:14px 16px;"><p style="margin:0 0 10px;line-height:1.8;">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><p style="margin:0;line-height:1.75;font-size:13px;color:#6b5b3e;">본문의 상품 링크는 제휴(파트너스) 링크입니다. 가격·재고는 2026년 12월 19일 확인 기준이며 수시로 바뀌므로, 구매 전 링크에서 최종 가격을 확인해 주세요. 이 글은 제품을 직접 사용한 후기가 아니라, 판매 페이지의 '상품정보 제공고시'와 제조사 스펙을 비교해 정리한 구매 가이드입니다.</p></div>
@@ -134,7 +159,7 @@ body{margin:0;background:linear-gradient(180deg,#f4efff 0%,#faf8ff 42%,#ffffff 1
 <h2 style="font-size:20px;font-weight:700;line-height:1.5;margin:30px 0 12px;padding-bottom:6px;border-bottom:2px solid #e6ebf1;color:#111;">1. 소비전력 — W 숫자 하나로 한 달 사용량이 보입니다</h2>
 <p style="margin:0 0 18px;line-height:1.85;">전기요의 소비전력은 켜 놓는 동안 계속 쓰는 전력입니다. 가장 높은 온도로 하루 8시간씩 쓴다고 가정하면, 한 달(30일) 사용량은 이렇게 계산합니다.</p>
 <div style="margin:0 0 20px;background:#f4f6f9;border-radius:10px;padding:14px 16px;"><p style="margin:0;line-height:1.8;"><strong>소비전력(W) × 하루 사용시간(시간) ÷ 1000 = 하루 kWh</strong><br>그 값 × 30일 = 한 달 사용량(kWh)</p></div>
-<p style="margin:0 0 18px;text-align:center;"><img src="https://ohbtain-ship-it.github.io/machimake-studio/assets/blog3/power-calc.png" alt="소비전력으로 한 달 사용량 보기 — 95W 22.8kWh, 130W 31.2kWh, 150W 36.0kWh" style="display:block;max-width:100%;height:auto;border-radius:10px;margin:0 auto;"></p>
+<p style="margin:0 0 18px;text-align:center;"><img src="https://ohbtain-ship-it.github.io/machimake-studio/assets/naver-319/01-power-calc.png" alt="소비전력으로 한 달 사용량 보기 — 95W 22.8kWh, 130W 31.2kWh, 150W 36.0kWh" style="display:block;max-width:100%;height:auto;border-radius:10px;margin:0 auto;"></p>
 <p style="margin:0 0 22px;font-size:13px;line-height:1.75;color:#6b7280;">하루 8시간·30일 기준, 최대 출력으로 켰을 때의 계산값입니다. 실제 사용량은 켠 시간과 온도 설정에 따라 더 적습니다.</p>
 <p style="margin:0 0 18px;line-height:1.85;">같은 8시간이어도 95W 제품은 한 달 22.8kWh, 150W 제품은 36.0kWh입니다. 차이를 체감하려면 <strong>한국전력 사이버지점의 전기요금 계산기</strong>에 이 사용량을 넣어 보세요. 실제 요금은 누진제·계절·요금제에 따라 달라서, 이 글에서 금액을 단정하지 않습니다.</p>
 <p style="margin:0 0 22px;line-height:1.85;">참고로 전기요는 온도를 낮춰 쓰는 시간이 길기 때문에, 최대 출력을 8시간 내내 유지하는 경우는 드뭅니다. <strong>소비전력이 낮은 제품 + 자동 꺼짐</strong> 조합이면 켜 놓고 잊어버리는 밤도 부담이 줄어듭니다.</p>
@@ -143,7 +168,7 @@ body{margin:0;background:linear-gradient(180deg,#f4efff 0%,#faf8ff 42%,#ffffff 1
 <p style="margin:0 0 18px;line-height:1.85;"><strong>① 자동 꺼짐</strong> — 15시간이 지나면 전원이 스스로 꺼지는 제품이 많습니다(오늘 비교한 4종 중 확인된 제품 기준). 다만 '원하는 시간에 맞춰 끄는 예약 타이머'와는 다르니, 상품 설명에서 두 기능을 구분해 확인하세요.</p>
 <p style="margin:0 0 18px;line-height:1.85;"><strong>② 과열 방지</strong> — 정해진 온도 이상으로 열이 오르면 전원을 끊는 회로가 있는지 봅니다. 제품마다 '과열방지' 표기가 다르게 적혀 있으니 상세 페이지에서 직접 찾아보세요.</p>
 <p style="margin:0 0 18px;line-height:1.85;"><strong>③ KC 인증번호</strong> — 상품정보 제공고시에 <strong>HH로 시작하는 안전확인 인증번호</strong>가 적혀 있습니다. 예를 들어 한일의료기 도트포우(HL-SJ502S)는 HH071257-23029, 그래핀 탄소매트는 HH071257-24032입니다. 번호가 없다면 주문을 멈추고 판매자에게 물어보세요.</p>
-<p style="margin:0 0 18px;text-align:center;"><img src="https://ohbtain-ship-it.github.io/machimake-studio/assets/blog3/safety-check.png" alt="사기 전에 5가지만 확인하세요 — KC 인증번호, 자동 꺼짐, 과열 방지, 세탁 방식, 침구 재질" style="display:block;max-width:100%;height:auto;border-radius:10px;margin:0 auto;"></p>
+<p style="margin:0 0 18px;text-align:center;"><img src="https://ohbtain-ship-it.github.io/machimake-studio/assets/naver-319/02-safety-check.png" alt="사기 전에 5가지만 확인하세요 — KC 인증번호, 자동 꺼짐, 과열 방지, 세탁 방식, 침구 재질" style="display:block;max-width:100%;height:auto;border-radius:10px;margin:0 auto;"></p>
 <p style="margin:0 0 22px;font-size:13px;line-height:1.75;color:#6b7280;">오늘 비교한 제품의 상품정보 제공고시·판매 페이지에서 확인한 항목입니다.</p>
 <h2 style="font-size:20px;font-weight:700;line-height:1.5;margin:30px 0 12px;padding-bottom:6px;border-bottom:2px solid #e6ebf1;color:#111;">3. 세탁과 침구 — '빨 수 있다'와 '건조기 된다'는 다릅니다</h2>
 <p style="margin:0 0 18px;line-height:1.85;">겨울 내내 쓰는 물건이라 세탁 가능 여부도 중요합니다. 다만 대부분의 전기요는 <strong>온도조절기를 분리한 뒤 세탁망에 넣어</strong> 빨아야 하고, <strong>건조기 사용은 금지</strong>입니다. 그늘에 널어 완전히 말린 뒤 다시 사용하세요.</p>
@@ -151,15 +176,15 @@ body{margin:0;background:linear-gradient(180deg,#f4efff 0%,#faf8ff 42%,#ffffff 1
 <p style="margin:0 0 22px;line-height:1.85;"><strong>라텍스·메모리폼 침구 위에는 깔지 마세요.</strong> 열이 빠져나가지 못해 눌어붙을 위험이 있어, 판매 페이지에서도 주의를 안내합니다. 얇은 패드를 사이에 깔면 괜찮다는 뜻이 아닙니다. 맨살이 직접 닿지 않게 하고, 사용하지 않을 때는 플러그를 뽑아 두는 것이 안전합니다.</p>
 <h2 style="font-size:20px;font-weight:700;line-height:1.5;margin:30px 0 12px;padding-bottom:6px;border-bottom:2px solid #e6ebf1;color:#111;">4. 12월 19일 가격 비교 — 싱글 기준 3종 + 가성비 후보 1종</h2>
 <table style="width:100%;border-collapse:collapse;font-size:13px;line-height:1.55;margin:0 0 18px;"><thead><tr><th style="background:#f2f5f9;border:1px solid #dfe5ec;padding:7px 6px;text-align:left;font-weight:700;width:32%;">제품 (싱글)</th><th style="background:#f2f5f9;border:1px solid #dfe5ec;padding:7px 6px;text-align:left;font-weight:700;width:14%;">소비전력</th><th style="background:#f2f5f9;border:1px solid #dfe5ec;padding:7px 6px;text-align:left;font-weight:700;width:16%;">온도 조절</th><th style="background:#f2f5f9;border:1px solid #dfe5ec;padding:7px 6px;text-align:left;font-weight:700;width:18%;">세탁</th><th style="background:#f2f5f9;border:1px solid #dfe5ec;padding:7px 6px;text-align:left;font-weight:700;width:20%;">가격(12/19)</th></tr></thead><tbody><tr><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;"><strong>한일의료기 프리미엄 토퍼형</strong><br>110×200 · 아이보리</td><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;">150W</td><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;">1°C 단위</td><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;">울코스<br>(조절기 분리)</td><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;"><strong>69,800원</strong></td></tr><tr><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;"><strong>보국전자 에어셀 BKB-1625S</strong><br>100×180 · 오트밀라떼</td><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;">95W</td><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;">9단계</td><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;">드럼세탁</td><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;"><strong>71,390원</strong></td></tr><tr><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;"><strong>한일의료기 도트포우 HL-SJ502S</strong><br>100×180 · 도트포우</td><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;">130W</td><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;">8단계</td><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;">드럼세탁</td><td style="border:1px solid #dfe5ec;padding:7px 6px;vertical-align:top;text-align:left;"><strong>33,800원</strong></td></tr></tbody></table>
-<p style="margin:0 0 18px;text-align:center;"><img src="https://ohbtain-ship-it.github.io/machimake-studio/assets/blog3/table-compare.png" alt="전기요 3종 한눈에 비교 — 한일의료기 프리미엄 150W 69,800원, 보국전자 BKB-1625S 95W 71,390원, 한일의료기 도트포우 130W 33,800원" style="display:block;max-width:100%;height:auto;border-radius:10px;margin:0 auto;"></p>
+<p style="margin:0 0 18px;text-align:center;"><img src="https://ohbtain-ship-it.github.io/machimake-studio/assets/naver-319/03-table-compare.png" alt="전기요 3종 한눈에 비교 — 한일의료기 프리미엄 150W 69,800원, 보국전자 BKB-1625S 95W 71,390원, 한일의료기 도트포우 130W 33,800원" style="display:block;max-width:100%;height:auto;border-radius:10px;margin:0 auto;"></p>
 <p style="margin:0 0 22px;font-size:13px;line-height:1.75;color:#6b7280;">휴대폰 앱에서 표가 잘 안 보이면 위 이미지를 저장해 보세요. 가격은 2026-12-19 로우차트(쿠팡 가격 추적) 기준이며, 스펙은 각 상품 판매 페이지 '상품정보 제공고시'와 다나와 제품 정보에서 확인했습니다.</p>
-<div style="margin:0 0 20px;background:#f7f9fc;border:1px solid #dde5ef;border-radius:10px;padding:14px 16px;"><p style="margin:0 0 10px;line-height:1.8;">제휴 링크 · 두툼한 쿠션감과 1°C 단위 조절을 원하면</p><p style="margin:0 0 10px;line-height:1.8;"><img src="https://ohbtain-ship-it.github.io/machimake-studio/assets/blog3/prod-A.png" alt="한일의료기 프리미엄 전기요 EMF 전자파 안심 탄소열선 토퍼형 워셔블 싱글 110×200 아이보리" style="display:block;max-width:100%;height:auto;border-radius:10px;margin:0 auto;"></p><p style="margin:0 0 10px;line-height:1.75;font-size:15px;color:#333;"><strong>한일의료기 프리미엄 전기요 EMF 탄소열선 토퍼형 워셔블, 싱글 110×200</strong> — 2026-12-19 기준 <strong>69,800원</strong> · 로켓배송 · 리뷰 894개 · 13% 할인(79,800원→69,800원)</p><p style="margin:0 0 10px;line-height:1.75;font-size:14px;color:#444;">150W · 1°C 단위 온도 조절 · 15시간 자동 전원 차단 · EMF 인증 · 온도조절기 분리 후 울코스 세탁 · 국내 생산</p><p style="margin:0 0 10px;line-height:1.8;"><a href="https://link.coupang.com/a/jAZAvXPVm0" target="_blank" rel="noopener noreferrer" style="color:#1f6fd6;text-decoration:underline;">최저가 확인하기 →</a></p><p style="margin:0;line-height:1.8;">제휴 링크이며, 링크를 통한 구매 시 일정액의 수수료를 받습니다. 사이즈(싱글/더블)와 색상은 상품 페이지에서 선택하세요.</p></div>
-<div style="margin:0 0 20px;background:#f7f9fc;border:1px solid #dde5ef;border-radius:10px;padding:14px 16px;"><p style="margin:0 0 10px;line-height:1.8;">제휴 링크 · 전기를 아끼면서 9단계 세밀 조절을 원하면</p><p style="margin:0 0 10px;line-height:1.8;"><img src="https://ohbtain-ship-it.github.io/machimake-studio/assets/blog3/prod-B.jpg" alt="보국전자 에어셀 탄소열선 EMF인증 워셔블 안심 전기요 BKB-1625S 오트밀라떼 싱글 100×180" style="display:block;max-width:100%;height:auto;border-radius:10px;margin:0 auto;"></p><p style="margin:0 0 10px;line-height:1.75;font-size:15px;color:#333;"><strong>보국전자 에어셀 탄소열선 EMF인증 워셔블 안심 전기요 BKB-1625S, 오트밀라떼, 싱글 100×180</strong> — 2026-12-19 기준 <strong>71,390원</strong> · 로켓배송 · 리뷰 1,451개</p><p style="margin:0 0 10px;line-height:1.75;font-size:14px;color:#444;">95W · 9단계 온도 조절(취침·저온·1~6단계·고온) · 15시간 자동 전원 차단 · 과열 방지 · EMF 인증(무자계열선) · 드럼세탁 · 무상 A/S 2년</p><p style="margin:0 0 10px;line-height:1.8;"><a href="https://link.coupang.com/a/jAZCRFr1We" target="_blank" rel="noopener noreferrer" style="color:#1f6fd6;text-decoration:underline;">최저가 확인하기 →</a></p><p style="margin:0;line-height:1.8;">제휴 링크이며, 링크를 통한 구매 시 일정액의 수수료를 받습니다. 라텍스·메모리폼 침구 위에는 사용하지 마세요.</p></div>
-<div style="margin:0 0 20px;background:#f7f9fc;border:1px solid #dde5ef;border-radius:10px;padding:14px 16px;"><p style="margin:0 0 10px;line-height:1.8;">제휴 링크 · 3만원대 가성비, 첫 전기요로</p><p style="margin:0 0 10px;line-height:1.8;"><img src="https://ohbtain-ship-it.github.io/machimake-studio/assets/blog3/prod-D.jpg" alt="한일의료기 탄소 카본열선 전기요 도트포우 HL-SJ502S 중 100×180" style="display:block;max-width:100%;height:auto;border-radius:10px;margin:0 auto;"></p><p style="margin:0 0 10px;line-height:1.75;font-size:15px;color:#333;"><strong>한일의료기 탄소 카본열선 전기요 도트포우, 중(100×180)</strong> — 2026-12-19 기준 <strong>33,800원</strong> · 로켓배송 · 리뷰 210개(평점 4.6) · 2027년형</p><p style="margin:0 0 10px;line-height:1.75;font-size:14px;color:#444;">130W · 8단계 온도 조절 · 과열 방지 · 드럼세탁 · 양면 사용 · KC 인증번호 HH071257-23029</p><p style="margin:0 0 10px;line-height:1.8;"><a href="https://link.coupang.com/a/jAZGn1OeLk" target="_blank" rel="noopener noreferrer" style="color:#1f6fd6;text-decoration:underline;">최저가 확인하기 →</a></p><p style="margin:0;line-height:1.8;">제휴 링크이며, 링크를 통한 구매 시 일정액의 수수료를 받습니다. 옵션(소/중/대)마다 가격이 다릅니다.</p></div>
+<div style="margin:0 0 20px;background:#f7f9fc;border:1px solid #dde5ef;border-radius:10px;padding:14px 16px;"><p style="margin:0 0 10px;line-height:1.8;">제휴 링크 · 두툼한 쿠션감과 1°C 단위 조절을 원하면</p><p style="margin:0 0 10px;line-height:1.8;"><img src="https://ohbtain-ship-it.github.io/machimake-studio/assets/naver-319/04-prod-A.png" alt="한일의료기 프리미엄 전기요 EMF 전자파 안심 탄소열선 토퍼형 워셔블 싱글 110×200 아이보리" style="display:block;max-width:100%;height:auto;border-radius:10px;margin:0 auto;"></p><p style="margin:0 0 10px;line-height:1.75;font-size:15px;color:#333;"><strong>한일의료기 프리미엄 전기요 EMF 탄소열선 토퍼형 워셔블, 싱글 110×200</strong> — 2026-12-19 기준 <strong>69,800원</strong> · 로켓배송 · 리뷰 894개 · 13% 할인(79,800원→69,800원)</p><p style="margin:0 0 10px;line-height:1.75;font-size:14px;color:#444;">150W · 1°C 단위 온도 조절 · 15시간 자동 전원 차단 · EMF 인증 · 온도조절기 분리 후 울코스 세탁 · 국내 생산</p><p style="margin:0 0 10px;line-height:1.8;">최저가 확인하기 →<br><span style="color:#1f6fd6;text-decoration:underline;word-break:break-all;">https://link.coupang.com/a/jAZAvXPVm0</span></p><p style="margin:0;line-height:1.8;">제휴 링크이며, 링크를 통한 구매 시 일정액의 수수료를 받습니다. 사이즈(싱글/더블)와 색상은 상품 페이지에서 선택하세요.</p></div>
+<div style="margin:0 0 20px;background:#f7f9fc;border:1px solid #dde5ef;border-radius:10px;padding:14px 16px;"><p style="margin:0 0 10px;line-height:1.8;">제휴 링크 · 전기를 아끼면서 9단계 세밀 조절을 원하면</p><p style="margin:0 0 10px;line-height:1.8;"><img src="https://ohbtain-ship-it.github.io/machimake-studio/assets/naver-319/05-prod-B.jpg" alt="보국전자 에어셀 탄소열선 EMF인증 워셔블 안심 전기요 BKB-1625S 오트밀라떼 싱글 100×180" style="display:block;max-width:100%;height:auto;border-radius:10px;margin:0 auto;"></p><p style="margin:0 0 10px;line-height:1.75;font-size:15px;color:#333;"><strong>보국전자 에어셀 탄소열선 EMF인증 워셔블 안심 전기요 BKB-1625S, 오트밀라떼, 싱글 100×180</strong> — 2026-12-19 기준 <strong>71,390원</strong> · 로켓배송 · 리뷰 1,451개</p><p style="margin:0 0 10px;line-height:1.75;font-size:14px;color:#444;">95W · 9단계 온도 조절(취침·저온·1~6단계·고온) · 15시간 자동 전원 차단 · 과열 방지 · EMF 인증(무자계열선) · 드럼세탁 · 무상 A/S 2년</p><p style="margin:0 0 10px;line-height:1.8;">최저가 확인하기 →<br><span style="color:#1f6fd6;text-decoration:underline;word-break:break-all;">https://link.coupang.com/a/jAZCRFr1We</span></p><p style="margin:0;line-height:1.8;">제휴 링크이며, 링크를 통한 구매 시 일정액의 수수료를 받습니다. 라텍스·메모리폼 침구 위에는 사용하지 마세요.</p></div>
+<div style="margin:0 0 20px;background:#f7f9fc;border:1px solid #dde5ef;border-radius:10px;padding:14px 16px;"><p style="margin:0 0 10px;line-height:1.8;">제휴 링크 · 3만원대 가성비, 첫 전기요로</p><p style="margin:0 0 10px;line-height:1.8;"><img src="https://ohbtain-ship-it.github.io/machimake-studio/assets/naver-319/06-prod-D.jpg" alt="한일의료기 탄소 카본열선 전기요 도트포우 HL-SJ502S 중 100×180" style="display:block;max-width:100%;height:auto;border-radius:10px;margin:0 auto;"></p><p style="margin:0 0 10px;line-height:1.75;font-size:15px;color:#333;"><strong>한일의료기 탄소 카본열선 전기요 도트포우, 중(100×180)</strong> — 2026-12-19 기준 <strong>33,800원</strong> · 로켓배송 · 리뷰 210개(평점 4.6) · 2027년형</p><p style="margin:0 0 10px;line-height:1.75;font-size:14px;color:#444;">130W · 8단계 온도 조절 · 과열 방지 · 드럼세탁 · 양면 사용 · KC 인증번호 HH071257-23029</p><p style="margin:0 0 10px;line-height:1.8;">최저가 확인하기 →<br><span style="color:#1f6fd6;text-decoration:underline;word-break:break-all;">https://link.coupang.com/a/jAZGn1OeLk</span></p><p style="margin:0;line-height:1.8;">제휴 링크이며, 링크를 통한 구매 시 일정액의 수수료를 받습니다. 옵션(소/중/대)마다 가격이 다릅니다.</p></div>
 <h2 style="font-size:20px;font-weight:700;line-height:1.5;margin:30px 0 12px;padding-bottom:6px;border-bottom:2px solid #e6ebf1;color:#111;">5. 가성비 후보 한 가지 더 — 4만원대 그래핀 탄소매트</h2>
 <p style="margin:0 0 18px;line-height:1.85;">비교표에는 소비전력·세탁 방식이 확인된 3종만 넣었습니다. 대신 가격만 먼저 보시려면 이 후보도 있습니다. <strong>한일의료기 그래핀 전자파 인증 전기장판 전기요 탄소매트(싱글/슈퍼싱글, 그레이)</strong>는 12월 19일 기준 <strong>49,900원</strong>(12월 17일 52,900원에서 3,000원 내림), 리뷰 261개입니다. 역대 최저가는 12월 4일의 44,900원이었습니다.</p>
 <p style="margin:0 0 18px;line-height:1.85;">이 제품은 <strong>KC 인증번호 HH071257-24032</strong>가 상품정보 고시에 적혀 있는 것까지 확인했습니다. 소비전력과 세탁 방식은 상품 페이지에서 확인이 필요해 비교표에서는 뺐습니다.</p>
-<div style="margin:0 0 20px;background:#f7f9fc;border:1px solid #dde5ef;border-radius:10px;padding:14px 16px;"><p style="margin:0 0 10px;line-height:1.8;">제휴 링크 · 4만원대 후보</p><p style="margin:0 0 10px;line-height:1.8;"><img src="https://ohbtain-ship-it.github.io/machimake-studio/assets/blog3/prod-C.jpg" alt="한일의료기 그래핀 전자파 인증 전기장판 전기요 탄소매트 싱글/슈퍼싱글 그레이" style="display:block;max-width:100%;height:auto;border-radius:10px;margin:0 auto;"></p><p style="margin:0 0 10px;line-height:1.75;font-size:15px;color:#333;"><strong>한일의료기 그래핀 전자파 인증 전기장판 전기요 탄소매트, 싱글/슈퍼싱글, 그레이</strong> — 2026-12-19 기준 <strong>49,900원</strong> · 로켓배송 · 리뷰 261개</p><p style="margin:0 0 10px;line-height:1.75;font-size:14px;color:#444;">KC 인증번호 HH071257-24032 · 27년형 · 역대 최저 44,900원(12/4) · 소비전력·세탁 방식은 상품 페이지 확인</p><p style="margin:0 0 10px;line-height:1.8;"><a href="https://link.coupang.com/a/jAZEwD0vvM" target="_blank" rel="noopener noreferrer" style="color:#1f6fd6;text-decoration:underline;">최저가 확인하기 →</a></p><p style="margin:0;line-height:1.8;">제휴 링크이며, 링크를 통한 구매 시 일정액의 수수료를 받습니다.</p></div>
+<div style="margin:0 0 20px;background:#f7f9fc;border:1px solid #dde5ef;border-radius:10px;padding:14px 16px;"><p style="margin:0 0 10px;line-height:1.8;">제휴 링크 · 4만원대 후보</p><p style="margin:0 0 10px;line-height:1.8;"><img src="https://ohbtain-ship-it.github.io/machimake-studio/assets/naver-319/07-prod-C.jpg" alt="한일의료기 그래핀 전자파 인증 전기장판 전기요 탄소매트 싱글/슈퍼싱글 그레이" style="display:block;max-width:100%;height:auto;border-radius:10px;margin:0 auto;"></p><p style="margin:0 0 10px;line-height:1.75;font-size:15px;color:#333;"><strong>한일의료기 그래핀 전자파 인증 전기장판 전기요 탄소매트, 싱글/슈퍼싱글, 그레이</strong> — 2026-12-19 기준 <strong>49,900원</strong> · 로켓배송 · 리뷰 261개</p><p style="margin:0 0 10px;line-height:1.75;font-size:14px;color:#444;">KC 인증번호 HH071257-24032 · 27년형 · 역대 최저 44,900원(12/4) · 소비전력·세탁 방식은 상품 페이지 확인</p><p style="margin:0 0 10px;line-height:1.8;">최저가 확인하기 →<br><span style="color:#1f6fd6;text-decoration:underline;word-break:break-all;">https://link.coupang.com/a/jAZEwD0vvM</span></p><p style="margin:0;line-height:1.8;">제휴 링크이며, 링크를 통한 구매 시 일정액의 수수료를 받습니다.</p></div>
 <h2 style="font-size:20px;font-weight:700;line-height:1.5;margin:30px 0 12px;padding-bottom:6px;border-bottom:2px solid #e6ebf1;color:#111;">6. 자주 묻는 질문 3가지</h2>
 <p style="margin:0 0 16px;line-height:1.85;"><strong>Q. 전기요를 접어서 쓰면 안 되나요?</strong><br>전기요는 펼친 상태로만 쓰세요. 접거나, 침대보다 큰 부분을 매트리스 밑에 끼워 넣거나, 이불처럼 몸을 감싸는 용도로 쓰지 않습니다. 열선이 꺾이면 과열의 원인이 됩니다.</p>
 <p style="margin:0 0 16px;line-height:1.85;"><strong>Q. 15시간 자동 꺼짐이면 아침까지 안 꺼지는데요?</strong><br>15시간 자동 꺼짐은 '켜고 나서 15시간이 지나면 꺼진다'는 뜻입니다. 원하는 시간에 맞춰 끄고 싶다면 예약(수면) 타이머가 따로 있는지 확인하세요. 제품마다 다릅니다.</p>
@@ -167,7 +192,7 @@ body{margin:0;background:linear-gradient(180deg,#f4efff 0%,#faf8ff 42%,#ffffff 1
 <h2 style="font-size:20px;font-weight:700;line-height:1.5;margin:30px 0 12px;padding-bottom:6px;border-bottom:2px solid #e6ebf1;color:#111;">7. 오늘 할 일 한 줄</h2>
 <div style="margin:0 0 20px;background:#fff8e1;border:1px solid #f0b429;border-radius:10px;padding:14px 16px;"><p style="margin:0;line-height:1.8;"><strong>주문 전에 상품 상세에서 'KC 인증번호(HH…)·소비전력(W)·자동 꺼짐' 세 줄만 캡처해 두세요.</strong> 그 세 줄이 첫 화면에 보이면, 가격이 바뀌어도 다시 헤매지 않습니다.</p></div>
 <p style="margin:0 0 18px;line-height:1.85;">지난 글에서 정리한 <a href="https://ohbtain.tistory.com/317" target="_blank" rel="noopener noreferrer" style="color:#1f6fd6;text-decoration:underline;">겨울 가전 소모품(가습기·공기청정기 호환 필터) 교체 가이드</a>와 <a href="https://ohbtain.tistory.com/318" target="_blank" rel="noopener noreferrer" style="color:#1f6fd6;text-decoration:underline;">2026 연말정산 일정 정리</a>도 함께 보시면 좋습니다.</p>
-<div style="margin:0 0 20px;background:#f4f6f9;border-radius:10px;padding:14px 16px;"><p style="margin:0 0 10px;line-height:1.8;"><strong>다른 채널에서 더 보기</strong></p><p style="margin:0 0 10px;line-height:1.8;">· 인스타그램 <strong>@machimake.ai</strong> — 오늘의 카드뉴스 5장 「방금 본 이 동물 AI 숏폼, 초보자도 1분 만에 따라 하는 법」 [인스타 링크 자리]</p><p style="margin:0 0 10px;line-height:1.8;">· 스레드 <strong>@machimake.ai</strong> — 오늘의 스레드 글 [스레드 링크 자리]</p><p style="margin:0;line-height:1.8;">· 같은 주제의 카드뉴스는 인스타·스레드에 사진 5장으로 올라와 있어요. (발행 전 링크 자리)</p></div>
+<div style="margin:0 0 20px;background:#f4f6f9;border-radius:10px;padding:14px 16px;"><p style="margin:0 0 10px;line-height:1.8;"><strong>다른 채널에서 더 보기</strong></p><p style="margin:0 0 10px;line-height:1.8;">· 인스타그램 <strong>@machimake.ai</strong> — 카드뉴스 5장 「방금 본 이 동물 AI 숏폼, 초보자도 1분 만에 따라 하는 법」은 <a href="https://www.instagram.com/p/DhHqz9gk-9W/" target="_blank" rel="noopener noreferrer" style="color:#1f6fd6;text-decoration:underline;">인스타그램 카드뉴스 5장</a>에서 보실 수 있습니다.</p><p style="margin:0 0 10px;line-height:1.8;">· 인스타그램 릴스 — 10초 숏폼 「산타가 보낸 거대 간식」은 <a href="https://www.instagram.com/reel/DhH9WEliFL6/" target="_blank" rel="noopener noreferrer" style="color:#1f6fd6;text-decoration:underline;">인스타그램 릴스</a>에서 보실 수 있습니다.</p><p style="margin:0 0 10px;line-height:1.8;">· 스레드 <strong>@machimake.ai</strong> — 같은 내용의 스레드 글은 <a href="https://www.threads.com/@machimake.ai/post/DhHrMnMkb2p" target="_blank" rel="noopener noreferrer" style="color:#1f6fd6;text-decoration:underline;">스레드 3호</a>에서 보실 수 있습니다.</p><p style="margin:0;line-height:1.8;">· 같은 주제의 카드뉴스는 인스타그램·스레드에 사진 5장으로도 올라갑니다.</p></div>
 <p style="margin:0 0 8px;line-height:1.85;">자료 출처</p>
 <p style="margin:0 0 6px;line-height:1.85;">· 한일의료기 프리미엄 전기요 EMF 탄소열선 토퍼형 — 쿠팡 상품정보 제공고시·판매 페이지 (2026.12 확인): 싱글 110×200cm 150W, 1°C 단위 조절, 15시간 자동 전원 차단, EMF 인증, 울코스 세탁</p>
 <p style="margin:0 0 6px;line-height:1.85;">· 보국전자 에어셀 전기요 BKB-1625S — 다나와 제품 정보·판매 페이지: 95W, 9단계, 15시간 자동 전원 차단, 과열 방지, EMF 인증, 드럼세탁, KC 인증정보 표기</p>
@@ -178,13 +203,33 @@ body{margin:0;background:linear-gradient(180deg,#f4efff 0%,#faf8ff 42%,#ffffff 1
 <p style="margin:14px 0 0;font-size:13px;line-height:1.75;color:#666;">※ 이 글은 2026년 12월 19일 확인한 판매 페이지 스펙과 가격을 정리한 구매 가이드이며, 제품을 직접 사용한 후기가 아닙니다. 안전 수칙과 세탁 방법은 각 제품의 설명서를 우선으로 따르세요.</p>
 </div></div>
     </div>
-    <button type="button" class="mini-btn" id="btnBodyPlain">서식 없이 평문(텍스트만) 복사</button>
+    <div class="body-actions">
+      <button type="button" class="mini-btn primary" data-kind="rich">① 서식 포함 복사 (PC)</button>
+      <button type="button" class="mini-btn" data-kind="text">② 텍스트 복사 (모바일)</button>
+    </div>
+  </section>
+
+  <section class="card" id="gallery-card">
+    <div class="card-head">
+      <h2 class="sec-title">본문 사진 <span class="cnt">7장</span></h2>
+      <span class="badge">번호 순서대로 저장</span>
+    </div>
+    <p class="note">본문의 <b>[사진 1]~[사진 7]</b> 자리에 순서대로 넣을 사진이에요. 사진을 <b>길게 눌러 '사진첩에 저장'</b>하거나 <b>다운로드</b>를 누르세요.</p>
+    <div class="photo-grid">
+<article class="photo-card" id="photo-1"><div class="photo-head"><span class="photo-no">사진 1</span><span class="photo-name">소비전력으로 한 달 사용량 보기</span></div><img src="https://ohbtain-ship-it.github.io/machimake-studio/assets/naver-319/01-power-calc.png" alt="소비전력으로 한 달 사용량 보기 — 95W 22.8kWh, 130W 31.2kWh, 150W 36.0kWh" data-photo="1"><div class="photo-foot"><span class="photo-hint">길게 눌러 사진첩에 저장 또는</span><a class="save-btn" href="https://ohbtain-ship-it.github.io/machimake-studio/assets/naver-319/01-power-calc.png" download="naver-post-3-01-power-calc.png">다운로드</a></div></article>
+<article class="photo-card" id="photo-2"><div class="photo-head"><span class="photo-no">사진 2</span><span class="photo-name">사기 전에 5가지만 확인하세요</span></div><img src="https://ohbtain-ship-it.github.io/machimake-studio/assets/naver-319/02-safety-check.png" alt="사기 전에 5가지만 확인하세요 — KC 인증번호, 자동 꺼짐, 과열 방지, 세탁 방식, 침구 재질" data-photo="2"><div class="photo-foot"><span class="photo-hint">길게 눌러 사진첩에 저장 또는</span><a class="save-btn" href="https://ohbtain-ship-it.github.io/machimake-studio/assets/naver-319/02-safety-check.png" download="naver-post-3-02-safety-check.png">다운로드</a></div></article>
+<article class="photo-card" id="photo-3"><div class="photo-head"><span class="photo-no">사진 3</span><span class="photo-name">전기요 3종 한눈에 비교</span></div><img src="https://ohbtain-ship-it.github.io/machimake-studio/assets/naver-319/03-table-compare.png" alt="전기요 3종 한눈에 비교 — 한일의료기 프리미엄 150W 69,800원, 보국전자 BKB-1625S 95W 71,390원, 한일의료기 도트포우 130W 33,800원" data-photo="3"><div class="photo-foot"><span class="photo-hint">길게 눌러 사진첩에 저장 또는</span><a class="save-btn" href="https://ohbtain-ship-it.github.io/machimake-studio/assets/naver-319/03-table-compare.png" download="naver-post-3-03-table-compare.png">다운로드</a></div></article>
+<article class="photo-card" id="photo-4"><div class="photo-head"><span class="photo-no">사진 4</span><span class="photo-name">한일의료기 프리미엄 전기요 EMF 전자파 안심 탄소열선 토퍼형 워셔블 싱글 110×200 아이보리</span></div><img src="https://ohbtain-ship-it.github.io/machimake-studio/assets/naver-319/04-prod-A.png" alt="한일의료기 프리미엄 전기요 EMF 전자파 안심 탄소열선 토퍼형 워셔블 싱글 110×200 아이보리" data-photo="4"><div class="photo-foot"><span class="photo-hint">길게 눌러 사진첩에 저장 또는</span><a class="save-btn" href="https://ohbtain-ship-it.github.io/machimake-studio/assets/naver-319/04-prod-A.png" download="naver-post-3-04-prod-A.png">다운로드</a></div></article>
+<article class="photo-card" id="photo-5"><div class="photo-head"><span class="photo-no">사진 5</span><span class="photo-name">보국전자 에어셀 탄소열선 EMF인증 워셔블 안심 전기요 BKB-1625S 오트밀라떼 싱글 100×180</span></div><img src="https://ohbtain-ship-it.github.io/machimake-studio/assets/naver-319/05-prod-B.jpg" alt="보국전자 에어셀 탄소열선 EMF인증 워셔블 안심 전기요 BKB-1625S 오트밀라떼 싱글 100×180" data-photo="5"><div class="photo-foot"><span class="photo-hint">길게 눌러 사진첩에 저장 또는</span><a class="save-btn" href="https://ohbtain-ship-it.github.io/machimake-studio/assets/naver-319/05-prod-B.jpg" download="naver-post-3-05-prod-B.jpg">다운로드</a></div></article>
+<article class="photo-card" id="photo-6"><div class="photo-head"><span class="photo-no">사진 6</span><span class="photo-name">한일의료기 탄소 카본열선 전기요 도트포우 HL-SJ502S 중 100×180</span></div><img src="https://ohbtain-ship-it.github.io/machimake-studio/assets/naver-319/06-prod-D.jpg" alt="한일의료기 탄소 카본열선 전기요 도트포우 HL-SJ502S 중 100×180" data-photo="6"><div class="photo-foot"><span class="photo-hint">길게 눌러 사진첩에 저장 또는</span><a class="save-btn" href="https://ohbtain-ship-it.github.io/machimake-studio/assets/naver-319/06-prod-D.jpg" download="naver-post-3-06-prod-D.jpg">다운로드</a></div></article>
+<article class="photo-card" id="photo-7"><div class="photo-head"><span class="photo-no">사진 7</span><span class="photo-name">한일의료기 그래핀 전자파 인증 전기장판 전기요 탄소매트 싱글/슈퍼싱글 그레이</span></div><img src="https://ohbtain-ship-it.github.io/machimake-studio/assets/naver-319/07-prod-C.jpg" alt="한일의료기 그래핀 전자파 인증 전기장판 전기요 탄소매트 싱글/슈퍼싱글 그레이" data-photo="7"><div class="photo-foot"><span class="photo-hint">길게 눌러 사진첩에 저장 또는</span><a class="save-btn" href="https://ohbtain-ship-it.github.io/machimake-studio/assets/naver-319/07-prod-C.jpg" download="naver-post-3-07-prod-C.jpg">다운로드</a></div></article>
+    </div>
   </section>
 
   <section class="card" id="tags-card">
     <div class="card-head">
       <h2 class="sec-title">태그 <span class="cnt">10개</span></h2>
-      <span class="badge">③ 태그 복사로 한 번에</span>
+      <span class="badge">④ 태그 복사로 한 번에</span>
     </div>
     <div class="chips"><button type="button" class="chip" data-tag="전기요추천">#전기요추천</button>
       <button type="button" class="chip" data-tag="전기장판추천">#전기장판추천</button>
@@ -196,7 +241,7 @@ body{margin:0;background:linear-gradient(180deg,#f4efff 0%,#faf8ff 42%,#ffffff 1
       <button type="button" class="chip" data-tag="전기요전기세">#전기요전기세</button>
       <button type="button" class="chip" data-tag="겨울가전">#겨울가전</button>
       <button type="button" class="chip" data-tag="전기매트">#전기매트</button></div>
-    <p class="note">③ 버튼은 태그 10개를 쉼표로 이어 한 번에 복사해요. 네이버 앱 태그 칸에서 한 줄로 안 들어가면 <b>칩을 하나씩 눌러</b> 태그 칸에 붙여넣으세요.</p>
+    <p class="note">④ 버튼은 태그 10개를 쉼표로 이어 한 번에 복사해요. 네이버 앱 태그 칸에서 한 줄로 안 들어가면 <b>칩을 하나씩 눌러</b> 태그 칸에 붙여넣으세요.</p>
   </section>
 
   <footer class="foot">
@@ -206,13 +251,18 @@ body{margin:0;background:linear-gradient(180deg,#f4efff 0%,#faf8ff 42%,#ffffff 1
 </div>
 
 <nav class="dock" aria-label="빠른 복사">
-  <button type="button" class="dock-btn" data-kind="title" id="btnTitle"><span class="dock-ico">①</span><span class="dock-tx">제목 복사</span></button>
-  <button type="button" class="dock-btn primary" data-kind="body" id="btnBody"><span class="dock-ico">②</span><span class="dock-tx">본문 전체 복사</span></button>
-  <button type="button" class="dock-btn" data-kind="tags" id="btnTags"><span class="dock-ico">③</span><span class="dock-tx">태그 복사</span></button>
+  <div class="dock-row">
+    <button type="button" class="dock-btn primary" data-kind="rich" id="btnCopyRich"><span class="dock-ico">① PC·사파리 데스크탑 보기</span><span class="dock-tx">서식 포함 복사</span></button>
+    <button type="button" class="dock-btn" data-kind="text" id="btnCopyText"><span class="dock-ico">② 휴대폰 앱에서</span><span class="dock-tx">텍스트 복사</span></button>
+  </div>
+  <div class="dock-row">
+    <button type="button" class="dock-btn small" data-kind="title" id="btnTitle"><span class="dock-tx">③ 제목 복사</span></button>
+    <button type="button" class="dock-btn small" data-kind="tags" id="btnTags"><span class="dock-tx">④ 태그 복사</span></button>
+  </div>
 </nav>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script type="application/json" id="postData">{"title": "전기요·전기장판, 3가지만 보면 됩니다 — 소비전력·자동 꺼짐·KC 인증 (12월 19일 4종 가격 비교)", "tags": ["전기요추천", "전기장판추천", "전기요", "전기장판", "탄소매트", "한일의료기전기요", "보국전자전기요", "전기요전기세", "겨울가전", "전기매트"], "text": "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.\n본문의 상품 링크는 제휴(파트너스) 링크입니다. 가격·재고는 2026년 12월 19일 확인 기준이며 수시로 바뀌므로, 구매 전 링크에서 최종 가격을 확인해 주세요. 이 글은 제품을 직접 사용한 후기가 아니라, 판매 페이지의 '상품정보 제공고시'와 제조사 스펙을 비교해 정리한 구매 가이드입니다.\n\n겨울밤 침대에 들어가기 전 5분, 전기요를 켜 놓는 집이 많습니다. 그런데 전기요를 고를 때 많은 분이 '가격'과 '크기'만 봅니다. 정작 매일 밤 같이 쓰는 숫자는 소비전력(W)과 자동으로 꺼지는지인데 말이죠.\n\n전기요는 같은 싱글이어도 95W부터 150W까지 차이가 납니다. 여기에 KC 인증번호, 과열 방지, 세탁 방식까지 상품마다 다릅니다. 이 글은 ① 소비전력 ② 자동 꺼짐·과열 방지 ③ KC 인증번호 세 가지만 보는 순서로, 12월 19일 기준 쿠팡에서 잘 팔리는 전기요 4종을 비교했습니다.\n\n👉 시간이 없다면 이 셋만 챙기세요\n1. 소비전력 — 95W·130W·150W. 하루 8시간이면 한 달 사용량이 22.8kWh~36.0kWh로 갈립니다.\n2. 자동 꺼짐·과열 방지 — 15시간이 지나면 스스로 꺼지는지, 열이 오르면 전원을 끊는 기능이 있는지.\n3. KC 인증번호 — 상품 상세에 HH로 시작하는 인증번호가 적혀 있는지.\n\n1. 소비전력 — W 숫자 하나로 한 달 사용량이 보입니다\n\n전기요의 소비전력은 켜 놓는 동안 계속 쓰는 전력입니다. 가장 높은 온도로 하루 8시간씩 쓴다고 가정하면, 한 달(30일) 사용량은 이렇게 계산합니다.\n\n소비전력(W) × 하루 사용시간(시간) ÷ 1000 = 하루 kWh\n그 값 × 30일 = 한 달 사용량(kWh)\n\n[사진 · 소비전력으로 한 달 사용량 보기 — 95W 22.8kWh, 130W 31.2kWh, 150W 36.0kWh]\n\n하루 8시간·30일 기준, 최대 출력으로 켰을 때의 계산값입니다. 실제 사용량은 켠 시간과 온도 설정에 따라 더 적습니다.\n\n같은 8시간이어도 95W 제품은 한 달 22.8kWh, 150W 제품은 36.0kWh입니다. 차이를 체감하려면 한국전력 사이버지점의 전기요금 계산기에 이 사용량을 넣어 보세요. 실제 요금은 누진제·계절·요금제에 따라 달라서, 이 글에서 금액을 단정하지 않습니다.\n\n참고로 전기요는 온도를 낮춰 쓰는 시간이 길기 때문에, 최대 출력을 8시간 내내 유지하는 경우는 드뭅니다. 소비전력이 낮은 제품 + 자동 꺼짐 조합이면 켜 놓고 잊어버리는 밤도 부담이 줄어듭니다.\n\n2. 안전 — 자동 꺼짐·과열 방지·KC 인증번호 확인\n\n전기요는 매일 밤, 그것도 잠든 사이에 켜 두는 제품입니다. 그래서 스펙표에서 W 다음으로 봐야 할 것이 안전 기능입니다.\n\n① 자동 꺼짐 — 15시간이 지나면 전원이 스스로 꺼지는 제품이 많습니다(오늘 비교한 4종 중 확인된 제품 기준). 다만 '원하는 시간에 맞춰 끄는 예약 타이머'와는 다르니, 상품 설명에서 두 기능을 구분해 확인하세요.\n\n② 과열 방지 — 정해진 온도 이상으로 열이 오르면 전원을 끊는 회로가 있는지 봅니다. 제품마다 '과열방지' 표기가 다르게 적혀 있으니 상세 페이지에서 직접 찾아보세요.\n\n③ KC 인증번호 — 상품정보 제공고시에 HH로 시작하는 안전확인 인증번호가 적혀 있습니다. 예를 들어 한일의료기 도트포우(HL-SJ502S)는 HH071257-23029, 그래핀 탄소매트는 HH071257-24032입니다. 번호가 없다면 주문을 멈추고 판매자에게 물어보세요.\n\n[사진 · 사기 전에 5가지만 확인하세요 — KC 인증번호, 자동 꺼짐, 과열 방지, 세탁 방식, 침구 재질]\n\n오늘 비교한 제품의 상품정보 제공고시·판매 페이지에서 확인한 항목입니다.\n\n3. 세탁과 침구 — '빨 수 있다'와 '건조기 된다'는 다릅니다\n\n겨울 내내 쓰는 물건이라 세탁 가능 여부도 중요합니다. 다만 대부분의 전기요는 온도조절기를 분리한 뒤 세탁망에 넣어 빨아야 하고, 건조기 사용은 금지입니다. 그늘에 널어 완전히 말린 뒤 다시 사용하세요.\n\n세탁기 종류도 제품마다 다릅니다. 보국전자 에어셀(BKB-1625S)과 한일의료기 도트포우(HL-SJ502S)는 드럼세탁 기준이고, 한일의료기 프리미엄 토퍼형은 울코스 세탁을 권합니다. 통돌이 세탁기만 있다면 상품 페이지의 세탁 안내를 먼저 확인하세요.\n\n라텍스·메모리폼 침구 위에는 깔지 마세요. 열이 빠져나가지 못해 눌어붙을 위험이 있어, 판매 페이지에서도 주의를 안내합니다. 얇은 패드를 사이에 깔면 괜찮다는 뜻이 아닙니다. 맨살이 직접 닿지 않게 하고, 사용하지 않을 때는 플러그를 뽑아 두는 것이 안전합니다.\n\n4. 12월 19일 가격 비교 — 싱글 기준 3종 + 가성비 후보 1종\n\n■ 한일의료기 프리미엄 토퍼형\n110×200 · 아이보리\n   소비전력: 150W\n   온도 조절: 1°C 단위\n   세탁: 울코스\n(조절기 분리)\n   가격(12/19): 69,800원\n\n■ 보국전자 에어셀 BKB-1625S\n100×180 · 오트밀라떼\n   소비전력: 95W\n   온도 조절: 9단계\n   세탁: 드럼세탁\n   가격(12/19): 71,390원\n\n■ 한일의료기 도트포우 HL-SJ502S\n100×180 · 도트포우\n   소비전력: 130W\n   온도 조절: 8단계\n   세탁: 드럼세탁\n   가격(12/19): 33,800원\n\n[사진 · 전기요 3종 한눈에 비교 — 한일의료기 프리미엄 150W 69,800원, 보국전자 BKB-1625S 95W 71,390원, 한일의료기 도트포우 130W 33,800원]\n\n휴대폰 앱에서 표가 잘 안 보이면 위 이미지를 저장해 보세요. 가격은 2026-12-19 로우차트(쿠팡 가격 추적) 기준이며, 스펙은 각 상품 판매 페이지 '상품정보 제공고시'와 다나와 제품 정보에서 확인했습니다.\n\n제휴 링크 · 두툼한 쿠션감과 1°C 단위 조절을 원하면\n[사진 · 한일의료기 프리미엄 전기요 EMF 전자파 안심 탄소열선 토퍼형 워셔블 싱글 110×200 아이보리]\n한일의료기 프리미엄 전기요 EMF 탄소열선 토퍼형 워셔블, 싱글 110×200 — 2026-12-19 기준 69,800원 · 로켓배송 · 리뷰 894개 · 13% 할인(79,800원→69,800원)\n150W · 1°C 단위 온도 조절 · 15시간 자동 전원 차단 · EMF 인증 · 온도조절기 분리 후 울코스 세탁 · 국내 생산\n최저가 확인하기 → (https://link.coupang.com/a/jAZAvXPVm0)\n제휴 링크이며, 링크를 통한 구매 시 일정액의 수수료를 받습니다. 사이즈(싱글/더블)와 색상은 상품 페이지에서 선택하세요.\n\n제휴 링크 · 전기를 아끼면서 9단계 세밀 조절을 원하면\n[사진 · 보국전자 에어셀 탄소열선 EMF인증 워셔블 안심 전기요 BKB-1625S 오트밀라떼 싱글 100×180]\n보국전자 에어셀 탄소열선 EMF인증 워셔블 안심 전기요 BKB-1625S, 오트밀라떼, 싱글 100×180 — 2026-12-19 기준 71,390원 · 로켓배송 · 리뷰 1,451개\n95W · 9단계 온도 조절(취침·저온·1~6단계·고온) · 15시간 자동 전원 차단 · 과열 방지 · EMF 인증(무자계열선) · 드럼세탁 · 무상 A/S 2년\n최저가 확인하기 → (https://link.coupang.com/a/jAZCRFr1We)\n제휴 링크이며, 링크를 통한 구매 시 일정액의 수수료를 받습니다. 라텍스·메모리폼 침구 위에는 사용하지 마세요.\n\n제휴 링크 · 3만원대 가성비, 첫 전기요로\n[사진 · 한일의료기 탄소 카본열선 전기요 도트포우 HL-SJ502S 중 100×180]\n한일의료기 탄소 카본열선 전기요 도트포우, 중(100×180) — 2026-12-19 기준 33,800원 · 로켓배송 · 리뷰 210개(평점 4.6) · 2027년형\n130W · 8단계 온도 조절 · 과열 방지 · 드럼세탁 · 양면 사용 · KC 인증번호 HH071257-23029\n최저가 확인하기 → (https://link.coupang.com/a/jAZGn1OeLk)\n제휴 링크이며, 링크를 통한 구매 시 일정액의 수수료를 받습니다. 옵션(소/중/대)마다 가격이 다릅니다.\n\n5. 가성비 후보 한 가지 더 — 4만원대 그래핀 탄소매트\n\n비교표에는 소비전력·세탁 방식이 확인된 3종만 넣었습니다. 대신 가격만 먼저 보시려면 이 후보도 있습니다. 한일의료기 그래핀 전자파 인증 전기장판 전기요 탄소매트(싱글/슈퍼싱글, 그레이)는 12월 19일 기준 49,900원(12월 17일 52,900원에서 3,000원 내림), 리뷰 261개입니다. 역대 최저가는 12월 4일의 44,900원이었습니다.\n\n이 제품은 KC 인증번호 HH071257-24032가 상품정보 고시에 적혀 있는 것까지 확인했습니다. 소비전력과 세탁 방식은 상품 페이지에서 확인이 필요해 비교표에서는 뺐습니다.\n\n제휴 링크 · 4만원대 후보\n[사진 · 한일의료기 그래핀 전자파 인증 전기장판 전기요 탄소매트 싱글/슈퍼싱글 그레이]\n한일의료기 그래핀 전자파 인증 전기장판 전기요 탄소매트, 싱글/슈퍼싱글, 그레이 — 2026-12-19 기준 49,900원 · 로켓배송 · 리뷰 261개\nKC 인증번호 HH071257-24032 · 27년형 · 역대 최저 44,900원(12/4) · 소비전력·세탁 방식은 상품 페이지 확인\n최저가 확인하기 → (https://link.coupang.com/a/jAZEwD0vvM)\n제휴 링크이며, 링크를 통한 구매 시 일정액의 수수료를 받습니다.\n\n6. 자주 묻는 질문 3가지\n\nQ. 전기요를 접어서 쓰면 안 되나요?\n전기요는 펼친 상태로만 쓰세요. 접거나, 침대보다 큰 부분을 매트리스 밑에 끼워 넣거나, 이불처럼 몸을 감싸는 용도로 쓰지 않습니다. 열선이 꺾이면 과열의 원인이 됩니다.\n\nQ. 15시간 자동 꺼짐이면 아침까지 안 꺼지는데요?\n15시간 자동 꺼짐은 '켜고 나서 15시간이 지나면 꺼진다'는 뜻입니다. 원하는 시간에 맞춰 끄고 싶다면 예약(수면) 타이머가 따로 있는지 확인하세요. 제품마다 다릅니다.\n\nQ. 세탁은 어떻게 하나요?\n온도조절기를 분리하고 세탁망에 넣어 중성세제로 세탁합니다. 건조기는 사용하지 말고 그늘에 널어 완전히 말린 뒤 사용하세요. 세탁기 종류(드럼·통돌이)와 세탁 코스는 제품 설명서를 따르세요.\n\n7. 오늘 할 일 한 줄\n\n주문 전에 상품 상세에서 'KC 인증번호(HH…)·소비전력(W)·자동 꺼짐' 세 줄만 캡처해 두세요. 그 세 줄이 첫 화면에 보이면, 가격이 바뀌어도 다시 헤매지 않습니다.\n\n지난 글에서 정리한 겨울 가전 소모품(가습기·공기청정기 호환 필터) 교체 가이드 (https://ohbtain.tistory.com/317)와 2026 연말정산 일정 정리 (https://ohbtain.tistory.com/318)도 함께 보시면 좋습니다.\n\n다른 채널에서 더 보기\n· 인스타그램 @machimake.ai — 오늘의 카드뉴스 5장 「방금 본 이 동물 AI 숏폼, 초보자도 1분 만에 따라 하는 법」 [인스타 링크 자리]\n· 스레드 @machimake.ai — 오늘의 스레드 글 [스레드 링크 자리]\n· 같은 주제의 카드뉴스는 인스타·스레드에 사진 5장으로 올라와 있어요. (발행 전 링크 자리)\n\n자료 출처\n\n· 한일의료기 프리미엄 전기요 EMF 탄소열선 토퍼형 — 쿠팡 상품정보 제공고시·판매 페이지 (2026.12 확인): 싱글 110×200cm 150W, 1°C 단위 조절, 15시간 자동 전원 차단, EMF 인증, 울코스 세탁\n\n· 보국전자 에어셀 전기요 BKB-1625S — 다나와 제품 정보·판매 페이지: 95W, 9단계, 15시간 자동 전원 차단, 과열 방지, EMF 인증, 드럼세탁, KC 인증정보 표기\n\n· 한일의료기 도트포우 HL-SJ502S — 다나와 제품 정보·굿Buy 상품정보 고시: 130W, 8단계, 과열 방지, 드럼세탁, 양면 사용, KC HH071257-23029\n\n· 한일의료기 그래핀 탄소매트 — 굿Buy 상품정보 고시: KC HH071257-24032\n\n· 가격·리뷰 수·역대 최저가는 2026.12.19 로우차트(lowchart.com) 기준이며 수시로 변동됩니다.\n\n이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.\n\n※ 이 글은 2026년 12월 19일 확인한 판매 페이지 스펙과 가격을 정리한 구매 가이드이며, 제품을 직접 사용한 후기가 아닙니다. 안전 수칙과 세탁 방법은 각 제품의 설명서를 우선으로 따르세요.\n\n"}</script>
+<script type="application/json" id="postData">{"title": "전기요·전기장판, 3가지만 보면 됩니다 — 소비전력·자동 꺼짐·KC 인증 (12월 19일 4종 가격 비교)", "tags": ["전기요추천", "전기장판추천", "전기요", "전기장판", "탄소매트", "한일의료기전기요", "보국전자전기요", "전기요전기세", "겨울가전", "전기매트"], "text": "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.\n본문의 상품 링크는 제휴(파트너스) 링크입니다. 가격·재고는 2026년 12월 19일 확인 기준이며 수시로 바뀌므로, 구매 전 링크에서 최종 가격을 확인해 주세요. 이 글은 제품을 직접 사용한 후기가 아니라, 판매 페이지의 '상품정보 제공고시'와 제조사 스펙을 비교해 정리한 구매 가이드입니다.\n\n겨울밤 침대에 들어가기 전 5분, 전기요를 켜 놓는 집이 많습니다. 그런데 전기요를 고를 때 많은 분이 '가격'과 '크기'만 봅니다. 정작 매일 밤 같이 쓰는 숫자는 소비전력(W)과 자동으로 꺼지는지인데 말이죠.\n\n전기요는 같은 싱글이어도 95W부터 150W까지 차이가 납니다. 여기에 KC 인증번호, 과열 방지, 세탁 방식까지 상품마다 다릅니다. 이 글은 ① 소비전력 ② 자동 꺼짐·과열 방지 ③ KC 인증번호 세 가지만 보는 순서로, 12월 19일 기준 쿠팡에서 잘 팔리는 전기요 4종을 비교했습니다.\n\n👉 시간이 없다면 이 셋만 챙기세요\n1. 소비전력 — 95W·130W·150W. 하루 8시간이면 한 달 사용량이 22.8kWh~36.0kWh로 갈립니다.\n2. 자동 꺼짐·과열 방지 — 15시간이 지나면 스스로 꺼지는지, 열이 오르면 전원을 끊는 기능이 있는지.\n3. KC 인증번호 — 상품 상세에 HH로 시작하는 인증번호가 적혀 있는지.\n\n1. 소비전력 — W 숫자 하나로 한 달 사용량이 보입니다\n\n전기요의 소비전력은 켜 놓는 동안 계속 쓰는 전력입니다. 가장 높은 온도로 하루 8시간씩 쓴다고 가정하면, 한 달(30일) 사용량은 이렇게 계산합니다.\n\n소비전력(W) × 하루 사용시간(시간) ÷ 1000 = 하루 kWh\n그 값 × 30일 = 한 달 사용량(kWh)\n\n[사진 1]\n\n하루 8시간·30일 기준, 최대 출력으로 켰을 때의 계산값입니다. 실제 사용량은 켠 시간과 온도 설정에 따라 더 적습니다.\n\n같은 8시간이어도 95W 제품은 한 달 22.8kWh, 150W 제품은 36.0kWh입니다. 차이를 체감하려면 한국전력 사이버지점의 전기요금 계산기에 이 사용량을 넣어 보세요. 실제 요금은 누진제·계절·요금제에 따라 달라서, 이 글에서 금액을 단정하지 않습니다.\n\n참고로 전기요는 온도를 낮춰 쓰는 시간이 길기 때문에, 최대 출력을 8시간 내내 유지하는 경우는 드뭅니다. 소비전력이 낮은 제품 + 자동 꺼짐 조합이면 켜 놓고 잊어버리는 밤도 부담이 줄어듭니다.\n\n2. 안전 — 자동 꺼짐·과열 방지·KC 인증번호 확인\n\n전기요는 매일 밤, 그것도 잠든 사이에 켜 두는 제품입니다. 그래서 스펙표에서 W 다음으로 봐야 할 것이 안전 기능입니다.\n\n① 자동 꺼짐 — 15시간이 지나면 전원이 스스로 꺼지는 제품이 많습니다(오늘 비교한 4종 중 확인된 제품 기준). 다만 '원하는 시간에 맞춰 끄는 예약 타이머'와는 다르니, 상품 설명에서 두 기능을 구분해 확인하세요.\n\n② 과열 방지 — 정해진 온도 이상으로 열이 오르면 전원을 끊는 회로가 있는지 봅니다. 제품마다 '과열방지' 표기가 다르게 적혀 있으니 상세 페이지에서 직접 찾아보세요.\n\n③ KC 인증번호 — 상품정보 제공고시에 HH로 시작하는 안전확인 인증번호가 적혀 있습니다. 예를 들어 한일의료기 도트포우(HL-SJ502S)는 HH071257-23029, 그래핀 탄소매트는 HH071257-24032입니다. 번호가 없다면 주문을 멈추고 판매자에게 물어보세요.\n\n[사진 2]\n\n오늘 비교한 제품의 상품정보 제공고시·판매 페이지에서 확인한 항목입니다.\n\n3. 세탁과 침구 — '빨 수 있다'와 '건조기 된다'는 다릅니다\n\n겨울 내내 쓰는 물건이라 세탁 가능 여부도 중요합니다. 다만 대부분의 전기요는 온도조절기를 분리한 뒤 세탁망에 넣어 빨아야 하고, 건조기 사용은 금지입니다. 그늘에 널어 완전히 말린 뒤 다시 사용하세요.\n\n세탁기 종류도 제품마다 다릅니다. 보국전자 에어셀(BKB-1625S)과 한일의료기 도트포우(HL-SJ502S)는 드럼세탁 기준이고, 한일의료기 프리미엄 토퍼형은 울코스 세탁을 권합니다. 통돌이 세탁기만 있다면 상품 페이지의 세탁 안내를 먼저 확인하세요.\n\n라텍스·메모리폼 침구 위에는 깔지 마세요. 열이 빠져나가지 못해 눌어붙을 위험이 있어, 판매 페이지에서도 주의를 안내합니다. 얇은 패드를 사이에 깔면 괜찮다는 뜻이 아닙니다. 맨살이 직접 닿지 않게 하고, 사용하지 않을 때는 플러그를 뽑아 두는 것이 안전합니다.\n\n4. 12월 19일 가격 비교 — 싱글 기준 3종 + 가성비 후보 1종\n\n■ 한일의료기 프리미엄 토퍼형\n110×200 · 아이보리\n   소비전력: 150W\n   온도 조절: 1°C 단위\n   세탁: 울코스\n(조절기 분리)\n   가격(12/19): 69,800원\n\n■ 보국전자 에어셀 BKB-1625S\n100×180 · 오트밀라떼\n   소비전력: 95W\n   온도 조절: 9단계\n   세탁: 드럼세탁\n   가격(12/19): 71,390원\n\n■ 한일의료기 도트포우 HL-SJ502S\n100×180 · 도트포우\n   소비전력: 130W\n   온도 조절: 8단계\n   세탁: 드럼세탁\n   가격(12/19): 33,800원\n\n[사진 3]\n\n휴대폰 앱에서 표가 잘 안 보이면 위 이미지를 저장해 보세요. 가격은 2026-12-19 로우차트(쿠팡 가격 추적) 기준이며, 스펙은 각 상품 판매 페이지 '상품정보 제공고시'와 다나와 제품 정보에서 확인했습니다.\n\n제휴 링크 · 두툼한 쿠션감과 1°C 단위 조절을 원하면\n[사진 4]\n한일의료기 프리미엄 전기요 EMF 탄소열선 토퍼형 워셔블, 싱글 110×200 — 2026-12-19 기준 69,800원 · 로켓배송 · 리뷰 894개 · 13% 할인(79,800원→69,800원)\n150W · 1°C 단위 온도 조절 · 15시간 자동 전원 차단 · EMF 인증 · 온도조절기 분리 후 울코스 세탁 · 국내 생산\n최저가 확인하기 →\nhttps://link.coupang.com/a/jAZAvXPVm0\n제휴 링크이며, 링크를 통한 구매 시 일정액의 수수료를 받습니다. 사이즈(싱글/더블)와 색상은 상품 페이지에서 선택하세요.\n\n제휴 링크 · 전기를 아끼면서 9단계 세밀 조절을 원하면\n[사진 5]\n보국전자 에어셀 탄소열선 EMF인증 워셔블 안심 전기요 BKB-1625S, 오트밀라떼, 싱글 100×180 — 2026-12-19 기준 71,390원 · 로켓배송 · 리뷰 1,451개\n95W · 9단계 온도 조절(취침·저온·1~6단계·고온) · 15시간 자동 전원 차단 · 과열 방지 · EMF 인증(무자계열선) · 드럼세탁 · 무상 A/S 2년\n최저가 확인하기 →\nhttps://link.coupang.com/a/jAZCRFr1We\n제휴 링크이며, 링크를 통한 구매 시 일정액의 수수료를 받습니다. 라텍스·메모리폼 침구 위에는 사용하지 마세요.\n\n제휴 링크 · 3만원대 가성비, 첫 전기요로\n[사진 6]\n한일의료기 탄소 카본열선 전기요 도트포우, 중(100×180) — 2026-12-19 기준 33,800원 · 로켓배송 · 리뷰 210개(평점 4.6) · 2027년형\n130W · 8단계 온도 조절 · 과열 방지 · 드럼세탁 · 양면 사용 · KC 인증번호 HH071257-23029\n최저가 확인하기 →\nhttps://link.coupang.com/a/jAZGn1OeLk\n제휴 링크이며, 링크를 통한 구매 시 일정액의 수수료를 받습니다. 옵션(소/중/대)마다 가격이 다릅니다.\n\n5. 가성비 후보 한 가지 더 — 4만원대 그래핀 탄소매트\n\n비교표에는 소비전력·세탁 방식이 확인된 3종만 넣었습니다. 대신 가격만 먼저 보시려면 이 후보도 있습니다. 한일의료기 그래핀 전자파 인증 전기장판 전기요 탄소매트(싱글/슈퍼싱글, 그레이)는 12월 19일 기준 49,900원(12월 17일 52,900원에서 3,000원 내림), 리뷰 261개입니다. 역대 최저가는 12월 4일의 44,900원이었습니다.\n\n이 제품은 KC 인증번호 HH071257-24032가 상품정보 고시에 적혀 있는 것까지 확인했습니다. 소비전력과 세탁 방식은 상품 페이지에서 확인이 필요해 비교표에서는 뺐습니다.\n\n제휴 링크 · 4만원대 후보\n[사진 7]\n한일의료기 그래핀 전자파 인증 전기장판 전기요 탄소매트, 싱글/슈퍼싱글, 그레이 — 2026-12-19 기준 49,900원 · 로켓배송 · 리뷰 261개\nKC 인증번호 HH071257-24032 · 27년형 · 역대 최저 44,900원(12/4) · 소비전력·세탁 방식은 상품 페이지 확인\n최저가 확인하기 →\nhttps://link.coupang.com/a/jAZEwD0vvM\n제휴 링크이며, 링크를 통한 구매 시 일정액의 수수료를 받습니다.\n\n6. 자주 묻는 질문 3가지\n\nQ. 전기요를 접어서 쓰면 안 되나요?\n전기요는 펼친 상태로만 쓰세요. 접거나, 침대보다 큰 부분을 매트리스 밑에 끼워 넣거나, 이불처럼 몸을 감싸는 용도로 쓰지 않습니다. 열선이 꺾이면 과열의 원인이 됩니다.\n\nQ. 15시간 자동 꺼짐이면 아침까지 안 꺼지는데요?\n15시간 자동 꺼짐은 '켜고 나서 15시간이 지나면 꺼진다'는 뜻입니다. 원하는 시간에 맞춰 끄고 싶다면 예약(수면) 타이머가 따로 있는지 확인하세요. 제품마다 다릅니다.\n\nQ. 세탁은 어떻게 하나요?\n온도조절기를 분리하고 세탁망에 넣어 중성세제로 세탁합니다. 건조기는 사용하지 말고 그늘에 널어 완전히 말린 뒤 사용하세요. 세탁기 종류(드럼·통돌이)와 세탁 코스는 제품 설명서를 따르세요.\n\n7. 오늘 할 일 한 줄\n\n주문 전에 상품 상세에서 'KC 인증번호(HH…)·소비전력(W)·자동 꺼짐' 세 줄만 캡처해 두세요. 그 세 줄이 첫 화면에 보이면, 가격이 바뀌어도 다시 헤매지 않습니다.\n\n지난 글에서 정리한 겨울 가전 소모품(가습기·공기청정기 호환 필터) 교체 가이드 (https://ohbtain.tistory.com/317)와 2026 연말정산 일정 정리 (https://ohbtain.tistory.com/318)도 함께 보시면 좋습니다.\n\n다른 채널에서 더 보기\n· 인스타그램 @machimake.ai — 카드뉴스 5장 「방금 본 이 동물 AI 숏폼, 초보자도 1분 만에 따라 하는 법」은 인스타그램 카드뉴스 5장 (https://www.instagram.com/p/DhHqz9gk-9W/)에서 보실 수 있습니다.\n· 인스타그램 릴스 — 10초 숏폼 「산타가 보낸 거대 간식」은 인스타그램 릴스 (https://www.instagram.com/reel/DhH9WEliFL6/)에서 보실 수 있습니다.\n· 스레드 @machimake.ai — 같은 내용의 스레드 글은 스레드 3호 (https://www.threads.com/@machimake.ai/post/DhHrMnMkb2p)에서 보실 수 있습니다.\n· 같은 주제의 카드뉴스는 인스타그램·스레드에 사진 5장으로도 올라갑니다.\n\n자료 출처\n\n· 한일의료기 프리미엄 전기요 EMF 탄소열선 토퍼형 — 쿠팡 상품정보 제공고시·판매 페이지 (2026.12 확인): 싱글 110×200cm 150W, 1°C 단위 조절, 15시간 자동 전원 차단, EMF 인증, 울코스 세탁\n\n· 보국전자 에어셀 전기요 BKB-1625S — 다나와 제품 정보·판매 페이지: 95W, 9단계, 15시간 자동 전원 차단, 과열 방지, EMF 인증, 드럼세탁, KC 인증정보 표기\n\n· 한일의료기 도트포우 HL-SJ502S — 다나와 제품 정보·굿Buy 상품정보 고시: 130W, 8단계, 과열 방지, 드럼세탁, 양면 사용, KC HH071257-23029\n\n· 한일의료기 그래핀 탄소매트 — 굿Buy 상품정보 고시: KC HH071257-24032\n\n· 가격·리뷰 수·역대 최저가는 2026.12.19 로우차트(lowchart.com) 기준이며 수시로 변동됩니다.\n\n이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.\n\n※ 이 글은 2026년 12월 19일 확인한 판매 페이지 스펙과 가격을 정리한 구매 가이드이며, 제품을 직접 사용한 후기가 아닙니다. 안전 수칙과 세탁 방법은 각 제품의 설명서를 우선으로 따르세요.\n\n", "photos": [{"n": 1, "src": "https://ohbtain-ship-it.github.io/machimake-studio/assets/naver-319/01-power-calc.png", "alt": "소비전력으로 한 달 사용량 보기 — 95W 22.8kWh, 130W 31.2kWh, 150W 36.0kWh"}, {"n": 2, "src": "https://ohbtain-ship-it.github.io/machimake-studio/assets/naver-319/02-safety-check.png", "alt": "사기 전에 5가지만 확인하세요 — KC 인증번호, 자동 꺼짐, 과열 방지, 세탁 방식, 침구 재질"}, {"n": 3, "src": "https://ohbtain-ship-it.github.io/machimake-studio/assets/naver-319/03-table-compare.png", "alt": "전기요 3종 한눈에 비교 — 한일의료기 프리미엄 150W 69,800원, 보국전자 BKB-1625S 95W 71,390원, 한일의료기 도트포우 130W 33,800원"}, {"n": 4, "src": "https://ohbtain-ship-it.github.io/machimake-studio/assets/naver-319/04-prod-A.png", "alt": "한일의료기 프리미엄 전기요 EMF 전자파 안심 탄소열선 토퍼형 워셔블 싱글 110×200 아이보리"}, {"n": 5, "src": "https://ohbtain-ship-it.github.io/machimake-studio/assets/naver-319/05-prod-B.jpg", "alt": "보국전자 에어셀 탄소열선 EMF인증 워셔블 안심 전기요 BKB-1625S 오트밀라떼 싱글 100×180"}, {"n": 6, "src": "https://ohbtain-ship-it.github.io/machimake-studio/assets/naver-319/06-prod-D.jpg", "alt": "한일의료기 탄소 카본열선 전기요 도트포우 HL-SJ502S 중 100×180"}, {"n": 7, "src": "https://ohbtain-ship-it.github.io/machimake-studio/assets/naver-319/07-prod-C.jpg", "alt": "한일의료기 그래핀 전자파 인증 전기장판 전기요 탄소매트 싱글/슈퍼싱글 그레이"}]}</script>
 <script>
 (function () {
   var POST = JSON.parse(document.getElementById("postData").textContent);
@@ -224,7 +274,7 @@ body{margin:0;background:linear-gradient(180deg,#f4efff 0%,#faf8ff 42%,#ffffff 1
     toastEl.textContent = msg;
     toastEl.className = "toast show" + (ok === false ? " err" : "");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toastEl.className = "toast"; }, 2400);
+    toastTimer = setTimeout(function () { toastEl.className = "toast"; }, 2600);
   }
 
   function htmlDocument(fragment) {
@@ -280,6 +330,7 @@ body{margin:0;background:linear-gradient(180deg,#f4efff 0%,#faf8ff 42%,#ffffff 1
     return Promise.resolve(legacyCopyText(text));
   }
 
+  /* ① PC 웹 에디터용: 서식 포함(HTML) + 절대 URL 이미지 + 평문 텍스트 */
   function copyBodyRich() {
     var html = htmlDocument(bodyEl.innerHTML);
     var text = POST.text;
@@ -309,18 +360,23 @@ body{margin:0;background:linear-gradient(180deg,#f4efff 0%,#faf8ff 42%,#ffffff 1
   function onKind(kind, btn) {
     if (kind === "title") {
       copyPlain(POST.title).then(function (ok) {
-        toast(ok ? "제목 복사 완료 ✓ 제목 칸에 붙여넣으세요" : "복사가 안 됐어요. 제목을 길게 눌러 직접 복사해 주세요", ok);
+        toast(ok ? "③ 제목 복사 완료 ✓ 제목 칸에 붙여넣으세요" : "복사가 안 됐어요. 제목을 길게 눌러 직접 복사해 주세요", ok);
         flash(btn, ok);
       });
     } else if (kind === "tags") {
       copyPlain(POST.tags.join(", ")).then(function (ok) {
-        toast(ok ? "태그 " + POST.tags.length + "개 복사 완료 ✓ 태그 칸에 붙여넣으세요" : "복사가 안 됐어요. 태그 칩을 하나씩 눌러 주세요", ok);
+        toast(ok ? "④ 태그 " + POST.tags.length + "개 복사 완료 ✓ 태그 칸에 붙여넣으세요" : "복사가 안 됐어요. 태그 칩을 하나씩 눌러 주세요", ok);
         flash(btn, ok);
       });
-    } else if (kind === "body") {
+    } else if (kind === "text") {
+      copyPlain(POST.text).then(function (ok) {
+        toast(ok ? "② 텍스트 복사 완료 ✓ 모바일 앱에 붙여넣고 사진은 아래 1~" + (POST.photos ? POST.photos.length : 0) + " 순서대로" : "복사가 안 됐어요. Safari로 열어 다시 시도해 주세요", ok);
+        flash(btn, ok);
+      });
+    } else if (kind === "rich") {
       copyBodyRich().then(function (res) {
         var ok = !!res;
-        toast(ok ? "본문 복사 완료 ✓ 서식·표·링크까지 그대로 붙여넣어져요" : "복사가 안 됐어요. Safari로 열어 다시 시도해 주세요", ok);
+        toast(ok ? "① 서식 포함 복사 완료 ✓ PC·데스크탑 보기 blog.naver.com 글쓰기에 붙여넣으세요" : "복사가 안 됐어요. Safari로 열어 다시 시도해 주세요", ok);
         flash(btn, ok);
       });
     }
@@ -336,13 +392,6 @@ body{margin:0;background:linear-gradient(180deg,#f4efff 0%,#faf8ff 42%,#ffffff 1
         toast(ok ? "#" + tag + " 복사 완료 ✓" : "복사 실패 — 길게 눌러 직접 복사해 주세요", ok);
         flash(btn, ok);
       });
-    });
-  });
-  document.getElementById("btnBodyPlain").addEventListener("click", function () {
-    var btn = this;
-    copyPlain(POST.text).then(function (ok) {
-      toast(ok ? "평문 복사 완료 ✓ 서식 없이 텍스트만 붙여넣어져요" : "복사가 안 됐어요. Safari로 열어 다시 시도해 주세요", ok);
-      flash(btn, ok);
     });
   });
 })();
