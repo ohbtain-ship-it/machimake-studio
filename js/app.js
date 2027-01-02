@@ -21,7 +21,7 @@ import { viewOffice, agentDetailHtml } from "./office.js?v=25";
 import { mountIsoStage } from "./isoffice.js?v=25";
 import { viewDaily, viewViral, viewTeam, viewEventsV2 } from "./views-daily.js?v=25";
 import { viewAnalytics } from "./views-analytics.js?v=25";
-import { viewPipeline, kstToday } from "./pipeline.js?v=26";
+import { viewPipeline, kstToday } from "./pipeline.js?v=28";
 import {
   dailyStats,
   viralLatest,

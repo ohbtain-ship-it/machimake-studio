@@ -99,10 +99,19 @@ function defaultSelection(records, y, m, today) {
   return keys.length ? keys[keys.length - 1] : null;
 }
 
-function uploadBadge(label, extraClass = "") {
+function compactLabelHtml(label) {
+  const s = String(label || "");
+  const t = s.match(/^(\d{1,2}:\d{2})\s*(.+)$/);
+  if (t) return `${esc(t[1])}<wbr>${esc(t[2])}`;
+  if (s.length > 3 && s.endsWith("완료")) return `${esc(s.slice(0, -2))}<wbr>완료`;
+  return esc(s);
+}
+
+function uploadBadge(label, extraClass = "", compact = false) {
   const tone = uploadTone(label);
   if (!tone) return "";
-  return `<span class="pl-upload up-${tone}${extraClass ? " " + extraClass : ""}">${esc(label)}</span>`;
+  const inner = compact ? compactLabelHtml(label) : esc(label);
+  return `<span class="pl-upload up-${tone}${extraClass ? " " + extraClass : ""}">${inner}</span>`;
 }
 
 function cellAria(y, m, d, dow, rec) {
@@ -160,7 +169,7 @@ export function viewPipeline(state, ui) {
         const ok = rec[s.key] === true;
         return `<span class="pl-pill ${ok ? "ok" : "no"}"><i>${s.short}</i><b>${ok ? "O" : "X"}</b></span>`;
       }).join("");
-      const badge = uploadBadge(rec.uploadLabel);
+      const badge = uploadBadge(rec.uploadLabel, "", true);
       cells.push(`<button type="button" class="${classes.join(" ")}" data-action="pl-day" data-date="${key}" aria-pressed="${isSel}" aria-label="${esc(cellAria(y, m, d, dow, rec))}">${top}<span class="pl-badges">${pills}</span>${badge}</button>`);
     } else {
       cells.push(`<button type="button" class="${classes.join(" ")}" data-action="pl-day" data-date="${key}" aria-pressed="${isSel}" aria-label="${m}월 ${d}일 ${WEEKDAYS[dow]}요일 · 제작 기록 없음">${top}</button>`);

@@ -1316,7 +1316,7 @@ button.pl-cell:focus-visible { outline: 2.5px solid var(--lav-400); outline-offs
 .pl-cell.no-data { background: #fbfafd; border-color: rgba(154, 123, 245, 0.1); }
 .pl-cell.no-data .pl-num { color: #b3aec6; font-weight: 700; }
 .pl-cell.no-data { min-height: 56px; }
-.pl-cell.today { border-color: var(--lav-400); box-shadow: 0 0 0 2px rgba(183, 156, 255, 0.4); }
+.pl-cell.today { border-color: var(--lav-400); }
 .pl-cell.today .pl-num { background: #8f7bff; color: #fff; border-radius: 999px; padding: 3px 5px; margin: -2px 0 -2px -3px; }
 .pl-cell.selected { outline: 2.5px solid var(--lav-500); outline-offset: -1px; box-shadow: 0 8px 18px rgba(154, 123, 245, 0.24); z-index: 3; }
 
@@ -1382,7 +1382,7 @@ button.pl-cell:focus-visible { outline: 2.5px solid var(--lav-400); outline-offs
   .pl-pill { padding: 1px 3px; border-radius: 5px; gap: 1px; }
   .pl-pill i { font-size: 8px; }
   .pl-pill b { font-size: 8.5px; }
-  .pl-cell .pl-upload { font-size: 8px; padding: 1.5px 2px; border-radius: 5px; white-space: normal; word-break: break-all; line-height: 1.12; letter-spacing: -0.03em; }
+  .pl-cell .pl-upload { font-size: 8px; padding: 1.5px 2px; border-radius: 5px; white-space: normal; word-break: keep-all; line-height: 1.12; letter-spacing: -0.03em; }
   .pl-detail { margin-top: 8px; padding: 9px 10px; border-radius: 13px; gap: 5px; }
   .pl-detail-title { font-size: 14px; }
   .pl-detail-date { font-size: 11px; padding: 1.5px 8px; }
