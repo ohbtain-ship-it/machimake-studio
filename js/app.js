@@ -21,6 +21,7 @@ import { viewOffice, agentDetailHtml } from "./office.js?v=25";
 import { mountIsoStage } from "./isoffice.js?v=25";
 import { viewDaily, viewViral, viewTeam, viewEventsV2 } from "./views-daily.js?v=25";
 import { viewAnalytics } from "./views-analytics.js?v=25";
+import { viewPipeline, kstToday } from "./pipeline.js?v=26";
 import {
   dailyStats,
   viralLatest,
@@ -69,6 +70,7 @@ const state = {
   routines: {},
   accounts: {},
   analytics: {},
+  pipeline: {},
   connected: false,
   loaded: false,
   error: null
@@ -82,6 +84,7 @@ let forceChatScroll = false;
 let modalName = null;
 let modalCtx = {};
 let toastTimer = null;
+let pipelineUi = { y: null, m: null, selected: null }; // 제작 현황 캘린더: 보고 있는 달 · 고른 날짜
 
 const expandedTasks = new Set();
 const editorDrafts = new Map(); // taskId -> unsaved textarea value
@@ -1245,6 +1248,25 @@ function applyViewDrafts() {
   if (chatInput && viewDrafts.has("__chat")) chatInput.value = viewDrafts.get("__chat");
 }
 
+/* =========================================================
+   제작 현황 캘린더 (주제선정 / 대본검토 / 영상제작 O·X)
+   ========================================================= */
+function pipelineViewState() {
+  if (pipelineUi.y == null || pipelineUi.m == null) {
+    const t = kstToday();
+    pipelineUi.y = t.y;
+    pipelineUi.m = t.m;
+    if (pipelineUi.selected === undefined) pipelineUi.selected = null;
+  }
+  return pipelineUi;
+}
+
+function renderPipeline() {
+  const el = $("#pipelineSection");
+  if (!el) return;
+  el.innerHTML = viewPipeline(state, pipelineViewState());
+}
+
 function renderAll() {
   const activeEl = document.activeElement;
   const activeId = activeEl && activeEl.id ? activeEl.id : null;
@@ -1254,6 +1276,7 @@ function renderAll() {
   renderHeader();
   renderSummary();
   renderCoreBar();
+  renderPipeline();
   renderTabs();
   renderView();
   applyViewDrafts();
@@ -2229,6 +2252,37 @@ document.addEventListener("click", (e) => {
       renderAll();
       break;
 
+    case "pl-month": {
+      const ui = pipelineViewState();
+      const step = Number(target.dataset.dir) || 0;
+      let y = ui.y;
+      let m = ui.m + step;
+      if (m < 1) { m = 12; y -= 1; }
+      if (m > 12) { m = 1; y += 1; }
+      ui.y = y;
+      ui.m = m;
+      ui.selected = null;
+      renderPipeline();
+      break;
+    }
+
+    case "pl-today": {
+      const t = kstToday();
+      const ui = pipelineViewState();
+      ui.y = t.y;
+      ui.m = t.m;
+      ui.selected = null;
+      renderPipeline();
+      break;
+    }
+
+    case "pl-day": {
+      const ui = pipelineViewState();
+      ui.selected = target.dataset.date || null;
+      renderPipeline();
+      break;
+    }
+
     case "quick-phrase": {
       const text = target.dataset.text || "";
       const input = $("#chatInput");
@@ -2718,6 +2772,7 @@ subscribeStudio(
     state.routines = data.routines || {};
     state.accounts = data.accounts || {};
     state.analytics = data.analytics || {};
+    state.pipeline = data.pipeline || {};
     state.loaded = true;
     state.error = null;
     renderAll();
