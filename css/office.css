@@ -1315,6 +1315,7 @@ button.pl-cell:focus-visible { outline: 2.5px solid var(--lav-400); outline-offs
 .pl-cell.all-done .pl-num { color: #0f6a58; }
 .pl-cell.no-data { background: #fbfafd; border-color: rgba(154, 123, 245, 0.1); }
 .pl-cell.no-data .pl-num { color: #b3aec6; font-weight: 700; }
+.pl-cell.no-data { min-height: 56px; }
 .pl-cell.today { border-color: var(--lav-400); box-shadow: 0 0 0 2px rgba(183, 156, 255, 0.4); }
 .pl-cell.today .pl-num { background: #8f7bff; color: #fff; border-radius: 999px; padding: 3px 5px; margin: -2px 0 -2px -3px; }
 .pl-cell.selected { outline: 2.5px solid var(--lav-500); outline-offset: -1px; box-shadow: 0 8px 18px rgba(154, 123, 245, 0.24); z-index: 3; }
@@ -1373,6 +1374,7 @@ button.pl-cell:focus-visible { outline: 2.5px solid var(--lav-400); outline-offs
   .pl-grid { gap: 4px; }
   .pl-dow { font-size: 10.5px; padding-bottom: 1px; }
   .pl-cell { min-height: 62px; padding: 4px 3.5px 4px; border-radius: 10px; gap: 2.5px; }
+  .pl-cell.no-data { min-height: 44px; }
   .pl-top { min-height: 15px; }
   .pl-num { font-size: 11.5px; }
   .pl-today-tag { font-size: 7.5px; padding: 1.5px 3.5px; letter-spacing: -0.05em; }
@@ -1394,6 +1396,7 @@ button.pl-cell:focus-visible { outline: 2.5px solid var(--lav-400); outline-offs
   .pl-card { padding: 10px 8px 9px; }
   .pl-grid { gap: 3px; }
   .pl-cell { padding: 3px; min-height: 58px; }
+  .pl-cell.no-data { min-height: 42px; }
   .pl-num { font-size: 11px; }
   .pl-today-tag { font-size: 7px; padding: 1px 3px; }
   .pl-pill i { font-size: 7.5px; }

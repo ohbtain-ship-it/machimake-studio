@@ -2280,6 +2280,13 @@ document.addEventListener("click", (e) => {
       const ui = pipelineViewState();
       ui.selected = target.dataset.date || null;
       renderPipeline();
+      const detail = document.querySelector("#pipelineSection .pl-detail");
+      if (detail) {
+        const r = detail.getBoundingClientRect();
+        if (r.bottom > window.innerHeight - 8 || r.top < 0) {
+          try { detail.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch { detail.scrollIntoView(); }
+        }
+      }
       break;
     }
 
